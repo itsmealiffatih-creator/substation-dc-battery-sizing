@@ -1,0 +1,408 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* Self-hosted Plus Jakarta Sans — Casual yet Professional Engineering Sans-Serif */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme inline {
+  --color-brand: #015eea;
+  --color-brand-hover: #014bc0;
+  --color-brand-light: #e6f0fd;
+  --color-canvas: #ffffff;
+  --color-surface-subtle: #f9fafb;
+  --color-footer-dark: #111827;
+  --color-ink-primary: #111827;
+  --color-ink-secondary: #374151;
+  --color-ink-muted-strong: #4b5563;
+  --color-ink-muted: #6b7280;
+  --color-border-hairline: #e5e7eb;
+  --color-border-input: #d1d5db;
+  --color-excel-input: #003399;
+  --color-pass-fg: #166534;
+  --color-pass-bg: #dcfce7;
+  --color-warn-fg: #92400e;
+  --color-warn-bg: #fef3c7;
+  --color-fail-fg: #991b1b;
+  --color-fail-bg: #fee2e2;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  --brand: #015eea;
+  --brand-hover: #014bc0;
+  --brand-light: #e6f0fd;
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background-color: #ffffff;
+  color: #111827;
+  font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-y: scroll;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Unified WCAG 2.2 AA focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex="-1"]:focus {
+  outline: 2px solid #015eea;
+  outline-offset: 2px;
+}
+
+footer a:focus-visible,
+footer button:focus-visible,
+.bg-brand a:focus-visible,
+.bg-brand button:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 60;
+  background: #ffffff;
+  color: #015eea;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  outline: 2px solid #015eea;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Scroll progress hairline under header */
+#energy-bar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0%;
+  background: #015eea;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #energy-bar {
+    transition: width 0.08s linear;
+  }
+}
+
+/* Portfolio signature scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #ffffff;
+}
+::-webkit-scrollbar-thumb {
+  background: #015eea;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #014bc0;
+}
+
+/* Signature .spec horizontal technical metadata strip */
+.spec {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1.5px solid #111827;
+  border-bottom: 1.5px solid #111827;
+  background: #ffffff;
+}
+.spec > div {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid #e5e7eb;
+}
+.spec > div:nth-child(1),
+.spec > div:nth-child(2) {
+  border-top: 0;
+}
+.spec > div:nth-child(even) {
+  border-left: 1px solid #e5e7eb;
+}
+@media (min-width: 768px) {
+  .spec {
+    grid-template-columns: repeat(var(--spec-cols, 5), minmax(0, 1fr));
+  }
+  .spec > div {
+    border-top: 0;
+    border-left: 1px solid #e5e7eb;
+  }
+  .spec > div:first-child {
+    border-left: 0;
+  }
+}
+.spec dt {
+  font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4b5563;
+  margin-bottom: 0.2rem;
+}
+.spec dd {
+  font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #111827;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: break-word;
+}
+
+/* Signature .abstract lead block */
+.abstract {
+  border-top: 2px solid #111827;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 1rem 0;
+}
+
+/* Signature .sec-num blue section index */
+.sec-num {
+  font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #015eea;
+  margin-right: 0.55rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@layer components {
+  /* Sharp-edged LaTeX booktabs engineering table system:
+     - Sharp 0px edges (\toprule 1.75px, \midrule 1px, \bottomrule 1.75px)
+     - Zero vertical borders (pure horizontal typography hierarchy)
+     - Crisp tabular numerals & restrained white/paper header */
+  .latex-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 0;
+    background: #ffffff;
+  }
+
+  .latex-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 0;
+    border-top: 1.75px solid #111827;
+    border-bottom: 1.75px solid #111827;
+    background-color: #ffffff;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .latex-table thead tr:last-child th {
+    border-bottom: 1px solid #111827;
+  }
+
+  .latex-table th {
+    border-left: 0;
+    border-right: 0;
+    background-color: #ffffff;
+    color: #111827;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.55rem 0.7rem;
+    vertical-align: bottom;
+  }
+
+  .latex-table td {
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0.5px solid #e5e7eb;
+    padding: 0.48rem 0.7rem;
+    color: #1f2937;
+    vertical-align: top;
+  }
+
+  .latex-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .latex-table tr.lt-group td {
+    background-color: #f9fafb;
+    border-top: 0.75px solid #9ca3af;
+    border-bottom: 0.75px solid #d1d5db;
+    font-weight: 700;
+    color: #111827;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .latex-table tr.lt-subtotal td {
+    background-color: #f9fafb;
+    border-top: 0.75px solid #9ca3af;
+    border-bottom: 0.75px solid #9ca3af;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .latex-table tr.lt-controlling td,
+  .latex-table tr.lt-total td {
+    background-color: #e6f0fd;
+    border-top: 1px solid #111827;
+    border-bottom: 1px solid #111827;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  /* Compact variant for variable nomenclature & dense calculation panels */
+  .latex-table-compact th {
+    font-size: 0.68rem;
+    padding: 0.38rem 0.6rem;
+  }
+  .latex-table-compact td {
+    font-size: 0.78rem;
+    padding: 0.32rem 0.6rem;
+  }
+
+  /* Clean engineering input style (inside @layer components so Tailwind utilities always override!) */
+  .eng-input {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 0.45rem 0.65rem;
+    font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.875rem;
+    color: #111827;
+    background-color: #ffffff;
+  }
+  .eng-input:focus {
+    outline: none;
+    border-color: #015eea;
+    box-shadow: 0 0 0 1px #015eea;
+  }
+  .eng-input-num {
+    font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: #003399;
+    text-align: right;
+  }
+}
+
+/* KaTeX overflow safety on mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0.25rem;
+  margin: 0.35rem 0 !important;
+}
+
+/* Print / A4 Vector PDF Engineering Dossier rules */
+@page {
+  size: A4 portrait;
+  margin: 16mm 13mm 16mm 13mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print,
+  header,
+  footer,
+  #energy-bar,
+  .skip-link {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .katex-display {
+    overflow: visible !important;
+    font-size: 0.96em;
+  }
+}

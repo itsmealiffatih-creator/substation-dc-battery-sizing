@@ -1,0 +1,545 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { getOemSeriesByManufacturer, OEM_SERIES_CATALOG } from "@/lib/engine/oemCatalog";
+import { OEM_BATTERY_PRESETS } from "@/lib/engine/presets";
+import { validateMonotonicDischargeCurve } from "@/lib/engine/schema";
+import { CHEM_DB } from "@/lib/engine/tables";
+import type { BatteryProject, CurveMode, OemCellModel } from "@/lib/engine/types";
+import { TemplateBadge } from "@/components/ui/StatusBadge";
+
+export function Step4BatteryKt({
+  project,
+  onChange,
+}: {
+  project: BatteryProject;
+  onChange: (next: BatteryProject) => void;
+}) {
+  const bd = project.batteryData;
+  const setBd = (patch: Partial<BatteryProject["batteryData"]>) =>
+    onChange({ ...project, batteryData: { ...bd, ...patch } });
+
+  const [mfg, setMfg] = useState<"SAFT" | "FIAMM">(
+    project.criteria.standard === "ieee1115" ? "SAFT" : "FIAMM"
+  );
+  const seriesForMfg = useMemo(() => getOemSeriesByManufacturer(mfg), [mfg]);
+  const [selectedSeriesId, setSelectedSeriesId] = useState<string>(
+    seriesForMfg[0]?.id ?? OEM_SERIES_CATALOG[0].id
+  );
+
+  const activeSeries = useMemo(
+    () => seriesForMfg.find((s) => s.id === selectedSeriesId) ?? seriesForMfg[0],
+    [seriesForMfg, selectedSeriesId]
+  );
+
+  const eodvOptions = useMemo(
+    () => (activeSeries ? Object.keys(activeSeries.eodvTables).sort((a, b) => Number(b) - Number(a)) : []),
+    [activeSeries]
+  );
+  const [selectedEodv, setSelectedEodv] = useState<string>(eodvOptions[0] ?? "1.14");
+  const effectiveEodv = eodvOptions.includes(selectedEodv) ? selectedEodv : (eodvOptions[0] ?? "");
+  const previewModels = activeSeries && effectiveEodv ? (activeSeries.eodvTables[effectiveEodv] ?? []) : [];
+
+  const [modelSearch, setModelSearch] = useState("");
+  const [pasteErr, setPasteErr] = useState<string | null>(null);
+  const [pasteText, setPasteText] = useState("");
+
+  const handleMfgSwitch = (nextMfg: "SAFT" | "FIAMM") => {
+    setMfg(nextMfg);
+    const list = getOemSeriesByManufacturer(nextMfg);
+    if (list[0]) {
+      setSelectedSeriesId(list[0].id);
+      const eodvs = Object.keys(list[0].eodvTables).sort((a, b) => Number(b) - Number(a));
+      if (eodvs[0]) setSelectedEodv(eodvs[0]);
+    }
+  };
+
+  const handleLoadOfficialSeries = (singleModelName?: string) => {
+    if (!activeSeries || !effectiveEodv) return;
+    const rawModels = activeSeries.eodvTables[effectiveEodv] ?? [];
+    if (rawModels.length === 0) return;
+
+    const chosenModels = singleModelName
+      ? rawModels.filter((m) => m.model === singleModelName)
+      : rawModels;
+    const chemInfo = CHEM_DB[activeSeries.chemistry];
+
+    onChange({
+      ...project,
+      criteria: {
+        ...project.criteria,
+        standard: activeSeries.standard,
+        chemistry: activeSeries.chemistry,
+        refTempC: activeSeries.refTempC,
+        interpolationMode: activeSeries.standard === "ieee1115" ? "linear_ieee1115" : "loglog",
+      },
+      chargerAndCable: {
+        ...project.chargerAndCable,
+        kEff: chemInfo.kEffCharger,
+        chargerMode: activeSeries.standard === "ieee1115" ? project.chargerAndCable.chargerMode : "ieee946",
+      },
+      batteryData: {
+        ...bd,
+        curveMode: "cell_amps",
+        sourceLabel: `${activeSeries.series} @ ${effectiveEodv} Vpc — ${activeSeries.sourceDoc}`,
+        isTemplateData: false,
+        eodvVpc: Number(effectiveEodv),
+        floatVpc: activeSeries.floatVpc,
+        boostVpc: activeSeries.boostVpc,
+        ocvVpc: activeSeries.ocvVpc,
+        models: chosenModels.map((m) => ({ ...m, pointsMinToAmps: { ...m.pointsMinToAmps } })),
+        selectedModelName: singleModelName ? chosenModels[0]?.model : undefined,
+        factorPoints: undefined,
+      },
+    });
+  };
+
+  const applyLegacyPreset = (presetId: string) => {
+    const p = OEM_BATTERY_PRESETS.find((x) => x.id === presetId);
+    if (!p) return;
+    setBd({
+      curveMode: p.curveMode,
+      sourceLabel: p.sourceLabel,
+      isTemplateData: true,
+      eodvVpc: p.eodvVpc,
+      floatVpc: p.floatVpc,
+      boostVpc: p.boostVpc,
+      ocvVpc: p.ocvVpc,
+      models: p.models?.map((m) => ({ ...m, pointsMinToAmps: { ...m.pointsMinToAmps } })),
+      selectedModelName: p.models?.[0]?.model,
+      factorPoints: p.factorPoints ? { ...p.factorPoints } : undefined,
+      ahPerPosPlate: p.ahPerPosPlate,
+    });
+  };
+
+  const curveErrors = (() => {
+    if (bd.curveMode === "cell_amps") {
+      const m = bd.models?.[0];
+      return m ? validateMonotonicDischargeCurve(m.pointsMinToAmps, "cell_amps") : ["No OEM cell models defined."];
+    }
+    return bd.factorPoints ? validateMonotonicDischargeCurve(bd.factorPoints, bd.curveMode) : ["No factor points defined."];
+  })();
+
+  const handleParsePaste = () => {
+    setPasteErr(null);
+    const pts: Record<string, number> = {};
+    for (const line of pasteText.split(/\r?\n/)) {
+      const parts = line.trim().split(/[\t,;\s]+/);
+      if (parts.length < 2) continue;
+      const t = Number(parts[0]);
+      const v = Number(parts[1]);
+      if (!Number.isFinite(t) || !Number.isFinite(v) || t <= 0 || v <= 0) continue;
+      pts[String(t)] = v;
+    }
+    const errs = validateMonotonicDischargeCurve(pts, bd.curveMode);
+    if (errs.length > 0) {
+      setPasteErr(errs[0]);
+      return;
+    }
+    if (bd.curveMode === "cell_amps" && bd.models && bd.models[0]) {
+      const first = bd.models[0];
+      setBd({
+        isTemplateData: false,
+        sourceLabel: "Custom OEM Datasheet Entry",
+        models: [{ ...first, pointsMinToAmps: pts }, ...bd.models.slice(1)],
+      });
+    } else {
+      setBd({
+        isTemplateData: false,
+        sourceLabel: "Custom OEM Curve Entry",
+        factorPoints: pts,
+      });
+    }
+    setPasteText("");
+  };
+
+  const filteredLoadedModels = useMemo(() => {
+    if (!bd.models) return [];
+    const q = modelSearch.trim().toLowerCase();
+    if (!q) return bd.models;
+    return bd.models.filter((m) => m.model.toLowerCase().includes(q) || String(m.ratedAh).includes(q));
+  }, [bd.models, modelSearch]);
+
+  const saftCount = useMemo(
+    () => getOemSeriesByManufacturer("SAFT").reduce((acc, s) => acc + Object.values(s.eodvTables).reduce((a, b) => a + b.length, 0), 0),
+    []
+  );
+  const fiammCount = useMemo(
+    () => getOemSeriesByManufacturer("FIAMM").reduce((acc, s) => acc + Object.values(s.eodvTables).reduce((a, b) => a + b.length, 0), 0),
+    []
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+        <div>
+          <h2 className="text-lg font-bold text-[#111827]">
+            <span className="sec-num">4</span>OEM Battery Data &amp; K_t Setup (SAFT Ni-Cd &amp; FIAMM Lead-Acid)
+          </h2>
+          <p className="mt-1 text-xs text-[#6B7280]">
+            Select directly from verified official SAFT ({saftCount} curves) &amp; FIAMM ({fiammCount} curves) OEM PDF
+            datasheets, or enter custom K_t / R_T tables. Installed series cells are strictly separated from loose warehouse spares.
+          </p>
+        </div>
+        {bd.isTemplateData ? (
+          <TemplateBadge />
+        ) : (
+          <span className="inline-flex items-center rounded-[4px] border border-[#BBF7D0] bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#166534]">
+            VERIFIED OEM DATASHEET
+          </span>
+        )}
+      </div>
+
+      {/* Verified Official SAFT & FIAMM OEM Datasheet Browser */}
+      <div className="rounded-[6px] border border-[#015EEA]/30 bg-[#F9FAFB] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-[0.05em] text-[#111827]">
+            Official OEM Datasheet Library (Zero-Error Extracted)
+          </span>
+          <div className="inline-flex rounded-[6px] border border-[#D1D5DB] bg-white p-0.5">
+            {(["SAFT", "FIAMM"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => handleMfgSwitch(m)}
+                className={`cursor-pointer rounded-[4px] px-3 py-1 text-xs font-bold transition-colors ${
+                  mfg === m
+                    ? "bg-[#015EEA] text-white"
+                    : "text-[#374151] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
+                }`}
+              >
+                {m === "SAFT" ? "SAFT Ni-Cd (IEEE 1115)" : "FIAMM Lead-Acid (IEEE 485)"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="block sm:col-span-2">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">
+              Battery Series &amp; Plate Class ({seriesForMfg.length} official ranges)
+            </span>
+            <select
+              value={activeSeries?.id ?? ""}
+              onChange={(e) => {
+                setSelectedSeriesId(e.target.value);
+                const s = seriesForMfg.find((x) => x.id === e.target.value);
+                if (s) {
+                  const eodvs = Object.keys(s.eodvTables).sort((a, b) => Number(b) - Number(a));
+                  if (eodvs[0]) setSelectedEodv(eodvs[0]);
+                }
+              }}
+              className="eng-input text-xs"
+            >
+              {seriesForMfg.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.series} ({Object.keys(s.eodvTables).length} EODV tables)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">End-of-Discharge Voltage</span>
+            <select
+              value={effectiveEodv}
+              onChange={(e) => setSelectedEodv(e.target.value)}
+              className="eng-input text-xs tabular-nums"
+            >
+              {eodvOptions.map((ev) => (
+                <option key={ev} value={ev}>
+                  {ev} V/cell ({activeSeries?.eodvTables[ev]?.length ?? 0} models)
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {activeSeries && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-3">
+            <div className="text-xs text-[#374151]">
+              <div>
+                <strong>{activeSeries.plateClass}</strong> · Ref {activeSeries.refTempC} °C · Float{" "}
+                <span className="tabular-nums">{activeSeries.floatVpc} Vpc</span> · Boost{" "}
+                <span className="tabular-nums">{activeSeries.boostVpc} Vpc</span> · {activeSeries.ratedBasis}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6B7280]">Source: {activeSeries.sourceDoc}</div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleLoadOfficialSeries()}
+                className="cursor-pointer rounded-[6px] bg-[#015EEA] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#014BC0]"
+              >
+                Load Full Series ({previewModels.length} Models · Auto-Size)
+              </button>
+              <button
+                type="button"
+                onClick={() => applyLegacyPreset("saft-sbm300-114")}
+                className="cursor-pointer rounded-[6px] border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs font-semibold text-[#374151] hover:border-[#015EEA] hover:text-[#015EEA]"
+              >
+                SUB150 Sample SBM300
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">Curve Entry Mode</span>
+          <select
+            value={bd.curveMode}
+            onChange={(e) => {
+              const mode = e.target.value as CurveMode;
+              if (mode === "cell_amps" && (!bd.models || bd.models.length === 0)) {
+                handleLoadOfficialSeries();
+              } else if (mode === "kt_factor" && !bd.factorPoints) {
+                applyLegacyPreset("opzs-tubular-kt-180");
+              } else if (mode === "rt_amps_per_plate" && !bd.factorPoints) {
+                setBd({
+                  curveMode: mode,
+                  ahPerPosPlate: 100,
+                  factorPoints: { "1": 90, "15": 65, "60": 45, "180": 24, "300": 16, "480": 11 },
+                });
+              } else {
+                setBd({ curveMode: mode });
+              }
+            }}
+            className="eng-input"
+          >
+            <option value="cell_amps">OEM Discharge Current Table — A vs. t (SAFT / FIAMM Default)</option>
+            <option value="kt_factor">Capacity Rating Factor — K_t vs. t (Ah / A)</option>
+            <option value="rt_amps_per_plate">Positive-Plate Method — R_T vs. t (IEEE 485)</option>
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">Datasheet Source Reference</span>
+          <input
+            type="text"
+            value={bd.sourceLabel}
+            onChange={(e) => setBd({ sourceLabel: e.target.value })}
+            className="eng-input"
+          />
+        </label>
+
+        <div className="grid grid-cols-4 gap-2 sm:col-span-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_EOD (V/cell)</span>
+            <input
+              type="number"
+              step={0.01}
+              value={bd.eodvVpc}
+              onChange={(e) => setBd({ eodvVpc: Number(e.target.value) || 1.14 })}
+              className="eng-input eng-input-num"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_float (V/cell)</span>
+            <input
+              type="number"
+              step={0.01}
+              value={bd.floatVpc}
+              onChange={(e) => setBd({ floatVpc: Number(e.target.value) || 1.4 })}
+              className="eng-input eng-input-num"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_boost (V/cell)</span>
+            <input
+              type="number"
+              step={0.01}
+              value={bd.boostVpc}
+              onChange={(e) => setBd({ boostVpc: Number(e.target.value) || 1.5 })}
+              className="eng-input eng-input-num"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_oc (V/cell)</span>
+            <input
+              type="number"
+              step={0.01}
+              value={bd.ocvVpc}
+              onChange={(e) => setBd({ ocvVpc: Number(e.target.value) || 1.29 })}
+              className="eng-input eng-input-num"
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">
+            Loose Warehouse Spare Cells / Bank (Excluded from V &amp; I_sc)
+          </span>
+          <input
+            type="number"
+            min={0}
+            value={bd.spareCellsPerBank}
+            onChange={(e) => setBd({ spareCellsPerBank: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
+            className="eng-input eng-input-num"
+          />
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">
+            Manual Series Cells Override (blank = auto-size)
+          </span>
+          <input
+            type="number"
+            min={1}
+            placeholder="Auto"
+            value={bd.seriesCellsOverride ?? ""}
+            onChange={(e) =>
+              setBd({
+                seriesCellsOverride: e.target.value ? Math.max(1, Math.round(Number(e.target.value))) : undefined,
+              })
+            }
+            className="eng-input eng-input-num"
+          />
+        </label>
+      </div>
+
+      {/* Loaded OEM Models Table */}
+      {bd.curveMode === "cell_amps" && bd.models && (
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#374151]">
+              <input
+                type="checkbox"
+                checked={!bd.selectedModelName}
+                onChange={(e) =>
+                  setBd({ selectedModelName: e.target.checked ? undefined : bd.models?.[0]?.model })
+                }
+              />
+              Auto-select smallest passing OEM cell model ({bd.models.length} loaded)
+            </label>
+            {bd.models.length > 6 && (
+              <input
+                type="search"
+                value={modelSearch}
+                onChange={(e) => setModelSearch(e.target.value)}
+                placeholder="Filter model or Ah..."
+                className="eng-input w-48 py-1 text-xs"
+              />
+            )}
+          </div>
+
+          <div className="latex-table-wrap max-h-72 overflow-y-auto">
+            <table className="latex-table latex-table-compact min-w-[560px] text-xs">
+              <thead className="sticky top-0 z-10 bg-white">
+                <tr>
+                  <th className="text-left">Active</th>
+                  <th className="text-left">Model</th>
+                  <th className="text-right">Rated Ah</th>
+                  <th className="text-right"><i>R</i><sub>int</sub> (mΩ)</th>
+                  <th className="text-right">Points</th>
+                  <th className="text-right">Short / 8 h Current</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredLoadedModels.map((m) => {
+                  const origIdx = bd.models!.findIndex((x) => x.model === m.model);
+                  const updateModel = (patch: Partial<OemCellModel>) =>
+                    setBd({
+                      models: bd.models!.map((x, i) => (i === origIdx ? { ...x, ...patch } : x)),
+                    });
+                  const shortAmp = m.pointsMinToAmps["1"] ?? m.pointsMinToAmps["10"] ?? m.pointsMinToAmps["30"];
+                  const shortLbl = m.pointsMinToAmps["1"] ? "1m" : m.pointsMinToAmps["10"] ? "10m" : "30m";
+                  const longAmp = m.pointsMinToAmps["480"] ?? m.pointsMinToAmps["600"];
+                  const longLbl = m.pointsMinToAmps["480"] ? "8h" : "10h";
+                  return (
+                    <tr key={m.model} className={(bd.selectedModelName ?? "") === m.model ? "bg-[#E6F0FD]/50" : ""}>
+                      <td className="px-3 py-1.5">
+                        <input
+                          type="radio"
+                          name="active-oem-model"
+                          checked={(bd.selectedModelName ?? "") === m.model}
+                          onChange={() => setBd({ selectedModelName: m.model })}
+                        />
+                      </td>
+                      <td className="px-3 py-1.5 font-bold text-[#111827]">{m.model}</td>
+                      <td className="px-3 py-1.5 text-right">
+                        <input
+                          type="number"
+                          value={m.ratedAh}
+                          onChange={(e) => updateModel({ ratedAh: Math.max(1, Number(e.target.value) || m.ratedAh) })}
+                          className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right text-[#003399]"
+                        />
+                      </td>
+                      <td className="px-3 py-1.5 text-right">
+                        <input
+                          type="number"
+                          step={0.05}
+                          min={0}
+                          value={m.rIntMohm}
+                          onChange={(e) => updateModel({ rIntMohm: Math.max(0, Number(e.target.value) || 0) })}
+                          className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right text-[#003399]"
+                        />
+                      </td>
+                      <td className="px-3 py-1.5 text-right text-[#4B5563]">
+                        {Object.keys(m.pointsMinToAmps).length}
+                      </td>
+                      <td className="px-3 py-1.5 text-right text-[#111827]">
+                        {shortAmp ?? "—"} A ({shortLbl}) / {longAmp ?? "—"} A ({longLbl})
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {bd.curveMode === "rt_amps_per_plate" && (
+        <label className="block max-w-xs">
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">Rated Ah per Positive Plate</span>
+          <input
+            type="number"
+            min={1}
+            value={bd.ahPerPosPlate ?? 100}
+            onChange={(e) => setBd({ ahPerPosPlate: Number(e.target.value) || 100 })}
+            className="eng-input eng-input-num"
+          />
+        </label>
+      )}
+
+      {curveErrors.length > 0 && (
+        <div role="alert" className="rounded-[6px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-xs text-[#991B1B]">
+          <strong>Defect D6 Monotonic Curve Guard:</strong> {curveErrors[0]}
+        </div>
+      )}
+
+      {/* Fast Paste Custom OEM Points */}
+      <div className="rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+        <span className="mb-1.5 block text-xs font-semibold text-[#374151]">
+          Paste Custom Curve Points (<code>minutes, {bd.curveMode === "kt_factor" ? "Kt" : "Amps"}</code> per line)
+        </span>
+        <textarea
+          rows={3}
+          value={pasteText}
+          onChange={(e) => setPasteText(e.target.value)}
+          placeholder={bd.curveMode === "kt_factor" ? "1, 0.66\n60, 1.98\n480, 8.38" : "1, 449\n60, 149\n480, 35.9"}
+          className="eng-input text-xs"
+        />
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleParsePaste}
+            className="cursor-pointer rounded-[4px] bg-[#015EEA] px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            Replace Curve Points
+          </button>
+          <button
+            type="button"
+            onClick={() => setBd({ isTemplateData: false })}
+            className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151]"
+          >
+            Mark Verified Against OEM Datasheet
+          </button>
+        </div>
+        {pasteErr && <p className="mt-2 text-xs text-[#991B1B]">{pasteErr}</p>}
+      </div>
+    </div>
+  );
+}

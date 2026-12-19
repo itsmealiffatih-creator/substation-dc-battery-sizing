@@ -1,0 +1,37 @@
+{
+  "name": "substation-dc-battery-sizing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IEEE 1115 / 485 / 946 stationary substation DC battery sizing platform — web output (Section 01 pure LaTeX), live-formula 8-tab Excel, and vector A4 PDF dossier.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "exceljs": "^4.4.0",
+    "idb": "^8.0.2",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.6",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^4.1.6",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
