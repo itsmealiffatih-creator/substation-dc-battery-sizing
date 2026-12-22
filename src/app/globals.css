@@ -403,6 +403,69 @@ footer button:focus-visible,
   margin: 16mm 13mm 16mm 13mm;
 }
 
+/* Strict Printed PDF View Rules: Black (#000000) & Blue (#015EEA) text ONLY,
+   pure White (#FFFFFF) overlays everywhere, and justified paragraphs. */
+.pdf-strict,
+.pdf-strict * {
+  background-color: #ffffff !important;
+}
+.pdf-strict p {
+  text-align: justify !important;
+  color: #000000 !important;
+}
+.pdf-strict li,
+.pdf-strict td,
+.pdf-strict th,
+.pdf-strict h1,
+.pdf-strict h2,
+.pdf-strict h3,
+.pdf-strict h4,
+.pdf-strict div,
+.pdf-strict span,
+.pdf-strict strong,
+.pdf-strict dd,
+.pdf-strict dt,
+.pdf-strict a {
+  color: #000000;
+}
+.pdf-strict .sec-num,
+.pdf-strict .pdf-blue,
+.pdf-strict .text-\[\#015EEA\],
+.pdf-strict .text-\[\#014BC0\] {
+  color: #015eea !important;
+}
+.pdf-strict .latex-table,
+.pdf-strict .latex-table thead tr:last-child th,
+.pdf-strict .latex-table td,
+.pdf-strict .latex-table tr.lt-group td,
+.pdf-strict .latex-table tr.lt-subtotal td,
+.pdf-strict .latex-table tr.lt-controlling td,
+.pdf-strict .latex-table tr.lt-total td {
+  background-color: #ffffff !important;
+  border-color: #000000 !important;
+}
+.pdf-strict .latex-table tr.lt-group td,
+.pdf-strict .latex-table tr.lt-controlling td,
+.pdf-strict .latex-table tr.lt-total td {
+  color: #015eea !important;
+}
+.pdf-strict .latex-table td {
+  border-bottom: 0.5px solid #000000 !important;
+}
+.pdf-strict svg text {
+  fill: #000000 !important;
+}
+.pdf-strict svg path[fill="#E6F0FD"] {
+  fill: #ffffff !important;
+  fill-opacity: 0 !important;
+}
+.pdf-strict svg path[stroke="#015EEA"] {
+  stroke: #015eea !important;
+}
+.pdf-strict svg text[fill="#014BC0"] {
+  fill: #015eea !important;
+}
+
 @media print {
   html,
   body {
