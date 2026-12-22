@@ -184,7 +184,7 @@ export default function ProjectsHomePage() {
           >
             {/* AC incomer & rectifier */}
             <line x1="30" y1="24" x2="110" y2="24" />
-            <text x="26" y="17" fontSize="10" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
+            <text x="26" y="17" fontSize="10" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
               400 VAC
             </text>
             <rect x="44" y="42" width="52" height="36" />
@@ -193,7 +193,7 @@ export default function ProjectsHomePage() {
             <line x1="70" y1="78" x2="70" y2="112" />
             {/* DC Bus */}
             <line x1="25" y1="112" x2="335" y2="112" strokeWidth="3.5" />
-            <text x="240" y="102" fontSize="10" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
+            <text x="240" y="102" fontSize="10" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
               110 VDC BUS
             </text>
             {/* Battery Bank */}
@@ -203,7 +203,7 @@ export default function ProjectsHomePage() {
             <line x1="142" y1="156" x2="178" y2="156" strokeWidth="2.5" />
             <line x1="150" y1="166" x2="170" y2="166" strokeWidth="4" />
             <line x1="160" y1="166" x2="160" y2="180" />
-            <text x="186" y="154" fontSize="9.5" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
+            <text x="186" y="154" fontSize="9.5" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
               2x100% Ni-Cd / LA
             </text>
             {/* Feeders */}
@@ -211,7 +211,7 @@ export default function ProjectsHomePage() {
             <line x1="295" y1="112" x2="295" y2="168" />
             <rect x="254" y="128" width="12" height="16" fill="#FFFFFF" />
             <rect x="289" y="128" width="12" height="16" fill="#FFFFFF" />
-            <text x="250" y="182" fontSize="9" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
+            <text x="250" y="182" fontSize="9" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="currentColor" stroke="none">
               P&amp;C  TC1/TC2
             </text>
             {/* Charger 2 */}

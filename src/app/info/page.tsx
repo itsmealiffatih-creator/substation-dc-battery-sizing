@@ -60,13 +60,13 @@ export default function InfoPage() {
                       stroke={idx === 6 ? "#015EEA" : "#111827"}
                       strokeWidth={idx === 6 ? 1.5 : 0.9}
                     />
-                    <text x={x + 10} y={30} fontSize="10" fontWeight="700" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="#015EEA">
+                    <text x={x + 10} y={30} fontSize="10" fontWeight="700" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="#015EEA">
                       0{st.n}
                     </text>
-                    <text x={x + 10} y={50} fontSize="12" fontWeight="700" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="#111827">
+                    <text x={x + 10} y={50} fontSize="12" fontWeight="700" fontFamily="Google Sans, Open Sans, Segoe UI, Arial, sans-serif" fill="#111827">
                       {st.title}
                     </text>
-                    <text x={x + 10} y={68} fontSize="9.5" fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" fill="#4B5563">
+                    <text x={x + 10} y={68} fontSize="9.5" fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif" fill="#4B5563">
                       {st.sub}
                     </text>
                     {idx < 7 && (

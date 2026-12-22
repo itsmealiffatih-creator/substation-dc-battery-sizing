@@ -80,7 +80,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               y={y + 4}
               textAnchor="end"
               fontSize="10.5"
-              fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
               fill="#4B5563"
             >
               {v}
@@ -97,7 +97,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
         textAnchor="middle"
         fontSize="11"
         fontWeight="600"
-        fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+        fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
         fill="#111827"
         transform={`rotate(-90 18 ${padT + plotH / 2})`}
       >
@@ -132,7 +132,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
               fill="#111827"
             >
               {p.amps.toFixed(2)} A
@@ -143,7 +143,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
               fill={labelColor}
             >
               {p.code} ({p.durationEffMin} m)
@@ -161,7 +161,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
             y={padT + plotH + 19}
             textAnchor={idx === 0 ? "start" : idx === axisTimes.length - 1 ? "end" : "middle"}
             fontSize="10"
-            fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+            fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
             fill="#4B5563"
           >
             {tk.label}
@@ -173,7 +173,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
         y={height - 12}
         textAnchor="middle"
         fontSize="10.5"
-        fontFamily="Plus Jakarta Sans, Segoe UI, Arial, sans-serif"
+        fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
         fill="#4B5563"
       >
         Cumulative Time (compressed log-spaced axis for momentary spike legibility)

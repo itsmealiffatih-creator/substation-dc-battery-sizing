@@ -131,7 +131,7 @@ function renderDutySvg(result: CalculationResult): string {
   stepD += ` L ${xs[periods.length]} ${yOf(0)}`;
   areaD += ` L ${xs[periods.length]} ${yOf(0)} Z`;
 
-  const sans = "'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  const sans = "'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif";
   let grid = "";
   for (let v = 0; v <= yMax; v += yStep) {
     const y = yOf(v);
@@ -154,10 +154,14 @@ function renderDutySvg(result: CalculationResult): string {
 }
 
 function buildDossierHtml(project: BatteryProject, result: CalculationResult): string {
-  const pjsNormLatin = loadFontDataUri("fonts/plus-jakarta-sans-normal-latin.woff2");
-  const pjsNormExt = loadFontDataUri("fonts/plus-jakarta-sans-normal-latin-ext.woff2");
-  const pjsItalLatin = loadFontDataUri("fonts/plus-jakarta-sans-italic-latin.woff2");
-  const pjsItalExt = loadFontDataUri("fonts/plus-jakarta-sans-italic-latin-ext.woff2");
+  const gsNormLatin = loadFontDataUri("fonts/google-sans-normal-latin.woff2");
+  const gsNormExt = loadFontDataUri("fonts/google-sans-normal-latin-ext.woff2");
+  const gsItalLatin = loadFontDataUri("fonts/google-sans-italic-latin.woff2");
+  const gsItalExt = loadFontDataUri("fonts/google-sans-italic-latin-ext.woff2");
+  const osNormLatin = loadFontDataUri("fonts/open-sans-normal-latin.woff2");
+  const osNormExt = loadFontDataUri("fonts/open-sans-normal-latin-ext.woff2");
+  const osItalLatin = loadFontDataUri("fonts/open-sans-italic-latin.woff2");
+  const osItalExt = loadFontDataUri("fonts/open-sans-italic-latin-ext.woff2");
   const logoSrc = project.meta.companyLogoDataUrl || loadSvgDataUri("img/logo.svg");
   const katexCss = inlineKatexCss();
   const formulaGroups = buildActiveLatexFormulas(project);
@@ -310,10 +314,14 @@ function buildDossierHtml(project: BatteryProject, result: CalculationResult): s
 <head>
 <meta charset="UTF-8" />
 <style>
-${pjsNormExt ? `@font-face{font-family:'Plus Jakarta Sans';src:url(${pjsNormExt}) format('woff2');font-weight:400 700;font-style:normal;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
-${pjsNormLatin ? `@font-face{font-family:'Plus Jakarta Sans';src:url(${pjsNormLatin}) format('woff2');font-weight:400 700;font-style:normal;unicode-range:U+0000-00FF,U+2000-206F,U+2212;}` : ""}
-${pjsItalExt ? `@font-face{font-family:'Plus Jakarta Sans';src:url(${pjsItalExt}) format('woff2');font-weight:400 700;font-style:italic;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
-${pjsItalLatin ? `@font-face{font-family:'Plus Jakarta Sans';src:url(${pjsItalLatin}) format('woff2');font-weight:400 700;font-style:italic;unicode-range:U+0000-00FF,U+2000-206F;}` : ""}
+${gsNormExt ? `@font-face{font-family:'Google Sans';src:url(${gsNormExt}) format('woff2');font-weight:400 700;font-style:normal;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
+${gsNormLatin ? `@font-face{font-family:'Google Sans';src:url(${gsNormLatin}) format('woff2');font-weight:400 700;font-style:normal;unicode-range:U+0000-00FF,U+2000-206F,U+2212;}` : ""}
+${gsItalExt ? `@font-face{font-family:'Google Sans';src:url(${gsItalExt}) format('woff2');font-weight:400 700;font-style:italic;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
+${gsItalLatin ? `@font-face{font-family:'Google Sans';src:url(${gsItalLatin}) format('woff2');font-weight:400 700;font-style:italic;unicode-range:U+0000-00FF,U+2000-206F;}` : ""}
+${osNormExt ? `@font-face{font-family:'Open Sans';src:url(${osNormExt}) format('woff2');font-weight:400 700;font-stretch:100%;font-style:normal;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
+${osNormLatin ? `@font-face{font-family:'Open Sans';src:url(${osNormLatin}) format('woff2');font-weight:400 700;font-stretch:100%;font-style:normal;unicode-range:U+0000-00FF,U+2000-206F,U+2212;}` : ""}
+${osItalExt ? `@font-face{font-family:'Open Sans';src:url(${osItalExt}) format('woff2');font-weight:400 700;font-stretch:100%;font-style:italic;unicode-range:U+0100-02FF,U+2000-20CF;}` : ""}
+${osItalLatin ? `@font-face{font-family:'Open Sans';src:url(${osItalLatin}) format('woff2');font-weight:400 700;font-stretch:100%;font-style:italic;unicode-range:U+0000-00FF,U+2000-206F;}` : ""}
 ${katexCss}
 
 @page {
@@ -321,7 +329,7 @@ ${katexCss}
   margin: 21mm 14mm 16mm 14mm;
   @top-left {
     content: "${hdrLeft}";
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.6pt;
     font-weight: 700;
     color: #111827;
@@ -332,7 +340,7 @@ ${katexCss}
   }
   @top-right {
     content: "${hdrRight}";
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.6pt;
     font-weight: 700;
     color: #015EEA;
@@ -343,7 +351,7 @@ ${katexCss}
   }
   @bottom-left {
     content: "${ftrLeft}";
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.2pt;
     color: #4B5563;
     border-top: 0.75px solid #D1D5DB;
@@ -352,7 +360,7 @@ ${katexCss}
   }
   @bottom-right {
     content: "Page " counter(page) " of " counter(pages);
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.2pt;
     font-weight: 700;
     color: #111827;
@@ -372,7 +380,7 @@ ${katexCss}
 
 * { box-sizing: border-box; }
 body {
-  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-family: 'Google Sans', 'Open Sans', 'Segoe UI', Arial, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   color: #111827;
   background: #fff;
@@ -381,7 +389,7 @@ body {
   font-size: 8.8pt;
   line-height: 1.46;
 }
-.num { font-variant-numeric: lining-nums tabular-nums; }
+table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
 .brand { color: #015EEA; }
 .b { font-weight: 700; }
 .r { text-align: right; }
