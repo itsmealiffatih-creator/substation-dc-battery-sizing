@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
@@ -6,11 +7,10 @@ import { calculateBatteryProject } from "@/lib/engine/calculate";
 import { createGis150SampleProject } from "@/lib/engine/presets";
 import { buildBatteryWorkbook } from "@/lib/export/excelExport";
 
-const SCRATCH_DIR =
-  "./.tmp/qa";
+const SCRATCH_DIR = path.join(os.tmpdir(), "substation-dc-battery-sizing-tests");
 
 describe("TC-08: ExcelJS 8-Tab Live-Formula Workbook Generator", () => {
-  it("builds valid 8-tab SUB150 Ni-Cd workbook with live formulas and zero hardcoded totals", async () => {
+  it("builds valid 8-tab 150 kV GIS Ni-Cd workbook with live formulas and zero hardcoded totals", async () => {
     fs.mkdirSync(SCRATCH_DIR, { recursive: true });
     const proj = createGis150SampleProject("gis150-excel-test");
     const res = calculateBatteryProject(proj);

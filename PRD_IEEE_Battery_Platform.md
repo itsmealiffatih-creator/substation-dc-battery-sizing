@@ -8,8 +8,8 @@
 | **Date** | `2026-12-19` |
 | **Owner / Brand** | Muhammad Alif Fatih Rahman \| Electrical Engineer ([engineer-portofolio-v2.vercel.app](https://engineer-portofolio-v2.vercel.app/)) |
 | **Companion Design Spec** | [`DESIGN.md`](./DESIGN.md) |
-| **Reference Calculation Engine** | `lead-electrical-engineer/skills/ee-mv-lv-oil-gas/scripts/ieee_battery_calc.py` (v2.1.0) |
-| **Reference Workbook Audited** | `150kV GIS SUBSTATION (150 kV GIS REFERENCE SUBSTATION)` (27 sheets, 15 hidden) |
+| **Reference Calculation Engine** | Reference Python `ieee_battery_calc.py` (v2.1.0) |
+| **Reference Workbook Audited** | `150 kV GIS Substation Reference Workbook` (27 sheets, 15 hidden) |
 
 ---
 
@@ -38,7 +38,7 @@
 
 ### 2.1 Source Workbook 8-Stage Calculation Flow (Preserved & Simplified)
 
-The platform faithfully mirrors the active pipeline across the 27-sheet `SUB150 150kV GIS` workbook (retiring all 15 hidden/obsolete draft tabs):
+The platform faithfully mirrors the active pipeline across the 27-sheet `150 kV GIS` reference workbook (retiring all 15 hidden/obsolete draft tabs):
 
 ```text
 [Stage 1] Technical Basis & EPC Title Block        (Introduction, Specification 230)
@@ -112,7 +112,7 @@ Every defect discovered during the read-only audit of the provided workbook is p
 
 | Page # | Route | Nav Label | Primary Job |
 |---|---|---|---|
-| **1** | `/` | `Projects` | Launch new calculations, load `SUB150 150 kV GIS` sample, manage saved projects |
+| **1** | `/` | `Projects` | Launch new calculations, load `150 kV GIS` sample, manage saved projects |
 | **2** | `/calculator/[id]` | `Input & Config` | 6-step guided data entry & live sticky calculation readout |
 | **3** | `/output/[id]` | `Output` | Section 01 pure LaTeX formulas + Sections 02–09 + Excel & PDF export |
 | **4** | `/info` | `Information` | 8-stage methodology visual guide, IEEE/IEC tables, defect log & disclaimers |
@@ -120,8 +120,8 @@ Every defect discovered during the read-only audit of the provided workbook is p
 ---
 
 ### 5.1 Page 1 — Main & Projects Hub (`/`)
-- **FR-1.1 Hero & Quick Actions:** Restrained portfolio-aligned hero headline, concise 2-line scope description, primary `#015EEA` CTA `New Calculation`, secondary button `Load 150 kV GIS Sample (SUB150)`, and `Import Project JSON` file picker.
-- **FR-1.2 Sample Project Hydration:** Clicking `Load 150 kV GIS Sample (SUB150)` creates a fresh editable copy preloaded with the corrected `SUB150` substation bays, `SAFT SBM300` starter discharge curve (badged `TEMPLATE — VERIFY OEM DATASHEET`), and `TC-01` verified parameters so users can test Page 2 & Page 3 in one click.
+- **FR-1.1 Hero & Quick Actions:** Restrained portfolio-aligned hero headline, concise 2-line scope description, primary `#015EEA` CTA `New Calculation`, secondary button `Load 150 kV GIS Sample`, and `Import Project JSON` file picker.
+- **FR-1.2 Sample Project Hydration:** Clicking `Load 150 kV GIS Sample` creates a fresh editable copy preloaded with the corrected `150 kV GIS` substation bays, `SAFT SBM300` starter discharge curve (badged `TEMPLATE — VERIFY OEM DATASHEET`), and `TC-01` verified parameters so users can test Page 2 & Page 3 in one click.
 - **FR-1.3 Saved Projects Table:** Client-side IndexedDB persistence (with `localStorage` fallback) rendering columns: `Project Name / Doc No.`, `Substation kV`, `Standard`, `V_dc`, `Q_req / Selected (Ah)`, `Status (PASS / WARN / FAIL)`, `Updated`, and compact row actions (`Open`, `Output`, `Duplicate`, `Export JSON`, `Delete` with inline confirm).
 - **FR-1.4 Search & Filter:** Text search (project name/doc no.) and filter chips (`All`, `IEEE 1115 Ni-Cd`, `IEEE 485 Lead-Acid`, `Needs Review / FAIL`).
 - **FR-1.5 Schema-Safe JSON Import:** Validates imported `.json` against the `zod` schema; rejects malformed files with explicit field-level error messages and never silently overwrites existing projects (auto-appends `(Imported)` or assigns new UUID).
@@ -455,7 +455,7 @@ export interface BatteryProject {
 
 ## 9. Zero-Error QA, Golden Benchmark & Parity Test Matrix
 
-### 9.1 Golden Benchmark `TC-01` — Corrected `SUB150 150 kV GIS` (Machine-Verified)
+### 9.1 Golden Benchmark `TC-01` — Corrected `150 kV GIS` Reference Case (Machine-Verified)
 
 Source inputs: `110 V DC` (`+10% = 121.0 V`, `-10% = 99.0 V`), Ni-Cd `SAFT SBM300` (`C5 = 300 Ah`, `V_eod = 1.14 V`, `V_float = 1.40 V`, `V_boost = 1.50 V`, `T_t = 1.00`, `K_d = 1.10`, `K_a = 1.25`), chronological duty cycle `P1 = 114.77 A (1 min)` → `P2 = 22.25 A (478 min)` → `P3 = 37.80 A (1 min)`.
 
@@ -478,7 +478,7 @@ Source inputs: `110 V DC` (`+10% = 121.0 V`, `-10% = 99.0 V`), Ni-Cd `SAFT SBM30
 
 | Test ID | Scenario Verified | Key Assertion |
 |---|---|---|
-| `TC-01` | `SUB150 150 kV GIS` Ni-Cd IEEE 1115 Golden Case | Matches table above; confirms chronological fix over legacy workbook |
+| `TC-01` | `150 kV GIS` Reference Ni-Cd IEEE 1115 Golden Case | Matches table above; confirms chronological fix over legacy workbook |
 | `TC-02` | IEEE 485-2020 Tubular OPzS (`15.0 °C`, 4-period + random load + end-of-autonomy peak) | Exact `T_f` interpolation (`1.119`), `S4` controlling (`256.22 Ah`), `Q_req = 438.53 Ah`, parity vs `ieee_battery_calc.py` |
 | `TC-03` | IEEE 485-2020 High-Temp (`35 °C`) & `< 1 min` Momentary (`0.5 min`) | `T_f` clamped to `1.000` (no credit!) + thermal warning; `0.5 min` clamped to `1.0 min` |
 | `TC-04` | IEEE 485-2020 Positive-Plate (`rt_amps_per_plate`) | Exact plate count rounded up + Ah equivalent check |
@@ -502,7 +502,7 @@ Source inputs: `110 V DC` (`+10% = 121.0 V`, `-10% = 99.0 V`), Ni-Cd `SAFT SBM30
 
 ### Phase Exit Criteria
 - **Phase 1 Exit:** `vitest` passes `TC-01..TC-07` with `≤ 0.01%` parity against `ieee_battery_calc.py`.
-- **Phase 2 Exit:** All 4 pages navigate smoothly, `SUB150` sample loads in 1 click, Section 01 renders pure KaTeX display formulas only, Lighthouse accessibility `≥ 95`.
+- **Phase 2 Exit:** All 4 pages navigate smoothly, `150 kV GIS` sample loads in 1 click, Section 01 renders pure KaTeX display formulas only, Lighthouse accessibility `≥ 95`.
 - **Phase 3 Exit:** Exported `.xlsx` passes forced Excel/LibreOffice recalculation with `0` errors; exported `.pdf` renders crisp vector equations, SVG chart, and EPC sign-off block with zero cutoffs.
 - **Phase 4 Exit:** Zero critical/high findings in visual screenshot review and `build-test` passes cleanly.
 - **Phase 5 Exit:** Production deployment URL live and verified end-to-end (when user requests deploy).
@@ -525,14 +525,14 @@ Source inputs: `110 V DC` (`+10% = 121.0 V`, `-10% = 99.0 V`), Ni-Cd `SAFT SBM30
 
 | ID | Topic | Locked Decision |
 |---|---|---|
-| `Q1` | Workbook Flow & Fixes | Follow 8-stage `SUB150` Excel flow, simplify UX, fix all 6 legacy defects (`D1–D6`) |
+| `Q1` | Workbook Flow & Fixes | Follow 8-stage `150 kV GIS` reference Excel flow, simplify UX, fix all 6 legacy defects (`D1–D6`) |
 | `Q2` | Standards & Scope | IEEE 1115 (Ni-Cd L/M/H) + IEEE 485 (LA VLA/VRLA) + IEEE 946 (Cell/Charger/SC) + toggleable IEC 62485-2/IEEE 1635 H₂ Vent & NFPA 70E D.5 |
 | `Q3` | Architecture & Section 01 | Option A: Next.js TS client-side parity-tested core + IndexedDB/JSON + ExcelJS + vector PDF; **Section 01 pure LaTeX formulas only** |
 | `Q4` | Reference Catalogs | Editable HV/EHV bay & OEM starter presets clearly badged `TEMPLATE`, plus custom CRUD & TSV/CSV paste |
 | `Q5` | Brand & Title Block | Exact brand from `engineer-portofolio-v2.vercel.app` (`#015EEA`, `Archivo`, `IBM Plex Mono`, `logo.svg`) + configurable EPC Title Block |
-| `Q6` | PRD Deliverables | Write `PRD_IEEE_Battery_Platform.md` and `DESIGN.md` in workspace `06. 261219` |
+| `Q6` | PRD Deliverables | Write `PRD_IEEE_Battery_Platform.md` and `DESIGN.md` in repository root |
 | `Q7` | Page 2 Input UX | 6-step horizontal stepper matching Excel order + sticky right Live Calculation Rail + Expand All toggle |
 | `Q8` | Page 3 Output Structure | Section `01` pure KaTeX display formulas only; Sections `02–09` worked tables, vector SVG chart, audit & sign-off |
 | `Q9` | Excel & PDF Format | 8 clean live-formula Excel tabs (zero hardcoded totals, zero rainbow cells) + vector A4 EPC PDF dossier |
 | `Q10` | Spares & Dual-Bank | Strictly separate `N_series` (electrical) from `N_spare` (order qty); explicit `1×100%` / `2×100%` same vs separate room |
-| `Q11` | Page 1 & Page 4 Scope | Page 1 projects hub + 1-click `SUB150` sample; Page 4 8-stage visual guide, normative tables, defect audit & disclaimer |
+| `Q11` | Page 1 & Page 4 Scope | Page 1 projects hub + 1-click `150 kV GIS` sample; Page 4 8-stage visual guide, normative tables, defect audit & disclaimer |

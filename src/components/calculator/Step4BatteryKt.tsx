@@ -279,7 +279,7 @@ export function Step4BatteryKt({
                 onClick={() => applyLegacyPreset("saft-sbm300-114")}
                 className="cursor-pointer rounded-[6px] border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs font-semibold text-[#374151] hover:border-[#015EEA] hover:text-[#015EEA]"
               >
-                SUB150 Sample SBM300
+                150 kV GIS Sample SBM300
               </button>
             </div>
           </div>

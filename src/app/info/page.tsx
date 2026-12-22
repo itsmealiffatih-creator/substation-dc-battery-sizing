@@ -42,8 +42,8 @@ export default function InfoPage() {
             <span className="sec-num">01</span>8-stage calculation workflow
           </h2>
           <p className="mb-4 max-w-2xl text-sm text-[#374151]">
-            Follows the exact sequence of the SUB150 150 kV GIS substation workbook, with all 15
-            obsolete hidden drafts retired into a single deterministic calculation graph.
+            Follows an 8-stage 150 kV GIS substation engineering workbook pipeline, retiring
+            obsolete manual drafts into a single deterministic calculation graph.
           </p>
           <div className="overflow-x-auto border-y-[1.5px] border-[#111827] bg-white p-4">
             <svg viewBox="0 0 880 96" className="h-auto w-full min-w-[720px]" role="img" aria-label="8-stage IEEE battery calculation pipeline">

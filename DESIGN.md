@@ -152,7 +152,7 @@ All pages sit inside `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` (with Page 3 print
 |  Step-by-step calculation platform for HV/EHV stationary battery banks,     |
 |  dual-mode chargers, DC short-circuit, ventilation, and live Excel/PDF.     |
 |                                                                             |
-|  [ New Calculation (#015EEA) ]   [ Load 150 kV GIS Sample (SUB150) ]         |
+|  [ New Calculation (#015EEA) ]   [ Load 150 kV GIS Sample ]                 |
 |  [ Import Project JSON ]                                                    |
 |                                                                             |
 |-----------------------------------------------------------------------------|
@@ -163,7 +163,7 @@ All pages sit inside `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` (with Page 3 print
 |  +--------------------+--------+-----------+--------+-----------+--------+  |
 |  | Project / Doc No.  | kV     | Standard  | V_dc   | Qreq/Sel  | Status |  |
 |  +--------------------+--------+-----------+--------+-----------+--------+  |
-|  | SUB150 150kV GIS    | 150 kV | IEEE 1115 | 110 V  | 272 / 300 | PASS   |  |
+|  | SUB150 150kV GIS   | 150 kV | IEEE 1115 | 110 V  | 272 / 300 | PASS   |  |
 |  |   Open  |  Output  |  Dup   |  JSON     |  Del   |           |        |  |
 |  +--------------------+--------+-----------+--------+-----------+--------+  |
 |                                                                             |
@@ -178,7 +178,7 @@ All pages sit inside `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` (with Page 3 print
 
 ```text
 +-----------------------------------------------------------------------------+
-| [Header]   Breadcrumb: Projects / SUB150 150kV GIS   [Save JSON] [Output ->] |
+| [Header]   Breadcrumb: Projects / SUB150 150kV GIS  [Save JSON] [Output ->] |
 |-----------------------------------------------------------------------------|
 | Stepper: (1) Project  (2) Criteria  (3) Load List  (4) OEM & Kt  (5) Chg    |
 |          (6) Optional Modules                         [Toggle: Expand All]  |
@@ -208,7 +208,7 @@ All pages sit inside `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` (with Page 3 print
 
 ```text
 +-----------------------------------------------------------------------------+
-| [Header]   Document: SUB150-E-CAL-DC-001 Rev A                               |
+| [Header]   Document: SUB150-E-CAL-DC-001 Rev A                              |
 |            [Edit Inputs]  [Export Excel (.xlsx)]  [Export PDF (.pdf)]       |
 |-----------------------------------------------------------------------------|
 | EPC DOCUMENT CONTROL TITLE BLOCK (Client Logo | Project | Doc No. | Rev)    |

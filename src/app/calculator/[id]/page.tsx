@@ -40,7 +40,7 @@ export default function CalculatorPage() {
     (async () => {
       let found = await getProject(id);
       if (!found) {
-        // Hydrate SUB150 sample automatically if deep-linked to sample ID
+        // Hydrate 150 kV GIS sample automatically if deep-linked to sample ID
         found = createGis150SampleProject(id);
         await saveProject(found);
       }

@@ -2,6 +2,23 @@
   "name": "substation-dc-battery-sizing",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://substation-dc-battery-sizing.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itsmealiffatih-creator/substation-dc-battery-sizing.git"
+  },
+  "keywords": [
+    "electrical-engineering",
+    "substation",
+    "ieee-1115",
+    "ieee-485",
+    "ieee-946",
+    "iec-62485-2",
+    "battery-sizing",
+    "dc-auxiliary",
+    "power-systems"
+  ],
   "description": "IEEE 1115 / 485 / 946 stationary substation DC battery sizing platform — web output (Section 01 pure LaTeX), live-formula 8-tab Excel, and vector A4 PDF dossier.",
   "scripts": {
     "dev": "next dev",

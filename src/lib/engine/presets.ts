@@ -25,7 +25,7 @@ export interface OemBatteryPreset {
 export const OEM_BATTERY_PRESETS: OemBatteryPreset[] = [
   {
     id: "saft-sbm300-114",
-    label: "SAFT SBM300 Ni-Cd @ 1.14 Vpc (SUB150 Sample)",
+    label: "SAFT SBM300 Ni-Cd @ 1.14 Vpc (150 kV GIS Sample)",
     standard: "ieee1115",
     curveMode: "cell_amps",
     sourceLabel: "TEMPLATE — SAFT SBM300 @ 1.14 Vpc (Verify OEM Datasheet)",
@@ -290,7 +290,7 @@ export function instantiateBayPreset(preset: BayPresetDef, voltageV: number, per
   };
 }
 
-// --- SUB150 150 kV GIS Corrected Baseline Sample Project -----------------------
+// --- 150 kV GIS Substation Corrected Baseline Sample Project -----------------
 
 export function createGis150SampleProject(customId?: string): BatteryProject {
   const today = new Date().toISOString().slice(0, 10);
@@ -308,7 +308,7 @@ export function createGis150SampleProject(customId?: string): BatteryProject {
       companyName: "Muhammad Alif Fatih Rahman | Electrical Engineer",
       clientName: "Sample Utility / Data Center Owner",
       contractorName: "Substation EPC Contractor",
-      projectName: "150 kV GIS Substation (150 kV GIS Reference Substation)",
+      projectName: "150 kV GIS Substation (Reference Sample)",
       projectCode: "SUB150",
       substationVoltageKv: "150 kV GIS",
       documentNo: "SUB150-E-CAL-DC-001",
@@ -319,7 +319,7 @@ export function createGis150SampleProject(customId?: string): BatteryProject {
       approvedBy: "Project Engineering Manager",
       date: today,
       introductionPurpose:
-        "The purpose of this document is to verify the estimate and validate the requirement of Stationary Battery Capacity (Ah) and Battery Charger Rating (A) for the 150 kV GIS Substation (150 kV GIS Reference Substation). Loads within the calculation for DC-rated equipment serve as the engineering reference for verifying all DC electrical loads within project scope to comply with contractual requirements for DC Supply Units and applicable Electrical Design Drawings.",
+        "The purpose of this document is to verify the estimate and validate the requirement of Stationary Battery Capacity (Ah) and Battery Charger Rating (A) for a typical 150 kV GIS Substation reference system. Loads within the calculation for DC-rated equipment serve as the engineering reference for verifying all DC electrical loads within project scope to comply with contractual requirements for DC Supply Units and applicable Electrical Design Drawings.",
       methodologySteps: [
         "Identify Electrical Loads as per Tender Documents (Electrical Equipment, Single Line Diagrams, Protection & Control Schemes).",
         "Validate Load Burdens from Certified Vendor Catalogues, Technical Specifications, and Equipment Datasheets (I = P / V).",
@@ -342,7 +342,7 @@ export function createGis150SampleProject(customId?: string): BatteryProject {
         "IEEE Std 1115-2014 — Sizing Nickel-Cadmium Batteries for Stationary Applications",
         "IEEE Std 946 — Design of DC Auxiliary Power Systems for Generating Stations",
         "IEC 62485-2 — Safety Requirements for Secondary Batteries and Battery Installations",
-        "BOQ 17.1 — DC Supply Units (8-hour autonomy basis)",
+        "Project Specification — DC Supply Units (8-hour autonomy basis)",
         "Typical 150 kV GIS Protection, Control & Auxiliary DC Load Baseline",
       ],
     },

@@ -144,7 +144,7 @@ export default function ProjectsHomePage() {
               onClick={handleLoadSample}
               className="cursor-pointer rounded-[6px] border border-[#015EEA] bg-white px-4 py-2.5 text-sm font-semibold text-[#015EEA] transition-colors hover:bg-[#E6F0FD]"
             >
-              Load 150 kV GIS Sample (SUB150)
+              Load 150 kV GIS Sample
             </button>
             <button
               type="button"
@@ -323,7 +323,7 @@ export default function ProjectsHomePage() {
                 <tr>
                   <td colSpan={8} className="px-4 py-10 text-center text-[#6B7280]">
                     No matching projects found. Click <strong>New Calculation</strong> or{" "}
-                    <strong>Load 150 kV GIS Sample (SUB150)</strong> to begin.
+                    <strong>Load 150 kV GIS Sample</strong> to begin.
                   </td>
                 </tr>
               ) : (
