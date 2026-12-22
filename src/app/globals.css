@@ -385,7 +385,11 @@ footer button:focus-visible,
   }
 }
 
-/* KaTeX overflow safety on mobile */
+/* KaTeX overflow safety & inline variable harmony */
+.inline-math .katex {
+  font-size: 1.02em;
+  line-height: 1;
+}
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;

@@ -13,6 +13,7 @@ import { downloadExcelWorkbook } from "@/lib/export/excelExport";
 import { exportProjectJson, getProject, saveProject } from "@/lib/storage/projects";
 import { DutyCycleSvgChart } from "@/components/output/DutyCycleSvgChart";
 import { LatexFormulaSection } from "@/components/output/LatexFormulaSection";
+import { MathSym } from "@/components/ui/MathSym";
 import { StatusBadge, TemplateBadge } from "@/components/ui/StatusBadge";
 
 export default function OutputReportPage() {
@@ -436,17 +437,17 @@ export default function OutputReportPage() {
                       <td>{result.chemistryLabel}</td>
                     </tr>
                     <tr>
-                      <td className="font-semibold text-[#111827]">Nominal System Voltage (<i>V</i><sub>n</sub>)</td>
+                      <td className="font-semibold text-[#111827]">Nominal System Voltage (<MathSym tex="V_n" />)</td>
                       <td>{project.criteria.nominalVoltageV} Volt DC</td>
                     </tr>
                     <tr>
-                      <td className="font-semibold text-[#111827]">Maximum System Voltage (<i>V</i><sub>max</sub>)</td>
+                      <td className="font-semibold text-[#111827]">Maximum System Voltage (<MathSym tex="V_{\mathrm{max}}" />)</td>
                       <td>
                         {result.cellWindow.vMaxBus.toFixed(2)} Volt (+{(project.criteria.vMaxPct - 100).toFixed(0)}%)
                       </td>
                     </tr>
                     <tr>
-                      <td className="font-semibold text-[#111827]">Minimum System Voltage (<i>V</i><sub>min</sub>)</td>
+                      <td className="font-semibold text-[#111827]">Minimum System Voltage (<MathSym tex="V_{\mathrm{min}}" />)</td>
                       <td>
                         {result.cellWindow.vMinBus.toFixed(2)} Volt (-{(100 - project.criteria.vMinPct).toFixed(0)}%)
                       </td>
@@ -460,8 +461,8 @@ export default function OutputReportPage() {
                     <tr>
                       <td className="font-semibold text-[#111827]">Calculation Principle (Margins)</td>
                       <td>
-                        {Math.round((result.designMargin - 1) * 100)}% Design Margin (<i>K</i><sub>d</sub> = {result.designMargin.toFixed(2)}) ·{" "}
-                        {Math.round((result.agingFactor - 1) * 100)}% Aging Factor (<i>K</i><sub>a</sub> = {result.agingFactor.toFixed(2)})
+                        {Math.round((result.designMargin - 1) * 100)}% Design Margin (<MathSym tex={`K_d = ${result.designMargin.toFixed(2)}`} />) ·{" "}
+                        {Math.round((result.agingFactor - 1) * 100)}% Aging Factor (<MathSym tex={`K_a = ${result.agingFactor.toFixed(2)}`} />)
                       </td>
                     </tr>
                     <tr>
@@ -479,7 +480,7 @@ export default function OutputReportPage() {
                       />
                     </tr>
                     <tr>
-                      <td className="font-semibold text-[#111827]">End-of-Discharge Cell Voltage (<i>V</i><sub>EOD</sub>)</td>
+                      <td className="font-semibold text-[#111827]">End-of-Discharge Cell Voltage (<MathSym tex="V_{\mathrm{EOD}}" />)</td>
                       <td>
                         {project.batteryData.eodvVpc.toFixed(2)} V/cell (Float {project.batteryData.floatVpc.toFixed(2)} V/cell · Boost {project.batteryData.boostVpc.toFixed(2)} V/cell)
                       </td>
@@ -577,7 +578,7 @@ export default function OutputReportPage() {
                   <th className="text-center">Bays</th>
                   {result.periods.map((p) => (
                     <th key={p.id} className="text-right">
-                      <i>I</i><sub>{p.code}</sub> (A)
+                      <MathSym tex={`I_{${p.code}}`} /> (A)
                     </th>
                   ))}
                 </tr>
@@ -672,7 +673,7 @@ export default function OutputReportPage() {
         {/* SECTION VII — OEM BATTERY DATA & Kt INTERPOLATION */}
         <section id="sec-07" className="scroll-mt-24 print-break-avoid">
           <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<i>K</i><sub>t</sub>)
+            <span className="sec-num">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
           </h2>
           <p
             className="mb-4 text-sm leading-relaxed text-[#374151]"
@@ -682,11 +683,11 @@ export default function OutputReportPage() {
             <table className="latex-table latex-table-compact min-w-[600px] text-xs">
               <thead>
                 <tr>
-                  <th className="text-right">Target <i>t</i> (min)</th>
-                  <th className="text-right"><i>t</i><sub>1</sub> (min)</th>
-                  <th className="text-right"><i>t</i><sub>2</sub> (min)</th>
-                  <th className="text-right"><i>I</i><sub>1</sub> (A)</th>
-                  <th className="text-right"><i>I</i><sub>2</sub> (A)</th>
+                  <th className="text-right">Target <MathSym tex="t" /> (min)</th>
+                  <th className="text-right"><MathSym tex="t_1" /> (min)</th>
+                  <th className="text-right"><MathSym tex="t_2" /> (min)</th>
+                  <th className="text-right"><MathSym tex="I_1" /> (A)</th>
+                  <th className="text-right"><MathSym tex="I_2" /> (A)</th>
                   <th className="text-right">Factor 1</th>
                   <th className="text-right">Factor 2</th>
                   <th className="text-right">Resolved Factor</th>
@@ -728,11 +729,11 @@ export default function OutputReportPage() {
                   <th className="text-center">Sec</th>
                   <th className="text-center">Per</th>
                   <th className="text-left">Load Period</th>
-                  <th className="text-right"><i>A</i><sub>p</sub> (A)</th>
-                  <th className="text-right">Δ<i>A</i> (A)</th>
-                  <th className="text-right"><i>T</i><sub>P,S</sub> (m)</th>
-                  <th className="text-right">{result.curveMode === "rt_amps_per_plate" ? <><i>R</i><sub>T</sub></> : <><i>K</i><sub>t</sub></>}</th>
-                  <th className="text-right"><i>T</i><sub>t</sub></th>
+                  <th className="text-right"><MathSym tex="A_p" /> (A)</th>
+                  <th className="text-right"><MathSym tex="\Delta A" /> (A)</th>
+                  <th className="text-right"><MathSym tex="T_{P,S}" /> (m)</th>
+                  <th className="text-right">{result.curveMode === "rt_amps_per_plate" ? <MathSym tex="R_T" /> : <MathSym tex="K_t" />}</th>
+                  <th className="text-right"><MathSym tex="T_t" /></th>
                   <th className="text-right">Contrib ({result.unitLabel})</th>
                 </tr>
               </thead>
@@ -760,7 +761,7 @@ export default function OutputReportPage() {
                     ))}
                     <tr className={sec.isControlling ? "lt-controlling" : "lt-subtotal"}>
                       <td colSpan={8} className="text-right">
-                        Section {sec.section} Subtotal (<i>t</i> = {sec.endTimeMin.toFixed(1)} m)
+                        Section {sec.section} Subtotal (<MathSym tex={`t = ${sec.endTimeMin.toFixed(1)}\\,\\mathrm{m}`} />)
                         {sec.isControlling ? " — CONTROLLING" : ""}
                       </td>
                       <td className="text-right">{sec.subtotal.toFixed(3)}</td>
@@ -789,11 +790,11 @@ export default function OutputReportPage() {
               <span className="text-[#4B5563]">Uncorrected: </span>
               <strong>{result.uncorrectedSize.toFixed(2)}</strong>
               <span className="mx-2 text-[#9CA3AF]">×</span>
-              <span><i>T</i><sub>f</sub> {result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"}</span>
+              <span><MathSym tex="T_f" /> {result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"}</span>
               <span className="mx-1 text-[#9CA3AF]">×</span>
-              <span><i>K</i><sub>d</sub> {result.designMargin.toFixed(2)}</span>
+              <span><MathSym tex="K_d" /> {result.designMargin.toFixed(2)}</span>
               <span className="mx-1 text-[#9CA3AF]">×</span>
-              <span><i>K</i><sub>a</sub> {result.agingFactor.toFixed(2)}</span>
+              <span><MathSym tex="K_a" /> {result.agingFactor.toFixed(2)}</span>
               <span className="mx-2 text-[#9CA3AF]">=</span>
               <strong className="text-sm text-[#015EEA]">
                 {result.correctedRequiredSize.toFixed(2)} {result.unitLabel}
@@ -842,7 +843,7 @@ export default function OutputReportPage() {
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Installed Series Cells (<i>N</i><sub>series</sub>)</td>
+                      <td>Installed Series Cells (<MathSym tex="N_{\mathrm{series}}" />)</td>
                       <td className="text-right font-bold text-[#111827]">{result.cellWindow.nSeries} cells</td>
                     </tr>
                     <tr>
@@ -891,18 +892,18 @@ export default function OutputReportPage() {
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Continuous Load (<i>I</i><sub>cont</sub>)</td>
+                      <td>Continuous Load (<MathSym tex="I_{\mathrm{cont}}" />)</td>
                       <td className="text-right font-semibold">{result.charger.iContA.toFixed(2)} A</td>
                     </tr>
                     <tr>
-                      <td>OEM 0.2×<i>C</i> (<i>I</i><sub>batt</sub> / Tot / +margin)</td>
+                      <td>OEM <MathSym tex="0.2 \times C" /> (<MathSym tex="I_{\mathrm{batt}}" /> / Tot / +margin)</td>
                       <td className="text-right">
                         {result.charger.oem02C5.iBattA.toFixed(1)} / {result.charger.oem02C5.iTotalA.toFixed(2)} /{" "}
                         {result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>{result.charger.oem02C5.selectedFrameA} A</strong>
                       </td>
                     </tr>
                     <tr>
-                      <td>IEEE 946 (<i>K</i><sub>eff</sub>={result.charger.ieee946.kEff}, {result.charger.ieee946.rechargeHours} h)</td>
+                      <td>IEEE 946 (<MathSym tex={`K_{\\mathrm{eff}} = ${result.charger.ieee946.kEff}`} />, {result.charger.ieee946.rechargeHours} h)</td>
                       <td className="text-right">
                         {result.charger.ieee946.iBattA.toFixed(1)} / {result.charger.ieee946.iTotalA.toFixed(2)} /{" "}
                         {result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>{result.charger.ieee946.selectedFrameA} A</strong>
@@ -940,12 +941,12 @@ export default function OutputReportPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr><td><i>V</i><sub>oc</sub> bank</td><td className="text-right">{result.dcShortCircuit.vOcBankV} V</td></tr>
-                        <tr><td><i>R</i><sub>b</sub> / <i>R</i><sub>2</sub></td><td className="text-right">{result.dcShortCircuit.rBattOhm.toFixed(4)} / {result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
-                        <tr><td><i>T</i><sub>1</sub> / <i>t</i><sub>peak</sub></td><td className="text-right">{result.dcShortCircuit.t1Ms} / {result.dcShortCircuit.tPeakMs} ms</td></tr>
-                        <tr><td><i>I</i><sub>b</sub> / <i>I</i><sub>c</sub></td><td className="text-right">{result.dcShortCircuit.iBattScA} / {result.dcShortCircuit.iChargerScA} A</td></tr>
+                        <tr><td><MathSym tex="V_{\mathrm{oc}}" /> bank</td><td className="text-right">{result.dcShortCircuit.vOcBankV} V</td></tr>
+                        <tr><td><MathSym tex="R_b" /> / <MathSym tex="R_2" /></td><td className="text-right">{result.dcShortCircuit.rBattOhm.toFixed(4)} / {result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
+                        <tr><td><MathSym tex="T_1" /> / <MathSym tex="t_{\mathrm{peak}}" /></td><td className="text-right">{result.dcShortCircuit.t1Ms} / {result.dcShortCircuit.tPeakMs} ms</td></tr>
+                        <tr><td><MathSym tex="I_b" /> / <MathSym tex="I_c" /></td><td className="text-right">{result.dcShortCircuit.iBattScA} / {result.dcShortCircuit.iChargerScA} A</td></tr>
                         <tr className="lt-controlling">
-                          <td><i>I</i><sub>bf,total</sub></td>
+                          <td><MathSym tex="I_{\mathrm{bf,total}}" /></td>
                           <td className="text-right text-[#015EEA]">{result.dcShortCircuit.iBfTotalA} A</td>
                         </tr>
                       </tbody>
@@ -957,7 +958,7 @@ export default function OutputReportPage() {
               {result.ventilation && (
                 <div className="print-break-avoid">
                   <div className="mb-2">
-                    <h3 className="text-xs font-bold uppercase text-[#111827]">9.3B. H<sub>2</sub> Ventilation</h3>
+                    <h3 className="text-xs font-bold uppercase text-[#111827]">9.3B. <MathSym tex="\mathrm{H}_2" /> Ventilation</h3>
                   </div>
                   <div className="latex-table-wrap">
                     <table className="latex-table latex-table-compact">
@@ -1000,12 +1001,12 @@ export default function OutputReportPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr><td><i>I</i><sub>arc</sub> (0.5·<i>I</i><sub>bf</sub>)</td><td className="text-right">{result.arcFlash.iArcA} A</td></tr>
-                        <tr><td><i>t</i><sub>clear</sub> / <i>D</i></td><td className="text-right">{result.arcFlash.clearingTimeS} s / {result.arcFlash.workingDistanceCm} cm</td></tr>
-                        <tr><td>IE<sub>open</sub> air</td><td className="text-right">{result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
+                        <tr><td><MathSym tex="I_{\mathrm{arc}}" /> (<MathSym tex="0.5 \cdot I_{\mathrm{bf}}" />)</td><td className="text-right">{result.arcFlash.iArcA} A</td></tr>
+                        <tr><td><MathSym tex="t_{\mathrm{clear}}" /> / <MathSym tex="D" /></td><td className="text-right">{result.arcFlash.clearingTimeS} s / {result.arcFlash.workingDistanceCm} cm</td></tr>
+                        <tr><td><MathSym tex="\mathrm{IE}_{\mathrm{open}}" /> air</td><td className="text-right">{result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
                         <tr><td>AFB (open / box)</td><td className="text-right">{result.arcFlash.afbOpenCm} / {result.arcFlash.afbBoxCm} cm</td></tr>
                         <tr className="lt-controlling">
-                          <td>IE<sub>box</sub> (3×)</td>
+                          <td><MathSym tex="\mathrm{IE}_{\mathrm{box}}" /> (3×)</td>
                           <td className="text-right text-[#015EEA]">{result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td>
                         </tr>
                       </tbody>

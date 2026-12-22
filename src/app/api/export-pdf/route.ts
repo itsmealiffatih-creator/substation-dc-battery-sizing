@@ -153,6 +153,14 @@ function renderDutySvg(result: CalculationResult): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #111827;border-bottom:1.5px solid #111827;background:#fff;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#111827" stroke-width="1.2" /><path d="${areaD}" fill="#E6F0FD" fill-opacity="0.65" /><path d="${stepD}" fill="none" stroke="#015EEA" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#4B5563">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
 }
 
+function mTex(tex: string): string {
+  return `<span class="inline-math">${katex.renderToString(tex, {
+    displayMode: false,
+    throwOnError: false,
+    strict: false,
+  })}</span>`;
+}
+
 function buildDossierHtml(project: BatteryProject, result: CalculationResult): string {
   const gsNormLatin = loadFontDataUri("fonts/google-sans-normal-latin.woff2");
   const gsNormExt = loadFontDataUri("fonts/google-sans-normal-latin-ext.woff2");
@@ -244,7 +252,7 @@ function buildDossierHtml(project: BatteryProject, result: CalculationResult): s
               `<tr><td class="c num">S${r.section}</td><td class="c num brand b">${esc(r.periodCode)}</td><td>${esc(r.label)}</td><td class="r num">${r.aP.toFixed(2)}</td><td class="r num">${r.deltaA >= 0 ? "+" : ""}${r.deltaA.toFixed(2)}</td><td class="r num">${r.tPSMin.toFixed(1)}</td><td class="r num">${r.ratingFactor.toFixed(result.curveMode === "cell_amps" ? 3 : 4)}</td><td class="r num">${r.ttDivisor.toFixed(3)}</td><td class="r num">${r.contribution >= 0 ? "+" : ""}${r.contribution.toFixed(3)}</td></tr>`
           )
           .join("") +
-        `<tr class="${sec.isControlling ? "lt-controlling" : "lt-subtotal"}"><td colspan="8" class="r">Section ${sec.section} Subtotal (<i>t</i> = ${sec.endTimeMin.toFixed(1)} m)${sec.isControlling ? " — CONTROLLING" : ""}</td><td class="r num b">${sec.subtotal.toFixed(3)}</td></tr>`
+        `<tr class="${sec.isControlling ? "lt-controlling" : "lt-subtotal"}"><td colspan="8" class="r">Section ${sec.section} Subtotal (${mTex(`t = ${sec.endTimeMin.toFixed(1)}\\,\\mathrm{m}`)})${sec.isControlling ? " — CONTROLLING" : ""}</td><td class="r num b">${sec.subtotal.toFixed(3)}</td></tr>`
     )
     .join("");
 
@@ -254,16 +262,16 @@ function buildDossierHtml(project: BatteryProject, result: CalculationResult): s
           <table class="booktabs param-table">
             <thead><tr><th>Metric</th><th class="r">Result</th></tr></thead>
             <tbody>
-              <tr><td><i>V</i><sub>oc</sub> bank</td><td class="r num">${result.dcShortCircuit.vOcBankV} V</td></tr>
-              <tr><td><i>R</i><sub>b</sub> / <i>R</i><sub>2</sub></td><td class="r num">${result.dcShortCircuit.rBattOhm.toFixed(4)} / ${result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
-              <tr><td><i>T</i><sub>1</sub> / <i>t</i><sub>peak</sub></td><td class="r num">${result.dcShortCircuit.t1Ms} / ${result.dcShortCircuit.tPeakMs} ms</td></tr>
-              <tr><td><i>I</i><sub>b</sub> / <i>I</i><sub>c</sub></td><td class="r num">${result.dcShortCircuit.iBattScA} / ${result.dcShortCircuit.iChargerScA} A</td></tr>
-              <tr class="lt-controlling"><td><i>I</i><sub>bf,total</sub></td><td class="r num brand">${result.dcShortCircuit.iBfTotalA} A</td></tr>
+              <tr><td>${mTex("V_{\\mathrm{oc}}")} bank</td><td class="r num">${result.dcShortCircuit.vOcBankV} V</td></tr>
+              <tr><td>${mTex("R_b")} / ${mTex("R_2")}</td><td class="r num">${result.dcShortCircuit.rBattOhm.toFixed(4)} / ${result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
+              <tr><td>${mTex("T_1")} / ${mTex("t_{\\mathrm{peak}}")}</td><td class="r num">${result.dcShortCircuit.t1Ms} / ${result.dcShortCircuit.tPeakMs} ms</td></tr>
+              <tr><td>${mTex("I_b")} / ${mTex("I_c")}</td><td class="r num">${result.dcShortCircuit.iBattScA} / ${result.dcShortCircuit.iChargerScA} A</td></tr>
+              <tr class="lt-controlling"><td>${mTex("I_{\\mathrm{bf,total}}")}</td><td class="r num brand">${result.dcShortCircuit.iBfTotalA} A</td></tr>
             </tbody>
           </table></div>`
       : "",
     result.ventilation
-      ? `<div class="param-block"><h4><span>9.3B. H<sub>2</sub> Ventilation (IEC 62485-2 / IEEE 1635)</span></h4>
+      ? `<div class="param-block"><h4><span>9.3B. ${mTex("\\mathrm{H}_2")} Ventilation (IEC 62485-2 / IEEE 1635)</span></h4>
           <table class="booktabs param-table">
             <thead><tr><th>Metric</th><th class="r">Result</th></tr></thead>
             <tbody>
@@ -280,11 +288,11 @@ function buildDossierHtml(project: BatteryProject, result: CalculationResult): s
           <table class="booktabs param-table">
             <thead><tr><th>Metric</th><th class="r">Result</th></tr></thead>
             <tbody>
-              <tr><td><i>I</i><sub>arc</sub> (0.5·<i>I</i><sub>bf</sub>)</td><td class="r num">${result.arcFlash.iArcA} A</td></tr>
-              <tr><td><i>t</i><sub>clear</sub> / <i>D</i></td><td class="r num">${result.arcFlash.clearingTimeS} s / ${result.arcFlash.workingDistanceCm} cm</td></tr>
-              <tr><td>IE<sub>open</sub> air</td><td class="r num">${result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
+              <tr><td>${mTex("I_{\\mathrm{arc}}")} (${mTex("0.5 \\cdot I_{\\mathrm{bf}}")})</td><td class="r num">${result.arcFlash.iArcA} A</td></tr>
+              <tr><td>${mTex("t_{\\mathrm{clear}}")} / ${mTex("D")}</td><td class="r num">${result.arcFlash.clearingTimeS} s / ${result.arcFlash.workingDistanceCm} cm</td></tr>
+              <tr><td>${mTex("\\mathrm{IE}_{\\mathrm{open}}")} air</td><td class="r num">${result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
               <tr><td>AFB (open / box)</td><td class="r num">${result.arcFlash.afbOpenCm} / ${result.arcFlash.afbBoxCm} cm</td></tr>
-              <tr class="lt-controlling"><td>IE<sub>box</sub> (3×)</td><td class="r num brand">${result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
+              <tr class="lt-controlling"><td>${mTex("\\mathrm{IE}_{\\mathrm{box}}")} (3×)</td><td class="r num brand">${result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
             </tbody>
           </table></div>`
       : "",
@@ -802,13 +810,13 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
     <thead><tr><th style="width:36%;">Design Parameter</th><th>Adopted Engineering Basis</th></tr></thead>
     <tbody>
       <tr><td class="b">Type of Battery</td><td>${esc(result.chemistryLabel)}</td></tr>
-      <tr><td class="b">Nominal System Voltage (<i>V</i><sub>n</sub>)</td><td class="num">${project.criteria.nominalVoltageV} Volt DC</td></tr>
-      <tr><td class="b">Maximum System Voltage (<i>V</i><sub>max</sub>)</td><td class="num">${result.cellWindow.vMaxBus.toFixed(2)} Volt (+${(project.criteria.vMaxPct - 100).toFixed(0)}%)</td></tr>
-      <tr><td class="b">Minimum System Voltage (<i>V</i><sub>min</sub>)</td><td class="num">${result.cellWindow.vMinBus.toFixed(2)} Volt (-${(100 - project.criteria.vMinPct).toFixed(0)}%)</td></tr>
+      <tr><td class="b">Nominal System Voltage (${mTex("V_n")})</td><td class="num">${project.criteria.nominalVoltageV} Volt DC</td></tr>
+      <tr><td class="b">Maximum System Voltage (${mTex("V_{\\mathrm{max}}")})</td><td class="num">${result.cellWindow.vMaxBus.toFixed(2)} Volt (+${(project.criteria.vMaxPct - 100).toFixed(0)}%)</td></tr>
+      <tr><td class="b">Minimum System Voltage (${mTex("V_{\\mathrm{min}}")})</td><td class="num">${result.cellWindow.vMinBus.toFixed(2)} Volt (-${(100 - project.criteria.vMinPct).toFixed(0)}%)</td></tr>
       <tr><td class="b">System Arrangement</td><td>${esc(arrangementLabel)} · ${project.criteria.parallelStrings} string(s)/bank</td></tr>
-      <tr><td class="b">Calculation Principle</td><td class="num">${Math.round((result.designMargin - 1) * 100)}% Design Margin (<i>K</i><sub>d</sub> = ${result.designMargin.toFixed(2)}) · ${Math.round((result.agingFactor - 1) * 100)}% Aging Factor (<i>K</i><sub>a</sub> = ${result.agingFactor.toFixed(2)})</td></tr>
-      <tr><td class="b">Temperature Correction Basis</td><td class="num"><i>T</i><sub>min</sub> = ${project.criteria.minTempC} °C (OEM Ref ${project.criteria.refTempC} °C) · ${result.standard === "ieee485" ? `IEEE 485 Table 1 <i>T</i><sub>f</sub> = ${result.tempFactorIeee485.toFixed(3)}` : "IEEE 1115 per-period <i>T</i><sub>t</sub>(<i>T</i><sub>min</sub>, <i>T</i><sub>P,S</sub>) divisor ≤ 1.00"}</td></tr>
-      <tr><td class="b">End-of-Discharge Cell Voltage (<i>V</i><sub>EOD</sub>)</td><td class="num">${project.batteryData.eodvVpc.toFixed(2)} V/cell (Float ${project.batteryData.floatVpc.toFixed(2)} V/cell · Boost ${project.batteryData.boostVpc.toFixed(2)} V/cell)</td></tr>
+      <tr><td class="b">Calculation Principle</td><td class="num">${Math.round((result.designMargin - 1) * 100)}% Design Margin (${mTex(`K_d = ${result.designMargin.toFixed(2)}`)}) · ${Math.round((result.agingFactor - 1) * 100)}% Aging Factor (${mTex(`K_a = ${result.agingFactor.toFixed(2)}`)})</td></tr>
+      <tr><td class="b">Temperature Correction Basis</td><td class="num">${mTex(`T_{\\mathrm{min}} = ${project.criteria.minTempC}\\,^{\\circ}\\mathrm{C}`)} (OEM Ref ${project.criteria.refTempC} °C) · ${result.standard === "ieee485" ? `IEEE 485 Table 1 ${mTex(`T_f = ${result.tempFactorIeee485.toFixed(3)}`)}` : `IEEE 1115 per-period ${mTex("T_t(T_{\\mathrm{min}}, T_{P,S})")} divisor ≤ 1.00`}</td></tr>
+      <tr><td class="b">End-of-Discharge Cell Voltage (${mTex("V_{\\mathrm{EOD}}")})</td><td class="num">${project.batteryData.eodvVpc.toFixed(2)} V/cell (Float ${project.batteryData.floatVpc.toFixed(2)} V/cell · Boost ${project.batteryData.boostVpc.toFixed(2)} V/cell)</td></tr>
       <tr><td class="b">Number of Cells</td><td class="num"><strong>${result.cellWindow.nSeries} installed series cells</strong>/bank (+ ${result.cellWindow.nSparePerBank} loose spares = ${result.cellWindow.nOrderPerBank}/bank · ${result.cellWindow.nOrderTotal} total order qty)</td></tr>
       <tr><td class="b">OEM Battery Datasheet Reference</td><td>${esc(project.batteryData.sourceLabel)}</td></tr>
     </tbody>
@@ -838,7 +846,7 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
   <p class="narr">${esc(narr.sec06)}</p>
   <h3>6.1. Bay-by-Bay DC Load Summary</h3>
   <table class="booktabs">
-    <thead><tr><th>Code</th><th>Bay / Equipment Group</th><th class="c">Bays</th>${result.periods.map((p) => `<th class="r"><i>I</i><sub>${esc(p.code)}</sub> (A)</th>`).join("")}</tr></thead>
+    <thead><tr><th>Code</th><th>Bay / Equipment Group</th><th class="c">Bays</th>${result.periods.map((p) => `<th class="r">${mTex(`I_{${p.code}}`)} (A)</th>`).join("")}</tr></thead>
     <tbody>
       ${bayRowsHtml}
       <tr class="lt-total"><td colspan="3" class="r">TOTAL PERIOD CURRENT (A)</td>${result.periods.map((p) => `<td class="r num">${p.amps.toFixed(2)}</td>`).join("")}</tr>
@@ -851,21 +859,21 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
 
   <!-- SECTION VII & VIII — OEM Kt & MULTI-SECTION WORKSHEET -->
   <div class="pb"></div>
-  <h2 id="sec-07"><span class="sec-num">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<i>K</i><sub>t</sub>)</h2>
+  <h2 id="sec-07"><span class="sec-num">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (${mTex("K_t")})</h2>
   <p class="narr">${formatProseSubscriptsHtml(narr.sec07)}</p>
   <table class="booktabs">
-    <thead><tr><th class="r">Target <i>t</i> (m)</th><th class="r"><i>t</i><sub>1</sub></th><th class="r"><i>t</i><sub>2</sub></th><th class="r"><i>I</i><sub>1</sub> (A)</th><th class="r"><i>I</i><sub>2</sub> (A)</th><th class="r">Factor 1</th><th class="r">Factor 2</th><th class="r">Resolved</th></tr></thead>
+    <thead><tr><th class="r">Target ${mTex("t")} (m)</th><th class="r">${mTex("t_1")}</th><th class="r">${mTex("t_2")}</th><th class="r">${mTex("I_1")} (A)</th><th class="r">${mTex("I_2")} (A)</th><th class="r">Factor 1</th><th class="r">Factor 2</th><th class="r">Resolved</th></tr></thead>
     <tbody>${ktRowsHtml}</tbody>
   </table>
 
   <h2 id="sec-08"><span class="sec-num">VIII.</span>MULTI-SECTION ${esc(result.standardLabel.toUpperCase())} WORKSHEET &amp; SELECTION</h2>
   <p class="narr">${formatProseSubscriptsHtml(narr.sec08)}</p>
   <table class="booktabs">
-    <thead><tr><th class="c">Sec</th><th class="c">Per</th><th>Description</th><th class="r"><i>A</i><sub>p</sub></th><th class="r">Δ<i>A</i></th><th class="r"><i>T</i><sub>P,S</sub></th><th class="r">Factor</th><th class="r"><i>T</i><sub>t</sub></th><th class="r">Contrib</th></tr></thead>
+    <thead><tr><th class="c">Sec</th><th class="c">Per</th><th>Description</th><th class="r">${mTex("A_p")}</th><th class="r">${mTex("\\Delta A")}</th><th class="r">${mTex("T_{P,S}")}</th><th class="r">Factor</th><th class="r">${mTex("T_t")}</th><th class="r">Contrib</th></tr></thead>
     <tbody>${matHtml}</tbody>
   </table>
   <div class="summary-strip">
-    <div class="num">Uncorrected ${result.uncorrectedSize.toFixed(2)} × <i>T</i><sub>f</sub> ${result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × <i>K</i><sub>d</sub> ${result.designMargin.toFixed(2)} × <i>K</i><sub>a</sub> ${result.agingFactor.toFixed(2)} = <strong class="brand">${result.correctedRequiredSize.toFixed(2)} ${esc(result.unitLabel)}</strong></div>
+    <div class="num">Uncorrected ${result.uncorrectedSize.toFixed(2)} × ${mTex("T_f")} ${result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × ${mTex("K_d")} ${result.designMargin.toFixed(2)} × ${mTex("K_a")} ${result.agingFactor.toFixed(2)} = <strong class="brand">${result.correctedRequiredSize.toFixed(2)} ${esc(result.unitLabel)}</strong></div>
     <div class="num">Selected: <strong>${result.curveMode === "rt_amps_per_plate" ? `${result.selectedPosPlates} pl` : `${result.selectedAhTotal.toFixed(0)} Ah`}</strong> (${result.utilizationPct.toFixed(1)}%) <span class="badge ${badgeCls(result.sizingStatus)}">${result.sizingStatus}</span></div>
   </div>
 
@@ -879,7 +887,7 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
       <table class="booktabs param-table">
         <thead><tr><th>Parameter</th><th class="r">Value</th></tr></thead>
         <tbody>
-          <tr><td>Installed Series (<i>N</i><sub>series</sub>)</td><td class="r num b">${result.cellWindow.nSeries} cells</td></tr>
+          <tr><td>Installed Series (${mTex("N_{\\mathrm{series}}")})</td><td class="r num b">${result.cellWindow.nSeries} cells</td></tr>
           <tr><td>Loose Spares / Bank</td><td class="r num">${result.cellWindow.nSparePerBank} cells</td></tr>
           <tr class="lt-controlling"><td>Total Order Qty (${result.cellWindow.nBanks} bank)</td><td class="r num b brand">${result.cellWindow.nOrderTotal} cells</td></tr>
           <tr><td>Bank / Load EOD (${result.cellWindow.cableDropPct}% drop)</td><td class="r num">${result.cellWindow.vEodBank} / ${result.cellWindow.vLoadEod} V</td></tr>
@@ -893,8 +901,8 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
       <table class="booktabs param-table">
         <thead><tr><th>Parameter</th><th class="r">Value</th></tr></thead>
         <tbody>
-          <tr><td>Continuous Load (<i>I</i><sub>cont</sub>)</td><td class="r num">${result.charger.iContA.toFixed(2)} A</td></tr>
-          <tr><td>OEM 0.2×<i>C</i> (design)</td><td class="r num">${result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>${result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
+          <tr><td>Continuous Load (${mTex("I_{\\mathrm{cont}}")})</td><td class="r num">${result.charger.iContA.toFixed(2)} A</td></tr>
+          <tr><td>OEM ${mTex("0.2 \\times C")} (design)</td><td class="r num">${result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>${result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
           <tr><td>IEEE 946 (design)</td><td class="r num">${result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>${result.charger.ieee946.selectedFrameA} A</strong></td></tr>
           <tr class="lt-controlling"><td>${esc(result.charger.governingMethod)}</td><td class="r num brand">${result.charger.selectedFrameA} A</td></tr>
           <tr><td>Ripple Limit</td><td class="r num">${esc(result.charger.rippleLimitPct)}</td></tr>

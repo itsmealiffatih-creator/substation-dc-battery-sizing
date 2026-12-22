@@ -1,3 +1,4 @@
+import katex from "katex";
 import type { BatteryProject, CalculationResult } from "./types";
 
 export interface FormalStandardRow {
@@ -35,26 +36,67 @@ export interface FormalReportContent {
   sectionNarratives: SectionNarratives;
 }
 
-/**
- * Escapes raw text to safe HTML and converts engineering math tokens such as
- * T_{P,S}, V_{min,bus}, K_t, K_d, I_cell, t_clear into crisp <i>X</i><sub>sub</sub> HTML.
- */
-export function formatProseSubscriptsHtml(raw: string): string {
-  const escaped = raw
+function renderInlineTex(tex: string): string {
+  return `<span class="inline-math">${katex.renderToString(tex, {
+    displayMode: false,
+    throwOnError: false,
+    strict: false,
+  })}</span>`;
+}
+
+function escapeHtml(raw: string): string {
+  return raw
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function formatSubTex(sub: string): string {
+  // Format multi-letter descriptive subscripts upright (\mathrm{...}), keep single math indices italic
+  return sub
+    .split(/([,\-+])/)
+    .map((part) => {
+      const p = part.trim();
+      if (!p || /^[,\-+]$/.test(p)) return p;
+      if (/^[0-9]+$/.test(p)) return p;
+      if (/^[a-zA-Z]$/.test(p)) return p;
+      return `\\mathrm{${p}}`;
+    })
+    .join("");
+}
+
+/**
+ * Converts plain-text engineering math tokens such as T_{P,S}, V_{min,bus}, K_t, K_d,
+ * I_cell, t_clear, IE_box, H₂ into genuine inline KaTeX mathematical notation.
+ */
+export function formatProseSubscriptsHtml(raw: string): string {
+  const placeholders: string[] = [];
+  const stash = (tex: string): string => {
+    const idx = placeholders.length;
+    placeholders.push(renderInlineTex(tex));
+    return `@@MATH_${idx}@@`;
+  };
+
+  let s = raw;
   // 1) Braced subscripts like T_{P,S}, V_{min,bus}, H_{2,CFM}, I_{bf,total}, A_{P-1}
-  let out = escaped.replace(
-    /\b([A-Za-z]{1,3})_\{([^}]+)\}/g,
-    (_m, base: string, sub: string) => `<i>${base}</i><sub>${sub}</sub>`
-  );
+  s = s.replace(/\b([A-Za-z]{1,3})_\{([^}]+)\}/g, (_m, base: string, sub: string) => {
+    const baseTex = base.length > 1 ? `\\mathrm{${base}}` : base;
+    return stash(`${baseTex}_{${formatSubTex(sub)}}`);
+  });
   // 2) Unbraced math variable tokens like K_t, K_d, K_a, T_f, T_t, I_cell, t_clear, N_series, IE_box, t_1
-  out = out.replace(
-    /\b(IE|[A-Za-z])_([A-Za-z0-9]{1,8})\b/g,
-    (_m, base: string, sub: string) => (base === "IE" ? `IE<sub>${sub}</sub>` : `<i>${base}</i><sub>${sub}</sub>`)
-  );
+  s = s.replace(/\b(IE|[A-Za-z])_([A-Za-z0-9]{1,8})\b/g, (_m, base: string, sub: string) => {
+    const baseTex = base === "IE" ? "\\mathrm{IE}" : base;
+    return stash(`${baseTex}_{${formatSubTex(sub)}}`);
+  });
+  // 3) Common standalone math notation in prose
+  s = s.replace(/\bI\s*=\s*P\s*\/\s*V\b/g, () => stash("I = P / V"));
+  s = s.replace(/\bt\s*=\s*0\s*s\b/g, () => stash("t = 0\\,\\mathrm{s}"));
+  s = s.replace(/\bH₂\b/g, () => stash("\\mathrm{H}_2"));
+  s = s.replace(/\b\(Kt\)/g, () => `(${stash("K_t")})`);
+
+  let out = escapeHtml(s);
+  out = out.replace(/@@MATH_(\d+)@@/g, (_m, idx: string) => placeholders[Number(idx)] ?? "");
   return out;
 }
 
