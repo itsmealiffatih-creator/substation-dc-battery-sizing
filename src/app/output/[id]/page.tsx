@@ -368,7 +368,7 @@ export default function OutputReportPage() {
               isCover
               sheetLabel="Cover Page"
             >
-              <div className="flex min-h-[250mm] flex-col justify-between">
+              <div className="flex min-h-[242mm] flex-col justify-between">
                 <div className="grid grid-cols-[96px_1fr_132px] border-[1.5px] border-black">
                   <div className="flex items-center justify-center p-3">
                     <img
@@ -415,8 +415,8 @@ export default function OutputReportPage() {
                     </div>
                   </div>
                   {project.batteryData.isTemplateData && (
-                    <div className="mx-auto mt-6 max-w-md border border-l-[3px] border-black px-3.5 py-2 text-left text-[11px]">
-                      <strong className="pdf-blue">TEMPLATE NOTICE:</strong> Starter battery/load data active. Verify against certified SAFT / FIAMM OEM datasheets prior to IFA/IFC issue.
+                    <div className="pdf-warn-box mx-auto mt-6 max-w-md px-3.5 py-2 text-left text-[11px]">
+                      <strong>TEMPLATE NOTICE:</strong> Starter battery/load data active. Verify against certified SAFT / FIAMM OEM datasheets prior to IFA/IFC issue.
                     </div>
                   )}
                 </div>
@@ -654,19 +654,19 @@ export default function OutputReportPage() {
                           className="mb-2 text-[10.5px] leading-snug"
                           dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(grp.explanation) }}
                         />
-                        <div className="mb-2 border-y border-black px-2 py-1.5">
+                        <div className="mb-2.5 border-y border-black px-3 py-2.5">
                           {grp.equations.map((tex, eIdx) => (
                             <div
                               key={eIdx}
-                              className="overflow-x-auto text-[11px]"
+                              className="overflow-x-auto text-[13.5px]"
                               dangerouslySetInnerHTML={{
                                 __html: katex.renderToString(tex, { displayMode: true, throwOnError: false, strict: false }),
                               }}
                             />
                           ))}
                         </div>
-                        <div className="pdf-blue mb-1 text-[9.5px] font-bold uppercase">Where:</div>
-                        <table className="latex-table latex-table-compact text-[10px]">
+                        <div className="pdf-blue mb-1 text-[10px] font-bold uppercase">Where:</div>
+                        <table className="latex-table latex-table-compact text-[11px]">
                           <thead><tr><th style={{ width: "20%" }}>Symbol</th><th>Variable Description</th><th className="text-right" style={{ width: "14%" }}>Unit</th></tr></thead>
                           <tbody>
                             {grp.variables.map((v, vIdx) => (
@@ -1003,12 +1003,16 @@ export default function OutputReportPage() {
                 {result.auditFlags.map((f) => (
                   <div
                     key={f.id}
-                    className={`border border-black border-l-[3px] px-3 py-2 text-[10.5px] ${
-                      f.severity === "INFO" ? "border-l-[#015EEA]" : "border-l-black"
+                    className={`px-3 py-2 text-[10.5px] ${
+                      f.severity === "FAIL"
+                        ? "pdf-fail-box"
+                        : f.severity === "WARN"
+                          ? "pdf-warn-box"
+                          : "border border-black border-l-[3px] border-l-[#015EEA]"
                     }`}
                   >
                     <p className="m-0">
-                      <strong className="pdf-blue mr-1.5">[{f.code}]</strong>
+                      <strong className={f.severity === "INFO" ? "pdf-blue mr-1.5" : "mr-1.5"}>[{f.code}]</strong>
                       {f.message}
                     </p>
                   </div>

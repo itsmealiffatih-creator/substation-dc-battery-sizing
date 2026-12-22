@@ -24,9 +24,9 @@ export const PDF_PAGE_SIZES: Record<
 };
 
 export const PDF_MARGIN_MM: Record<PdfMarginPreset, { label: string; mm: number }> = {
-  compact: { label: "Compact (10 mm)", mm: 10 },
-  standard: { label: "Standard (14 mm)", mm: 14 },
-  wide: { label: "Wide (20 mm)", mm: 20 },
+  compact: { label: "Compact (0.5 in)", mm: 12.7 },
+  standard: { label: "Standard (1 in)", mm: 25.4 },
+  wide: { label: "Wide (1.25 in)", mm: 31.75 },
 };
 
 export const DEFAULT_PDF_PAGE_CONFIG: PdfPageConfig = {

@@ -150,7 +150,7 @@ function renderDutySvg(result: CalculationResult): string {
     labels += `<text x="${xm}" y="${Math.min(padT + plotH - 5, yt + 16)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="${sans}" fill="#015EEA">${esc(periods[i].code)} (${periods[i].durationEffMin} m)</text>`;
     labels += `<text x="${xs[i + 1]}" y="${padT + plotH + 16}" text-anchor="${i === periods.length - 1 ? "end" : "middle"}" font-size="9.5" font-family="${sans}" fill="#000000">${cum.toFixed(0)} m</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #000000;border-bottom:1.5px solid #000000;background:#FFFFFF;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#000000" stroke-width="1.2" /><path d="${stepD}" fill="none" stroke="#015EEA" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#000000">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #000000;border-bottom:1.5px solid #000000;background:#FFFFFF;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#000000" stroke-width="1.2" /><path d="${areaD}" fill="#E6F0FD" fill-opacity="0.72" /><path d="${stepD}" fill="none" stroke="#015EEA" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#000000">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
 }
 
 function mTex(tex: string): string {
@@ -166,7 +166,7 @@ function buildDossierHtml(
   result: CalculationResult,
   pageSize: "A4" | "A3" | "Letter" | "Legal" = "A4",
   orientation: "portrait" | "landscape" = "portrait",
-  marginMm = 14
+  marginMm = 25.4
 ): string {
   const gsNormLatin = loadFontDataUri("fonts/google-sans-normal-latin.woff2");
   const gsNormExt = loadFontDataUri("fonts/google-sans-normal-latin-ext.woff2");
@@ -362,7 +362,7 @@ ${katexCss}
 
 @page {
   size: ${pageSize} ${orientation};
-  margin: ${Math.max(14, marginMm + 5)}mm ${marginMm}mm ${Math.max(12, marginMm + 2)}mm ${marginMm}mm;
+  margin: ${marginMm}mm;
   @top-left {
     content: "${hdrLeft}";
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
@@ -418,7 +418,7 @@ ${katexCss}
 }
 
 @page :first {
-  margin: 14mm 14mm 14mm 14mm;
+  margin: ${marginMm}mm;
   @top-left { content: none; border: none; }
   @top-right { content: none; border: none; }
   @bottom-left { content: none; border: none; }
@@ -444,7 +444,7 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
 
 /* Strict Two-Color (Black & Blue) + Pure White Background Design */
 .cover-page {
-  height: 267mm;
+  height: 242mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -673,6 +673,21 @@ table.booktabs tr.lt-total td {
   color: #015EEA;
 }
 
+/* KaTeX global visibility, casing & readability protection in PDF */
+.katex, .katex *, .inline-math, .inline-math * {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  background-color: transparent !important;
+}
+.katex, .katex .mord, .katex .mop, .katex .mrel, .katex .mbin, .katex .mopen, .katex .mclose, .katex .mpunct {
+  font-weight: 400;
+}
+.katex { font-size: 1.08em; line-height: 1.25; color: #000000; }
+.inline-math .katex { font-size: 1.1em; line-height: 1.15; }
+.katex .frac-line, .katex .overline-line, .katex .underline-line, .katex .rule { border-color: currentColor !important; }
+.lt-controlling .katex, .lt-total .katex, .lt-group .katex, .brand .katex { color: #015EEA !important; }
+
 /* Section V: Mathematical Formulation (Pure White Overlay) */
 .eq-sec {
   border-left: 2.5px solid #015EEA;
@@ -681,24 +696,24 @@ table.booktabs tr.lt-total td {
   background: #FFFFFF;
   break-inside: avoid;
 }
-.eq-hdr { font-size: 8.8pt; font-weight: 700; color: #000000; margin-bottom: 3px; }
+.eq-hdr { font-size: 9pt; font-weight: 700; color: #000000; margin-bottom: 3px; }
 .eq-num { color: #015EEA; margin-right: 4px; }
-.eq-exp { font-size: 8pt; line-height: 1.44; color: #000000; margin: 0 0 5px; text-align: justify; }
+.eq-exp { font-size: 8.2pt; line-height: 1.46; color: #000000; margin: 0 0 6px; text-align: justify; }
 .eq-strip {
   border-top: 0.75px solid #000000;
   border-bottom: 0.75px solid #000000;
   background: #FFFFFF;
-  padding: 4px 8px;
-  margin-bottom: 5px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
 }
-.katex-display { margin: 2px 0 !important; font-size: 0.82em; }
-.where-lbl { font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #015EEA; margin: 3px 0 2px; }
-table.var-table { font-size: 7.3pt; margin-bottom: 4px; background: #FFFFFF; }
-table.var-table th { font-size: 6.4pt; padding: 2.5px 4px; }
-table.var-table td { padding: 2.2px 4px; line-height: 1.35; color: #000000; }
-table.var-table .sym-col { white-space: nowrap; font-weight: 600; color: #000000; }
+.katex-display { margin: 4px 0 !important; font-size: 1.02em; }
+.where-lbl { font-size: 7.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #015EEA; margin: 4px 0 2px; }
+table.var-table { font-size: 7.9pt; margin-bottom: 4px; background: #FFFFFF; }
+table.var-table th { font-size: 6.7pt; padding: 3px 5px; }
+table.var-table td { padding: 3px 5px; line-height: 1.4; color: #000000; }
+table.var-table .sym-col { white-space: nowrap; color: #000000; }
 table.var-table .unit-col { white-space: nowrap; color: #015EEA; font-weight: 600; }
-table.var-table .katex { font-size: 0.96em; }
+table.var-table .katex { font-size: 1.12em; }
 
 /* Pure White Badges & Flags (Black & Blue text only) */
 .badge { display: inline-block; padding: 1px 6px; font-size: 6.6pt; font-weight: 700; text-transform: uppercase; background: #FFFFFF; border: 0.9px solid #000000; color: #000000; }
@@ -726,8 +741,8 @@ table.step-table td { padding: 3px 5px; }
   color: #000000;
 }
 .flag { padding: 4px 8px; font-size: 7.5pt; margin-bottom: 4px; border: 0.75px solid #000000; border-left: 3px solid #015EEA; background: #FFFFFF; color: #000000; line-height: 1.4; text-align: justify; break-inside: avoid; }
-.flag-WARN { border-left-color: #000000; }
-.flag-FAIL { border-left-color: #000000; }
+.flag-WARN { background: #FEF3C7; border-color: #F59E0B; border-left-color: #D97706; color: #92400E; }
+.flag-FAIL { background: #FEE2E2; border-color: #EF4444; border-left-color: #991B1B; color: #991B1B; }
 .disc { font-size: 7.2pt; color: #000000; margin-top: 8px; line-height: 1.42; font-style: italic; text-align: justify; }
 ul.clean-list { margin: 2px 0 8px; padding-left: 18px; font-size: 8.3pt; }
 ul.clean-list li { margin-bottom: 3px; color: #000000; text-align: justify; }
@@ -1027,9 +1042,9 @@ export async function POST(req: Request) {
     : "A4";
   const orientation = body.orientation === "landscape" ? "landscape" : "portrait";
   const marginMm =
-    typeof body.marginMm === "number" && body.marginMm >= 8 && body.marginMm <= 30
+    typeof body.marginMm === "number" && body.marginMm >= 8 && body.marginMm <= 40
       ? body.marginMm
-      : 14;
+      : 25.4;
 
   const project = parsed.data as BatteryProject;
   const result = calculateBatteryProject(project);

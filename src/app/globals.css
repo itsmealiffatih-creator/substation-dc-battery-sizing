@@ -385,29 +385,70 @@ footer button:focus-visible,
   }
 }
 
-/* KaTeX overflow safety & inline variable harmony */
+/* KaTeX global visibility, casing & readability protection:
+   - Prevent table headers / h2 uppercase & letter-spacing from corrupting math variables (e.g. K_t -> K_T)
+   - Prevent tabular-nums or inherited bold weights from distorting authentic Computer Modern math glyphs
+   - Keep KaTeX internal spans strictly transparent so nothing clips superscripts, subscripts, or fraction bars */
+.katex,
+.katex *,
+.inline-math,
+.inline-math * {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+}
+.katex,
+.katex .mord,
+.katex .mop,
+.katex .mrel,
+.katex .mbin,
+.katex .mopen,
+.katex .mclose,
+.katex .mpunct,
+.katex .minner {
+  font-weight: 400;
+}
+.katex {
+  font-size: 1.06em;
+  line-height: 1.25;
+}
+.inline-math {
+  display: inline;
+  white-space: nowrap;
+}
 .inline-math .katex {
-  font-size: 1.02em;
-  line-height: 1;
+  font-size: 1.08em;
+  line-height: 1.15;
 }
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.35rem 0.25rem;
-  margin: 0.35rem 0 !important;
+  padding: 0.45rem 0.35rem;
+  margin: 0.45rem 0 !important;
+}
+.katex-display > .katex {
+  font-size: 1.04em;
+}
+.katex .frac-line,
+.katex .overline-line,
+.katex .underline-line,
+.katex .rule {
+  border-color: currentColor !important;
 }
 
-/* Print / A4 Vector PDF Engineering Dossier rules */
+/* Print / A4 Vector PDF Engineering Dossier rules (1 in = 25.4 mm margin every side) */
 @page {
   size: A4 portrait;
-  margin: 16mm 13mm 16mm 13mm;
+  margin: 25.4mm;
 }
 
-/* Strict Printed PDF View Rules: Black (#000000) & Blue (#015EEA) text ONLY,
-   pure White (#FFFFFF) overlays everywhere, and justified paragraphs. */
-.pdf-strict,
-.pdf-strict * {
-  background-color: #ffffff !important;
+/* Strict Printed PDF View Rules:
+   - Black (#000000) & Blue (#015EEA) text ONLY (warnings/fails retain status tint)
+   - Pure White (#FFFFFF) overlays everywhere EXCEPT duty-cycle diagram & warnings
+   - NEVER force background-color on KaTeX internal spans (causes glyph clipping!)
+   - Justified paragraphs */
+.pdf-strict {
+  background-color: #ffffff;
 }
 .pdf-strict p {
   text-align: justify !important;
@@ -434,6 +475,25 @@ footer button:focus-visible,
 .pdf-strict .text-\[\#014BC0\] {
   color: #015eea !important;
 }
+.pdf-strict .katex,
+.pdf-strict .katex *,
+.pdf-strict .inline-math,
+.pdf-strict .inline-math * {
+  background-color: transparent !important;
+}
+.pdf-strict .katex {
+  color: #000000 !important;
+  font-size: 1.08em !important;
+}
+.pdf-strict .pdf-blue .katex,
+.pdf-strict .lt-controlling .katex,
+.pdf-strict .lt-total .katex,
+.pdf-strict .lt-group .katex {
+  color: #015eea !important;
+}
+.pdf-strict .katex-display > .katex {
+  font-size: 1.05em !important;
+}
 .pdf-strict .latex-table,
 .pdf-strict .latex-table thead tr:last-child th,
 .pdf-strict .latex-table td,
@@ -452,15 +512,36 @@ footer button:focus-visible,
 .pdf-strict .latex-table td {
   border-bottom: 0.5px solid #000000 !important;
 }
-.pdf-strict svg text {
-  fill: #000000 !important;
+/* Allowed colored overlays ONLY: Duty-cycle diagram fill + Warning/Fail alerts */
+.pdf-strict .pdf-warn-box {
+  background-color: #fef3c7 !important;
+  border: 0.75px solid #f59e0b !important;
+  border-left: 3px solid #d97706 !important;
+  color: #92400e !important;
 }
-.pdf-strict svg path[fill="#E6F0FD"] {
-  fill: #ffffff !important;
-  fill-opacity: 0 !important;
+.pdf-strict .pdf-warn-box p,
+.pdf-strict .pdf-warn-box strong {
+  color: #92400e !important;
+}
+.pdf-strict .pdf-fail-box {
+  background-color: #fee2e2 !important;
+  border: 0.75px solid #ef4444 !important;
+  border-left: 3px solid #991b1b !important;
+  color: #991b1b !important;
+}
+.pdf-strict .pdf-fail-box p,
+.pdf-strict .pdf-fail-box strong {
+  color: #991b1b !important;
 }
 .pdf-strict svg path[stroke="#015EEA"] {
   stroke: #015eea !important;
+}
+.pdf-strict svg path[fill="#E6F0FD"] {
+  fill: #e6f0fd !important;
+  fill-opacity: 0.65 !important;
+}
+.pdf-strict svg text {
+  fill: #000000 !important;
 }
 .pdf-strict svg text[fill="#014BC0"] {
   fill: #015eea !important;
