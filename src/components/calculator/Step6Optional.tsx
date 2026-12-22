@@ -1,4 +1,5 @@
 import type { BatteryProject } from "@/lib/engine/types";
+import { MathSym } from "@/components/ui/MathSym";
 
 export function Step6Optional({
   project,
@@ -29,7 +30,7 @@ export function Step6Optional({
           <div>
             <span className="block text-sm font-bold text-[#111827]">IEEE Std 946 DC Short-Circuit Current</span>
             <span className="text-xs text-[#6B7280]">
-              Matches workbook Attachment (3): R_b, R₂, L_b, T₁, peak time 5·T₁, I_b, I_c, I_total.
+              Matches workbook Attachment (3): <MathSym tex="R_b" />, <MathSym tex="R_2" />, <MathSym tex="L_b" />, <MathSym tex="T_1" />, peak time <MathSym tex="5 \cdot T_1" />, <MathSym tex="I_b" />, <MathSym tex="I_c" />, <MathSym tex="I_{\mathrm{total}}" />.
             </span>
           </div>
           <input
@@ -96,7 +97,7 @@ export function Step6Optional({
         <label className="flex cursor-pointer items-center justify-between gap-2">
           <div>
             <span className="block text-sm font-bold text-[#111827]">
-              Battery Room H₂ Ventilation (IEC 62485-2 &amp; IEEE 1635)
+              Battery Room <MathSym tex="\mathrm{H}_2" /> Ventilation (IEC 62485-2 &amp; IEEE 1635)
             </span>
             <span className="text-xs text-[#6B7280]">
               Float/boost exhaust airflow, natural louver free area, and room ACH using actual bank count in room.
@@ -126,7 +127,7 @@ export function Step6Optional({
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[#374151]">IEEE 1635 Target H₂ Limit (%)</span>
+              <span className="mb-1 block text-xs font-semibold text-[#374151]">IEEE 1635 Target <MathSym tex="\mathrm{H}_2" /> Limit (%)</span>
               <input
                 type="number"
                 step={0.1}
@@ -166,7 +167,7 @@ export function Step6Optional({
         {om.dcArcFlash.enabled && (
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#E5E7EB] pt-4 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[#374151]">Fault Clearing Time t_clear (s)</span>
+              <span className="mb-1 block text-xs font-semibold text-[#374151]">Fault Clearing Time <MathSym tex="t_{\mathrm{clear}}" /> (s)</span>
               <input
                 type="number"
                 step={0.01}

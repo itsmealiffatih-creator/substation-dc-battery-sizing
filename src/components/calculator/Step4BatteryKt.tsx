@@ -7,6 +7,7 @@ import { validateMonotonicDischargeCurve } from "@/lib/engine/schema";
 import { CHEM_DB } from "@/lib/engine/tables";
 import type { BatteryProject, CurveMode, OemCellModel } from "@/lib/engine/types";
 import { TemplateBadge } from "@/components/ui/StatusBadge";
+import { MathSym } from "@/components/ui/MathSym";
 
 export function Step4BatteryKt({
   project,
@@ -174,11 +175,11 @@ export function Step4BatteryKt({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
         <div>
           <h2 className="text-lg font-bold text-[#111827]">
-            <span className="sec-num">4</span>OEM Battery Data &amp; K_t Setup (SAFT Ni-Cd &amp; FIAMM Lead-Acid)
+            <span className="sec-num">4</span>OEM Battery Data &amp; <MathSym tex="K_t" /> Setup (SAFT Ni-Cd &amp; FIAMM Lead-Acid)
           </h2>
           <p className="mt-1 text-xs text-[#6B7280]">
             Select directly from verified official SAFT ({saftCount} curves) &amp; FIAMM ({fiammCount} curves) OEM PDF
-            datasheets, or enter custom K_t / R_T tables. Installed series cells are strictly separated from loose warehouse spares.
+            datasheets, or enter custom <MathSym tex="K_t" /> / <MathSym tex="R_T" /> tables. Installed series cells are strictly separated from loose warehouse spares.
           </p>
         </div>
         {bd.isTemplateData ? (
@@ -309,8 +310,8 @@ export function Step4BatteryKt({
             className="eng-input"
           >
             <option value="cell_amps">OEM Discharge Current Table — A vs. t (SAFT / FIAMM Default)</option>
-            <option value="kt_factor">Capacity Rating Factor — K_t vs. t (Ah / A)</option>
-            <option value="rt_amps_per_plate">Positive-Plate Method — R_T vs. t (IEEE 485)</option>
+            <option value="kt_factor">Capacity Rating Factor — Kₜ vs. t (Ah / A)</option>
+            <option value="rt_amps_per_plate">Positive-Plate Method — Rₜ vs. t (IEEE 485)</option>
           </select>
         </label>
 
@@ -326,7 +327,7 @@ export function Step4BatteryKt({
 
         <div className="grid grid-cols-4 gap-2 sm:col-span-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_EOD (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{EOD}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -336,7 +337,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_float (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{float}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -346,7 +347,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_boost (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{boost}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -356,7 +357,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">V_oc (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{oc}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -513,7 +514,7 @@ export function Step4BatteryKt({
       {/* Fast Paste Custom OEM Points */}
       <div className="rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
         <span className="mb-1.5 block text-xs font-semibold text-[#374151]">
-          Paste Custom Curve Points (<code>minutes, {bd.curveMode === "kt_factor" ? "Kt" : "Amps"}</code> per line)
+          Paste Custom Curve Points (<code>minutes</code>, {bd.curveMode === "kt_factor" ? <MathSym tex="K_t" /> : <code>Amps</code>} per line)
         </span>
         <textarea
           rows={3}

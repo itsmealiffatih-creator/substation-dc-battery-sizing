@@ -1,5 +1,6 @@
 import { OEM_SERIES_CATALOG } from "@/lib/engine/oemCatalog";
 import { IEEE485_TABLE1_TEMP_C, IEC62485_IGAS_REFERENCE, REP_NICD_TT } from "@/lib/engine/tables";
+import { MathSym } from "@/components/ui/MathSym";
 
 const WORKFLOW_STAGES = [
   { n: "1", title: "Basis", sub: "Title & criteria" },
@@ -109,17 +110,17 @@ export default function InfoPage() {
                 </tr>
                 <tr>
                   <td className="font-semibold text-[#111827]">Temperature correction</td>
-                  <td>Applied <strong>per period</strong> as divisor <i>T</i><sub>t</sub>(<i>T</i>, <i>t</i>) ≤ 1.00</td>
-                  <td>Applied <strong>once at end</strong> via Table 1 <i>T</i><sub>f</sub> ≥ 1.00</td>
+                  <td>Applied <strong>per period</strong> as divisor <MathSym tex="T_t(T, t) \le 1.00" /></td>
+                  <td>Applied <strong>once at end</strong> via Table 1 <MathSym tex="T_f \ge 1.00" /></td>
                 </tr>
                 <tr>
                   <td className="font-semibold text-[#111827]">Typical rated basis</td>
-                  <td><i>C</i><sub>5</sub> @ 20 °C (IEC 60623) or 25 °C (IEEE)</td>
-                  <td><i>C</i><sub>10</sub> / <i>C</i><sub>8</sub> @ 25 °C (77 °F)</td>
+                  <td><MathSym tex="C_5" /> @ 20 °C (IEC 60623) or 25 °C (IEEE)</td>
+                  <td><MathSym tex="C_{10}" /> / <MathSym tex="C_8" /> @ 25 °C (77 °F)</td>
                 </tr>
                 <tr>
-                  <td className="font-semibold text-[#111827]">Charger efficiency <i>K</i><sub>eff</sub></td>
-                  <td>1.20 (or OEM 0.2 × <i>C</i><sub>5</sub> rule)</td>
+                  <td className="font-semibold text-[#111827]">Charger efficiency <MathSym tex="K_{\mathrm{eff}}" /></td>
+                  <td>1.20 (or OEM <MathSym tex="0.2 \times C_5" /> rule)</td>
                   <td>1.10 (default recharge 8–10 h)</td>
                 </tr>
               </tbody>
@@ -141,7 +142,7 @@ export default function InfoPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <h3 className="mb-2 text-sm font-bold text-[#111827]">
-                IEEE Std 485-2020 Table 1 — Temperature Factor <i>T</i><sub>f</sub> (25 °C baseline)
+                IEEE Std 485-2020 Table 1 — Temperature Factor <MathSym tex="T_f" /> (25 °C baseline)
               </h3>
               <div className="latex-table-wrap">
                 <table className="latex-table latex-table-compact">
@@ -149,7 +150,7 @@ export default function InfoPage() {
                     <tr>
                       <th className="text-right">Temp (°C)</th>
                       <th className="text-right">Temp (°F)</th>
-                      <th className="text-right"><i>T</i><sub>f</sub></th>
+                      <th className="text-right"><MathSym tex="T_f" /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -168,7 +169,7 @@ export default function InfoPage() {
             <div className="space-y-6">
               <div>
                 <h3 className="mb-2 text-sm font-bold text-[#111827]">
-                  Representative Ni-Cd <i>T</i><sub>t</sub> Divisor — Medium-Rate KPM (20 °C ref)
+                  Representative Ni-Cd <MathSym tex="T_t" /> Divisor — Medium-Rate KPM (20 °C ref)
                 </h3>
                 <div className="latex-table-wrap">
                   <table className="latex-table latex-table-compact">
@@ -200,7 +201,7 @@ export default function InfoPage() {
 
               <div>
                 <h3 className="mb-2 text-sm font-bold text-[#111827]">
-                  IEC 62485-2 — Standard Gassing Current <i>I</i><sub>gas</sub> (mA/Ah)
+                  IEC 62485-2 — Standard Gassing Current <MathSym tex="I_{\mathrm{gas}}" /> (mA/Ah)
                 </h3>
                 <div className="latex-table-wrap">
                   <table className="latex-table latex-table-compact">

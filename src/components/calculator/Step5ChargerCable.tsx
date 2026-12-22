@@ -1,4 +1,5 @@
 import type { BatteryProject, ChargerBasis, ChargerMode } from "@/lib/engine/types";
+import { MathSym } from "@/components/ui/MathSym";
 
 export function Step5ChargerCable({
   project,
@@ -125,7 +126,7 @@ export function Step5ChargerCable({
               className="eng-input"
             >
               <option value="compare_both">Compare Both (Recommended — Governing Frame)</option>
-              <option value="oem_02c5">OEM Ni-Cd Rule (I_batt = 0.2 × C5)</option>
+              <option value="oem_02c5">OEM Ni-Cd Rule (I_batt = 0.2 × C₅)</option>
               <option value="ieee946">IEEE 946 Formula (K_eff × C / t_recharge)</option>
             </select>
           </label>
@@ -141,7 +142,7 @@ export function Step5ChargerCable({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Recharge Efficiency K_eff</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">Recharge Efficiency <MathSym tex="K_{\mathrm{eff}}" /></span>
             <input
               type="number"
               min={1.0}

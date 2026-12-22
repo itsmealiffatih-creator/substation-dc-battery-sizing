@@ -1,6 +1,7 @@
 import { CHEM_DB } from "@/lib/engine/tables";
 import { computeIeee485TempFactor } from "@/lib/engine/calculate";
 import type { BatteryProject, ChemistryId, InterpolationMode, StandardId, SystemArrangement } from "@/lib/engine/types";
+import { MathSym } from "@/components/ui/MathSym";
 
 export function Step2Criteria({
   project,
@@ -61,8 +62,24 @@ export function Step2Criteria({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {(
             [
-              { id: "ieee1115", title: "IEEE Std 1115-2014", sub: "Nickel-Cadmium (Ni-Cd L / M / H) — per-period T_t" },
-              { id: "ieee485", title: "IEEE Std 485-2020", sub: "Lead-Acid (VLA / VRLA) — Table 1 T_f ≥ 1.00" },
+              {
+                id: "ieee1115",
+                title: "IEEE Std 1115-2014",
+                sub: (
+                  <>
+                    Nickel-Cadmium (Ni-Cd L / M / H) — per-period <MathSym tex="T_t" />
+                  </>
+                ),
+              },
+              {
+                id: "ieee485",
+                title: "IEEE Std 485-2020",
+                sub: (
+                  <>
+                    Lead-Acid (VLA / VRLA) — Table 1 <MathSym tex="T_f \ge 1.00" />
+                  </>
+                ),
+              },
             ] as const
           ).map((opt) => (
             <button
@@ -101,7 +118,7 @@ export function Step2Criteria({
         </label>
 
         <div>
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Nominal DC Bus Voltage (V_n)</span>
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">Nominal DC Bus Voltage (<MathSym tex="V_n" />)</span>
           <div className="flex gap-1.5">
             {[48, 110, 125, 220].map((v) => (
               <button
@@ -156,7 +173,7 @@ export function Step2Criteria({
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">System Arrangement (Spares &amp; H₂ Room)</span>
+          <span className="mb-1 block text-xs font-semibold text-[#374151]">System Arrangement (Spares &amp; <MathSym tex="\mathrm{H}_2" /> Room)</span>
           <select
             value={c.arrangement}
             onChange={(e) => setCrit({ arrangement: e.target.value as SystemArrangement })}
@@ -170,7 +187,7 @@ export function Step2Criteria({
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Parallel Strings (N_str)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">Parallel Strings (<MathSym tex="N_{\mathrm{str}}" />)</span>
             <input
               type="number"
               min={1}
@@ -195,7 +212,7 @@ export function Step2Criteria({
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Design Margin (K_d)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">Design Margin (<MathSym tex="K_d" />)</span>
             <input
               type="number"
               min={1.0}
@@ -207,7 +224,7 @@ export function Step2Criteria({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Aging Factor (K_a)</span>
+            <span className="mb-1 block text-xs font-semibold text-[#374151]">Aging Factor (<MathSym tex="K_a" />)</span>
             <input
               type="number"
               min={1.0}
@@ -245,7 +262,7 @@ export function Step2Criteria({
         </div>
 
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">K_t / Curve Interpolation Mode</span>
+          <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="K_t" /> / Curve Interpolation Mode</span>
           <select
             value={c.interpolationMode}
             onChange={(e) => setCrit({ interpolationMode: e.target.value as InterpolationMode })}
@@ -266,7 +283,7 @@ export function Step2Criteria({
               : "border-[#E5E7EB] bg-[#F9FAFB] text-[#374151]"
           }`}
         >
-          <span className="font-mono font-semibold">IEEE 485 Table 1 T_f = {tfPreview.tf.toFixed(3)}</span>
+          <span className="font-mono font-semibold">IEEE 485 Table 1 <MathSym tex={`T_f = ${tfPreview.tf.toFixed(3)}`} /></span>
           {tfPreview.warning ? ` — ${tfPreview.warning}` : " — Valid conservative baseline (>= 1.000)."}
         </div>
       )}

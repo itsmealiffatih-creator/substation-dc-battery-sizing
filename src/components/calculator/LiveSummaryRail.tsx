@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import type { CalculationResult } from "@/lib/engine/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { MathSym } from "@/components/ui/MathSym";
 
 export function LiveSummaryRail({
   projectId,
@@ -45,7 +46,7 @@ export function LiveSummaryRail({
         {result.periods.map((p) => (
           <div key={p.id} className="flex items-baseline justify-between gap-2">
             <dt className="truncate text-[#4B5563]">
-              I_{p.code} ({p.durationEffMin} m)
+              <MathSym tex={`I_{${p.code}}`} /> ({p.durationEffMin} m)
             </dt>
             <dd className="font-semibold text-[#111827]">{p.amps.toFixed(2)} A</dd>
           </div>
@@ -59,7 +60,7 @@ export function LiveSummaryRail({
           <dd className="font-semibold text-[#015EEA]">S{result.controllingSection}</dd>
         </div>
         <div className="flex items-baseline justify-between">
-          <dt className="text-[#4B5563]">F_max (uncorr)</dt>
+          <dt className="text-[#4B5563]"><MathSym tex="F_{\mathrm{max}}" /> (uncorr)</dt>
           <dd className="font-semibold text-[#111827]">
             {result.maxSectionSubtotal.toFixed(2)} {result.unitLabel}
           </dd>
