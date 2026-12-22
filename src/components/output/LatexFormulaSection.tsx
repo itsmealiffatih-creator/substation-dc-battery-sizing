@@ -1,6 +1,7 @@
 import katex from "katex";
 import type { FormulaGroup } from "@/lib/engine/formulas";
 import { formatProseSubscriptsHtml } from "@/lib/engine/reportText";
+import { ReportSection, ReportSubsection } from "@/components/output/CollapsibleReport";
 
 /**
  * Section V — Mathematical Formulation with section-by-section engineering explanations,
@@ -20,32 +21,31 @@ export function LatexFormulaSection({
   groupPrefix?: string;
 }) {
   return (
-    <section id={sectionId} className="scroll-mt-24">
-      <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-        <span className="sec-num">{sectionNumeral}</span>MATHEMATICAL FORMULATION
-      </h2>
+    <ReportSection id={sectionId} numeral={sectionNumeral} title="MATHEMATICAL FORMULATION">
       {sectionIntro && (
-        <p className="mb-5 text-sm leading-relaxed text-[#374151]">{sectionIntro}</p>
+        <p className="mb-8 text-sm leading-relaxed text-[#374151]">{sectionIntro}</p>
       )}
-      <div className="space-y-7">
+      <div className="space-y-10">
         {groups.map((grp, gIdx) => {
           const num = `${groupPrefix}.${gIdx + 1}`;
           return (
-            <div
+            <ReportSubsection
               key={grp.number}
-              className="print-break-avoid border-l-[3px] border-l-[#015EEA] bg-white pl-4"
+              id={`sub-${groupPrefix}-${gIdx + 1}`}
+              accentLeft
+              title={
+                <>
+                  <span className="text-sm font-bold tabular-nums text-[#015EEA]">{num}.</span>
+                  <span>{grp.title}</span>
+                </>
+              }
             >
-              <div className="mb-2 flex items-baseline gap-2">
-                <span className="text-sm font-bold tabular-nums text-[#015EEA]">{num}.</span>
-                <h3 className="text-base font-bold text-[#111827]">{grp.title}</h3>
-              </div>
-
               <p
-                className="mb-3 text-sm leading-relaxed text-[#374151]"
+                className="mb-4 text-sm leading-relaxed text-[#374151]"
                 dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(grp.explanation) }}
               />
 
-              <div className="mb-3 border-y border-[#E5E7EB] bg-[#FAFAFA] px-4 py-2 overflow-x-auto overflow-y-hidden">
+              <div className="mb-4 border-y border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 overflow-x-auto overflow-y-hidden">
                 {grp.equations.map((tex, idx) => {
                   const html = katex.renderToString(tex, {
                     displayMode: true,
@@ -64,7 +64,7 @@ export function LatexFormulaSection({
 
               {grp.variables.length > 0 && (
                 <div>
-                  <div className="mb-1.5 text-xs font-bold uppercase tracking-[0.04em] text-[#4B5563]">
+                  <div className="mb-2 text-xs font-bold uppercase tracking-[0.04em] text-[#4B5563]">
                     Where:
                   </div>
                   <div className="latex-table-wrap">
@@ -104,10 +104,10 @@ export function LatexFormulaSection({
                   </div>
                 </div>
               )}
-            </div>
+            </ReportSubsection>
           );
         })}
       </div>
-    </section>
+    </ReportSection>
   );
 }

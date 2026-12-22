@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Download, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  LayoutList,
+  Loader2,
+  Printer,
+} from "lucide-react";
 import { calculateBatteryProject } from "@/lib/engine/calculate";
 import { buildActiveLatexFormulas } from "@/lib/engine/formulas";
 import { createGis150SampleProject } from "@/lib/engine/presets";
@@ -11,10 +21,64 @@ import { buildFormalReportContent, formatProseSubscriptsHtml } from "@/lib/engin
 import type { BatteryProject, LoadSection } from "@/lib/engine/types";
 import { downloadExcelWorkbook } from "@/lib/export/excelExport";
 import { exportProjectJson, getProject, saveProject } from "@/lib/storage/projects";
+import {
+  ReportAccordionProvider,
+  ReportSection,
+  ReportSubsection,
+  useReportAccordion,
+  type OutputViewMode,
+} from "@/components/output/CollapsibleReport";
 import { DutyCycleSvgChart } from "@/components/output/DutyCycleSvgChart";
 import { LatexFormulaSection } from "@/components/output/LatexFormulaSection";
 import { MathSym } from "@/components/ui/MathSym";
 import { StatusBadge, TemplateBadge } from "@/components/ui/StatusBadge";
+
+function QuickJumpControls({
+  anchorItems,
+}: {
+  anchorItems: Array<{ id: string; lbl: string }>;
+}) {
+  const { viewMode, openSection, expandAll, collapseAll } = useReportAccordion();
+  if (viewMode === "pdf") return null;
+
+  return (
+    <nav
+      aria-label="Report sections"
+      className="no-print mb-12 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4 text-xs"
+    >
+      <div className="flex flex-wrap gap-1.5">
+        {anchorItems.map((it) => (
+          <a
+            key={it.id}
+            href={`#${it.id}`}
+            onClick={() => openSection(it.id)}
+            className="border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
+          >
+            {it.lbl}
+          </a>
+        ))}
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={expandAll}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
+        >
+          <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+          Expand all
+        </button>
+        <button
+          type="button"
+          onClick={collapseAll}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
+        >
+          <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />
+          Collapse all
+        </button>
+      </div>
+    </nav>
+  );
+}
 
 export default function OutputReportPage() {
   const params = useParams<{ id: string }>();
@@ -24,6 +88,7 @@ export default function OutputReportPage() {
   const [exportingXlsx, setExportingXlsx] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<OutputViewMode>("engineering");
 
   useEffect(() => {
     let cancelled = false;
@@ -155,64 +220,153 @@ export default function OutputReportPage() {
         : "2 × 100% dual battery system (equipped with 2 chargers — separate battery rooms)";
 
   const narr = formal.sectionNarratives;
+  const allSectionIds = anchorItems.map((it) => it.id);
+  const allSubIds = [
+    "sub-1-1",
+    "sub-1-2",
+    "sub-1-3",
+    "sub-4-1",
+    "sub-4-2",
+    "sub-4-3",
+    "sub-4-4",
+    ...formulas.map((_g, idx) => `sub-5-${idx + 1}`),
+    "sub-6-1",
+    "sub-6-2",
+    "sub-9-1",
+    "sub-9-2",
+    "sub-9-3",
+  ];
+  const isPdf = viewMode === "pdf";
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 md:py-10 lg:px-8">
-      {/* Action Toolbar (Hidden in Print) */}
-      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={`/calculator/${project.id}`}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3.5 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+    <ReportAccordionProvider viewMode={viewMode} sectionIds={allSectionIds} subIds={allSubIds}>
+      <div
+        className={`w-full transition-colors ${
+          isPdf ? "bg-[#F3F4F6] py-6 sm:py-10 print:bg-white print:py-0" : "bg-white"
+        }`}
+      >
+        {/* Top Toolbar (Always full max-w-6xl, hidden in print) */}
+        <div className="no-print mx-auto mb-6 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 md:pt-8 lg:px-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/calculator/${project.id}`}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3.5 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Edit Inputs
+            </Link>
+
+            {/* Dual View Toggle: Engineering Result vs. Printed PDF */}
+            <div
+              role="group"
+              aria-label="Output view mode"
+              className="inline-flex rounded-[4px] border border-[#D1D5DB] bg-white p-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode("engineering")}
+                aria-pressed={viewMode === "engineering"}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewMode === "engineering"
+                    ? "bg-[#015EEA] text-white"
+                    : "text-[#374151] hover:bg-[#F9FAFB]"
+                }`}
+              >
+                <LayoutList className="h-3.5 w-3.5" aria-hidden="true" />
+                Engineering Result View
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("pdf")}
+                aria-pressed={viewMode === "pdf"}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewMode === "pdf"
+                    ? "bg-[#111827] text-white"
+                    : "text-[#374151] hover:bg-[#F9FAFB]"
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                Printed PDF View
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => exportProjectJson(project)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              JSON
+            </button>
+            <button
+              type="button"
+              onClick={handleExcel}
+              disabled={exportingXlsx}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#015EEA] bg-white px-3.5 py-2 text-xs font-semibold text-[#015EEA] hover:bg-[#E6F0FD] disabled:opacity-50"
+            >
+              {exportingXlsx ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Export Excel (.xlsx)
+            </button>
+            {isPdf && (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#111827] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB]"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                Print
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handlePdf}
+              disabled={exportingPdf}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#015EEA] px-4 py-2 text-xs font-semibold text-white hover:bg-[#014BC0] disabled:opacity-50"
+            >
+              {exportingPdf ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Export PDF (.pdf)
+            </button>
+          </div>
+        </div>
+
+        {pdfNotice && (
+          <div className="no-print mx-auto mb-5 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2 text-xs text-[#92400E]">
+              {pdfNotice}
+            </div>
+          </div>
+        )}
+
+        {/* Main Report Surface: Airy Engineering Canvas vs. Authentic A4 Printed PDF Sheet */}
+        <div
+          className={
+            isPdf
+              ? "mx-auto w-full max-w-[210mm] border border-[#D1D5DB] bg-white px-6 py-8 shadow-[0_12px_36px_-12px_rgba(17,24,39,0.18)] sm:px-[14mm] sm:py-[14mm] print:max-w-none print:border-0 print:p-0 print:shadow-none"
+              : "mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-8"
+          }
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Edit Inputs
-        </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => exportProjectJson(project)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            JSON
-          </button>
-          <button
-            type="button"
-            onClick={handleExcel}
-            disabled={exportingXlsx}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#015EEA] bg-white px-3.5 py-2 text-xs font-semibold text-[#015EEA] hover:bg-[#E6F0FD] disabled:opacity-50"
-          >
-            {exportingXlsx ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Export Excel (.xlsx)
-          </button>
-          <button
-            type="button"
-            onClick={handlePdf}
-            disabled={exportingPdf}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#015EEA] px-4 py-2 text-xs font-semibold text-white hover:bg-[#014BC0] disabled:opacity-50"
-          >
-            {exportingPdf ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Export PDF (.pdf)
-          </button>
-        </div>
-      </div>
+          {/* Running PDF Header Strip (Printed PDF View only) */}
+          {isPdf && (
+            <div className="no-print mb-6 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-[#111827] pb-2 text-[10px] font-bold uppercase tracking-[0.04em]">
+              <span className="text-[#111827]">
+                Stationary DC Battery &amp; Charger Calculation · {project.meta.documentNo} ({project.meta.revision})
+              </span>
+              <span className="shrink-0 text-[#015EEA]">Printed PDF Preview (A4)</span>
+            </div>
+          )}
 
-      {pdfNotice && (
-        <div className="no-print mb-4 border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2 text-xs text-[#92400E]">
-          {pdfNotice}
-        </div>
-      )}
-
-      {/* Formal Sharp-Edged EPC Title Block */}
-      <div className="print-break-avoid mb-6 border-[1.5px] border-[#111827] bg-white">
+          {/* Formal Sharp-Edged EPC Title Block */}
+          <div className={`print-break-avoid border-[1.5px] border-[#111827] bg-white ${isPdf ? "mb-7" : "mb-10"}`}>
         <div className="grid grid-cols-1 border-b border-[#111827] sm:grid-cols-[110px_1fr_205px]">
           <div className="flex items-center justify-center border-b border-[#111827] p-4 sm:border-b-0 sm:border-r">
             <img
@@ -264,25 +418,12 @@ export default function OutputReportPage() {
         </dl>
       </div>
 
-      {/* Section Quick Jump Navigation */}
-      <nav
-        aria-label="Report sections"
-        className="no-print mb-8 flex flex-wrap gap-1.5 border-b border-[#E5E7EB] pb-3 text-xs"
-      >
-        {anchorItems.map((it) => (
-          <a
-            key={it.id}
-            href={`#${it.id}`}
-            className="border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-semibold text-[#374151] hover:border-[#015EEA] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
-          >
-            {it.lbl}
-          </a>
-        ))}
-      </nav>
+      {/* Section Quick Jump & Expand/Collapse Controls */}
+      <QuickJumpControls anchorItems={anchorItems} />
 
       {/* Template Notice if applicable */}
       {project.batteryData.isTemplateData && (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border border-[#FDE68A] border-l-[3px] border-l-[#D97706] bg-[#FEF3C7] px-4 py-2.5 text-xs text-[#92400E]">
+        <div className={`flex flex-wrap items-center justify-between gap-2 border border-[#FDE68A] border-l-[3px] border-l-[#D97706] bg-[#FEF3C7] px-4 py-3 text-xs text-[#92400E] ${isPdf ? "mb-7" : "mb-12"}`}>
           <span>
             This calculation currently uses starter template battery/load data. Verify every point
             against certified OEM datasheets (or load an official SAFT / FIAMM series in Step 4) prior to IFA/IFC issue.
@@ -291,53 +432,43 @@ export default function OutputReportPage() {
         </div>
       )}
 
-      <div className="space-y-12">
+      <div className={isPdf ? "space-y-9" : "space-y-16"}>
         {/* SECTION I — INTRODUCTION & SCOPE */}
-        <section id="sec-01" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-4 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">I.</span>INTRODUCTION &amp; SCOPE
-          </h2>
-
-          <div className="space-y-5 text-sm leading-relaxed text-[#111827]">
-            <div>
-              <h3 className="mb-1.5 text-base font-bold text-[#111827]">1.1. Purpose &amp; Scope</h3>
+        <ReportSection id="sec-01" numeral="I." title="INTRODUCTION & SCOPE" breakAvoid>
+          <div className={`text-sm leading-relaxed text-[#111827] ${isPdf ? "space-y-5" : "space-y-8"}`}>
+            <ReportSubsection id="sub-1-1" title="1.1. Purpose & Scope">
               <p className="text-[#374151]">{formal.purposeParagraph}</p>
-              <p className="mt-2 text-[#374151]">{formal.verificationClause}</p>
-            </div>
+              <p className="mt-2.5 text-[#374151]">{formal.verificationClause}</p>
+            </ReportSubsection>
 
-            <div>
-              <h3 className="mb-2 text-base font-bold text-[#111827]">1.2. Calculation Methodology</h3>
-              <p className="mb-2.5 text-sm text-[#374151]">
+            <ReportSubsection id="sub-1-2" title="1.2. Calculation Methodology">
+              <p className="mb-3 text-sm text-[#374151]">
                 The battery and charger sizing workflow progresses through four sequential engineering verification stages so load data, duty-cycle durations, and manufacturer discharge curves remain traceable end to end:
               </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {formal.methodologySteps.map((stepText, idx) => (
                   <div
                     key={idx}
-                    className="border border-[#E5E7EB] border-l-[3px] border-l-[#015EEA] bg-[#F9FAFB] px-3.5 py-2.5 text-xs leading-relaxed text-[#374151]"
+                    className="border border-[#E5E7EB] border-l-[3px] border-l-[#015EEA] bg-[#F9FAFB] px-3.5 py-3 text-xs leading-relaxed text-[#374151]"
                   >
                     <span className="mr-1.5 font-bold text-[#015EEA]">Step {idx + 1}.</span>
                     {stepText}
                   </div>
                 ))}
               </div>
-            </div>
+            </ReportSubsection>
 
-            <div>
-              <h3 className="mb-1.5 text-base font-bold text-[#111827]">1.3. Fault &amp; Scenario Assumption</h3>
-              <p className="border-l-[3px] border-l-[#111827] bg-[#F9FAFB] px-4 py-3 text-sm text-[#374151]">
+            <ReportSubsection id="sub-1-3" title="1.3. Fault & Scenario Assumption">
+              <p className="border-l-[3px] border-l-[#111827] bg-[#F9FAFB] px-4 py-3.5 text-sm text-[#374151]">
                 {formal.scenarioAssumption}
               </p>
-            </div>
+            </ReportSubsection>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION II — DEFINITIONS */}
-        <section id="sec-02" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">II.</span>DEFINITIONS
-          </h2>
-          <p className="mb-4 text-sm leading-relaxed text-[#374151]">{narr.sec02}</p>
+        <ReportSection id="sec-02" numeral="II." title="DEFINITIONS" breakAvoid>
+          <p className="mb-5 text-sm leading-relaxed text-[#374151]">{narr.sec02}</p>
           <div className="latex-table-wrap">
             <table className="latex-table text-left text-sm">
               <thead>
@@ -356,14 +487,11 @@ export default function OutputReportPage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION III — CODES, STANDARDS, AND SPECIFICATIONS */}
-        <section id="sec-03" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">III.</span>CODES, STANDARDS, AND SPECIFICATIONS
-          </h2>
-          <p className="mb-4 text-sm leading-relaxed text-[#374151]">{narr.sec03}</p>
+        <ReportSection id="sec-03" numeral="III." title="CODES, STANDARDS, AND SPECIFICATIONS" breakAvoid>
+          <p className="mb-5 text-sm leading-relaxed text-[#374151]">{narr.sec03}</p>
           <div className="latex-table-wrap">
             <table className="latex-table text-left text-xs sm:text-sm">
               <thead>
@@ -382,19 +510,15 @@ export default function OutputReportPage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION IV — TECHNICAL DATA & DESIGN CRITERIA */}
-        <section id="sec-04" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">IV.</span>TECHNICAL DATA &amp; DESIGN CRITERIA
-          </h2>
-          <p className="mb-5 text-sm leading-relaxed text-[#374151]">{narr.sec04}</p>
+        <ReportSection id="sec-04" numeral="IV." title="TECHNICAL DATA & DESIGN CRITERIA" breakAvoid>
+          <p className="mb-6 text-sm leading-relaxed text-[#374151]">{narr.sec04}</p>
 
-          <div className="space-y-6 text-sm">
-            <div>
-              <h3 className="mb-2 text-base font-bold text-[#111827]">4.1. Governing Standards (A. Standard)</h3>
-              <ul className="list-disc space-y-1 pl-6 text-sm text-[#374151]">
+          <div className={`text-sm ${isPdf ? "space-y-6" : "space-y-9"}`}>
+            <ReportSubsection id="sub-4-1" title="4.1. Governing Standards (A. Standard)">
+              <ul className="list-disc space-y-1.5 pl-6 text-sm text-[#374151]">
                 <li>
                   <strong className="text-[#111827]">{result.standardLabel}</strong> —{" "}
                   {result.standard === "ieee1115"
@@ -405,24 +529,20 @@ export default function OutputReportPage() {
                   <strong className="text-[#111827]">IEEE Std 946</strong> — Design of DC Power Systems for Stationary Applications (Cell Window, Dropper Diodes, Charger &amp; DC Short-Circuit)
                 </li>
               </ul>
-            </div>
+            </ReportSubsection>
 
-            <div>
-              <h3 className="mb-2 text-base font-bold text-[#111827]">
-                4.2. Network System Configuration (B. Network System Configuration)
-              </h3>
-              <p className="mb-2 text-sm text-[#374151]">
+            <ReportSubsection id="sub-4-2" title="4.2. Network System Configuration (B. Network System Configuration)">
+              <p className="mb-2.5 text-sm text-[#374151]">
                 The substation feeder and panel count below establishes the exact bay multiplication scope for {project.meta.substationVoltageKv || "the DC auxiliary system"}:
               </p>
-              <ul className="list-disc space-y-1 pl-6 text-xs text-[#374151] sm:text-sm">
+              <ul className="list-disc space-y-1.5 pl-6 text-xs text-[#374151] sm:text-sm">
                 {formal.networkConfigItems.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
-            </div>
+            </ReportSubsection>
 
-            <div>
-              <h3 className="mb-2 text-base font-bold text-[#111827]">4.3. Design Criteria (C. Design Criteria)</h3>
+            <ReportSubsection id="sub-4-3" title="4.3. Design Criteria (C. Design Criteria)">
               <div className="latex-table-wrap">
                 <table className="latex-table text-left text-xs sm:text-sm">
                   <thead>
@@ -498,12 +618,12 @@ export default function OutputReportPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </ReportSubsection>
 
-            <div>
-              <h3 className="mb-2 text-base font-bold text-[#111827]">
-                4.4. Load Specification (D), Capacity Summary (F) &amp; Supplied Battery (G)
-              </h3>
+            <ReportSubsection
+              id="sub-4-4"
+              title="4.4. Load Specification (D), Capacity Summary (F) & Supplied Battery (G)"
+            >
               <p className="mb-3 text-sm text-[#374151]">
                 {formal.loadSpecNote} Total backup autonomy is {result.totalDurationMin.toFixed(0)} min ({(result.totalDurationMin / 60).toFixed(2)} h) with {result.totalRawAh.toFixed(2)} Ah raw duty-cycle energy.
               </p>
@@ -548,9 +668,9 @@ export default function OutputReportPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </ReportSubsection>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION V — MATHEMATICAL FORMULATION WITH EXPLANATIONS & VARIABLE TABLES */}
         <LatexFormulaSection
@@ -562,13 +682,11 @@ export default function OutputReportPage() {
         />
 
         {/* SECTION VI — BAY-BY-BAY DC LOAD LIST & DUTY CYCLE */}
-        <section id="sec-06" className="scroll-mt-24">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">VI.</span>BAY-BY-BAY DC LOAD LIST &amp; DUTY CYCLE
-          </h2>
-          <p className="mb-4 text-sm leading-relaxed text-[#374151]">{narr.sec06}</p>
+        <ReportSection id="sec-06" numeral="VI." title="BAY-BY-BAY DC LOAD LIST & DUTY CYCLE">
+          <p className="mb-6 text-sm leading-relaxed text-[#374151]">{narr.sec06}</p>
 
-          <h3 className="mb-2 text-base font-bold text-[#111827]">6.1. Bay-by-Bay DC Load Summary</h3>
+          <div className={isPdf ? "space-y-6" : "space-y-10"}>
+            <ReportSubsection id="sub-6-1" title="6.1. Bay-by-Bay DC Load Summary">
           <div className="latex-table-wrap">
             <table className="latex-table min-w-[640px] text-xs">
               <thead>
@@ -631,7 +749,9 @@ export default function OutputReportPage() {
             </table>
           </div>
 
-          <h3 className="mb-2 mt-7 text-base font-bold text-[#111827]">6.2. Duty-Cycle Step Diagram &amp; Energy Profile</h3>
+            </ReportSubsection>
+
+            <ReportSubsection id="sub-6-2" title="6.2. Duty-Cycle Step Diagram & Energy Profile">
           <p className="mb-3 text-sm leading-relaxed text-[#374151]">{narr.sec06Chart}</p>
           <DutyCycleSvgChart periods={result.periods} />
           <div className="latex-table-wrap mt-4">
@@ -668,13 +788,21 @@ export default function OutputReportPage() {
               </tbody>
             </table>
           </div>
-        </section>
+            </ReportSubsection>
+          </div>
+        </ReportSection>
 
         {/* SECTION VII — OEM BATTERY DATA & Kt INTERPOLATION */}
-        <section id="sec-07" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
-          </h2>
+        <ReportSection
+          id="sec-07"
+          numeral="VII."
+          title={
+            <>
+              OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
+            </>
+          }
+          breakAvoid
+        >
           <p
             className="mb-4 text-sm leading-relaxed text-[#374151]"
             dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec07) }}
@@ -711,13 +839,14 @@ export default function OutputReportPage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION VIII — MULTI-SECTION IEEE WORKSHEET & BATTERY SELECTION */}
-        <section id="sec-08" className="scroll-mt-24">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">VIII.</span>MULTI-SECTION {result.standardLabel.toUpperCase()} SIZING WORKSHEET &amp; SELECTION
-          </h2>
+        <ReportSection
+          id="sec-08"
+          numeral="VIII."
+          title={`MULTI-SECTION ${result.standardLabel.toUpperCase()} SIZING WORKSHEET & SELECTION`}
+        >
           <p
             className="mb-4 text-sm leading-relaxed text-[#374151]"
             dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec08) }}
@@ -813,26 +942,28 @@ export default function OutputReportPage() {
               <StatusBadge status={result.sizingStatus} />
             </div>
           </div>
-        </section>
+        </ReportSection>
 
         {/* SECTION IX — CELL COUNT, VOLTAGE WINDOW, CHARGER & AUXILIARY SAFETY */}
-        <section id="sec-09" className="scroll-mt-24 space-y-6">
-          <div>
-            <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-              <span className="sec-num">IX.</span>CELL COUNT, VOLTAGE WINDOW, CHARGER &amp; AUXILIARY SAFETY
-            </h2>
-            <p className="text-sm leading-relaxed text-[#374151]">{narr.sec09}</p>
-          </div>
+        <ReportSection
+          id="sec-09"
+          numeral="IX."
+          title="CELL COUNT, VOLTAGE WINDOW, CHARGER & AUXILIARY SAFETY"
+        >
+          <p className="mb-6 text-sm leading-relaxed text-[#374151]">{narr.sec09}</p>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* 9.1 Cell Window */}
-            <div className="print-break-avoid">
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#111827]">
-                  9.1. Cell Window &amp; Dropper Diodes (IEEE 946)
-                </h3>
-                <StatusBadge status={result.cellWindow.status} />
-              </div>
+          <div className={isPdf ? "space-y-6" : "space-y-9"}>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {/* 9.1 Cell Window */}
+              <ReportSubsection
+                id="sub-9-1"
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <span>9.1. Cell Window &amp; Dropper Diodes (IEEE 946)</span>
+                    <StatusBadge status={result.cellWindow.status} />
+                  </span>
+                }
+              >
               <div className="latex-table-wrap">
                 <table className="latex-table latex-table-compact">
                   <thead>
@@ -873,15 +1004,13 @@ export default function OutputReportPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+              </ReportSubsection>
 
-            {/* 9.2 Dual-Mode Charger */}
-            <div className="print-break-avoid">
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#111827]">
-                  9.2. Battery Charger Sizing ({result.charger.redundancy})
-                </h3>
-              </div>
+              {/* 9.2 Dual-Mode Charger */}
+              <ReportSubsection
+                id="sub-9-2"
+                title={`9.2. Battery Charger Sizing (${result.charger.redundancy})`}
+              >
               <div className="latex-table-wrap">
                 <table className="latex-table latex-table-compact">
                   <thead>
@@ -920,12 +1049,20 @@ export default function OutputReportPage() {
                   </tbody>
                 </table>
               </div>
+              </ReportSubsection>
             </div>
-          </div>
 
-          {/* 9.3 Optional Safety Modules (Sharp LaTeX booktabs tables) */}
-          {(result.dcShortCircuit || result.ventilation || result.arcFlash) && (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {/* 9.3 Optional Safety Modules (Sharp LaTeX booktabs tables) */}
+            {(result.dcShortCircuit || result.ventilation || result.arcFlash) && (
+              <ReportSubsection
+                id="sub-9-3"
+                title={
+                  <>
+                    9.3. Auxiliary Safety Verification (DC Fault, <MathSym tex="\mathrm{H}_2" /> Ventilation &amp; Arc Flash)
+                  </>
+                }
+              >
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {result.dcShortCircuit && (
                 <div className="print-break-avoid">
                   <div className="mb-2 flex items-center justify-between">
@@ -1014,15 +1151,14 @@ export default function OutputReportPage() {
                   </div>
                 </div>
               )}
-            </div>
-          )}
-        </section>
+                </div>
+              </ReportSubsection>
+            )}
+          </div>
+        </ReportSection>
 
         {/* SECTION X — AUDIT LOG, VERIFICATION & ENGINEERING SIGN-OFF */}
-        <section id="sec-10" className="scroll-mt-24 print-break-avoid">
-          <h2 className="mb-3 border-b-[1.5px] border-[#111827] pb-2 text-xl font-bold uppercase tracking-tight text-[#111827]">
-            <span className="sec-num">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF
-          </h2>
+        <ReportSection id="sec-10" numeral="X." title="AUDIT LOG, VERIFICATION & ENGINEERING SIGN-OFF" breakAvoid>
           <p className="mb-4 text-sm leading-relaxed text-[#374151]">{narr.sec10}</p>
 
           {result.auditFlags.length > 0 && (
@@ -1082,14 +1218,26 @@ export default function OutputReportPage() {
             </table>
           </div>
 
-          <p className="mt-4 text-[11px] leading-relaxed text-[#6B7280]">
+          <p className="mt-5 text-[11px] leading-relaxed text-[#6B7280]">
             Engineering calculation aid aligned to IEEE Std 1115-2014, IEEE Std 485-2020, IEEE Std
             946, IEC 60623, IEC 60896, IEC 62485-2, IEEE Std 1635 / ASHRAE 21, and NFPA 70E Annex
             D.5. Does not replace licensed PE / LEW sign-off, certified project OEM datasheets, or
             formal commercial studies (ETAP / DIgSILENT PowerFactory / SKM).
           </p>
-        </section>
+        </ReportSection>
       </div>
-    </div>
+
+          {/* Running PDF Footer Strip (Printed PDF View only) */}
+          {isPdf && (
+            <div className="no-print mt-10 flex items-center justify-between border-t border-[#D1D5DB] pt-2 text-[10px] text-[#4B5563]">
+              <span>
+                {project.meta.companyName} · {project.meta.projectName}
+              </span>
+              <span className="font-bold text-[#111827]">A4 Print Preview · {project.meta.date}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </ReportAccordionProvider>
   );
 }
