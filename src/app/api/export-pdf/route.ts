@@ -161,7 +161,13 @@ function mTex(tex: string): string {
   })}</span>`;
 }
 
-function buildDossierHtml(project: BatteryProject, result: CalculationResult): string {
+function buildDossierHtml(
+  project: BatteryProject,
+  result: CalculationResult,
+  pageSize: "A4" | "A3" | "Letter" | "Legal" = "A4",
+  orientation: "portrait" | "landscape" = "portrait",
+  marginMm = 14
+): string {
   const gsNormLatin = loadFontDataUri("fonts/google-sans-normal-latin.woff2");
   const gsNormExt = loadFontDataUri("fonts/google-sans-normal-latin-ext.woff2");
   const gsItalLatin = loadFontDataUri("fonts/google-sans-italic-latin.woff2");
@@ -333,8 +339,8 @@ ${osItalLatin ? `@font-face{font-family:'Open Sans';src:url(${osItalLatin}) form
 ${katexCss}
 
 @page {
-  size: A4 portrait;
-  margin: 21mm 14mm 16mm 14mm;
+  size: ${pageSize} ${orientation};
+  margin: ${Math.max(14, marginMm + 5)}mm ${marginMm}mm ${Math.max(12, marginMm + 2)}mm ${marginMm}mm;
   @top-left {
     content: "${hdrLeft}";
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
@@ -921,7 +927,12 @@ ul.clean-list li { margin-bottom: 2px; color: #1F2937; }
 }
 
 export async function POST(req: Request) {
-  let body: { project?: unknown };
+  let body: {
+    project?: unknown;
+    pageSize?: string;
+    orientation?: string;
+    marginMm?: number;
+  };
   try {
     body = await req.json();
   } catch {
@@ -933,9 +944,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid project payload.", issues: parsed.error.issues }, { status: 400 });
   }
 
+  const allowedSizes = ["A4", "A3", "Letter", "Legal"] as const;
+  const pageSize = allowedSizes.includes(body.pageSize as (typeof allowedSizes)[number])
+    ? (body.pageSize as "A4" | "A3" | "Letter" | "Legal")
+    : "A4";
+  const orientation = body.orientation === "landscape" ? "landscape" : "portrait";
+  const marginMm =
+    typeof body.marginMm === "number" && body.marginMm >= 8 && body.marginMm <= 30
+      ? body.marginMm
+      : 14;
+
   const project = parsed.data as BatteryProject;
   const result = calculateBatteryProject(project);
-  const html = buildDossierHtml(project, result);
+  const html = buildDossierHtml(project, result, pageSize, orientation, marginMm);
 
   let execPath = findChromiumExecutable();
   let launchArgs: string[] = [];
@@ -957,7 +978,8 @@ export async function POST(req: Request) {
 
     // Pass 1: Render PDF to measure exact 1-indexed page numbers of every section (#sec-01..#sec-10)
     const pass1Buf = await page.pdf({
-      format: "A4",
+      format: pageSize,
+      landscape: orientation === "landscape",
       printBackground: true,
       preferCSSPageSize: true,
     });
@@ -972,7 +994,8 @@ export async function POST(req: Request) {
     }, pageMap);
 
     const finalBuf = await page.pdf({
-      format: "A4",
+      format: pageSize,
+      landscape: orientation === "landscape",
       printBackground: true,
       preferCSSPageSize: true,
     });

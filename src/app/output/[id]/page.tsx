@@ -28,41 +28,64 @@ import {
   useReportAccordion,
   type OutputViewMode,
 } from "@/components/output/CollapsibleReport";
+import {
+  DASHBOARD_TABS,
+  DashboardKpiStrip,
+  DashboardVisuals,
+  InteractiveAuditFlags,
+  type DashboardTab,
+} from "@/components/output/EngineeringDashboard";
+import {
+  DEFAULT_PDF_PAGE_CONFIG,
+  PDF_MARGIN_MM,
+  PdfDynamicPrintStyle,
+  PdfPageSheet,
+  PdfPageToolbar,
+  type PdfPageConfig,
+} from "@/components/output/PdfPageSheet";
 import { DutyCycleSvgChart } from "@/components/output/DutyCycleSvgChart";
 import { LatexFormulaSection } from "@/components/output/LatexFormulaSection";
 import { MathSym } from "@/components/ui/MathSym";
 import { StatusBadge, TemplateBadge } from "@/components/ui/StatusBadge";
 
-function QuickJumpControls({
-  anchorItems,
+function DashboardControls({
+  activeTab,
+  onTabChange,
 }: {
-  anchorItems: Array<{ id: string; lbl: string }>;
+  activeTab: DashboardTab;
+  onTabChange: (tab: DashboardTab) => void;
 }) {
-  const { viewMode, openSection, expandAll, collapseAll } = useReportAccordion();
+  const { viewMode, expandAll, collapseAll } = useReportAccordion();
   if (viewMode === "pdf") return null;
 
   return (
     <nav
-      aria-label="Report sections"
-      className="no-print mb-12 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4 text-xs"
+      aria-label="Dashboard sections"
+      className="no-print mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4 text-xs"
     >
-      <div className="flex flex-wrap gap-1.5">
-        {anchorItems.map((it) => (
-          <a
-            key={it.id}
-            href={`#${it.id}`}
-            onClick={() => openSection(it.id)}
-            className="border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Dashboard view filter">
+        {DASHBOARD_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === t.id}
+            onClick={() => onTabChange(t.id)}
+            className={`cursor-pointer rounded-[4px] border px-3 py-1.5 font-semibold transition-colors ${
+              activeTab === t.id
+                ? "border-[#015EEA] bg-[#015EEA] text-white"
+                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#374151] hover:border-[#015EEA] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
+            }`}
           >
-            {it.lbl}
-          </a>
+            {t.label}
+          </button>
         ))}
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={expandAll}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1.5 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
         >
           <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
           Expand all
@@ -70,7 +93,7 @@ function QuickJumpControls({
         <button
           type="button"
           onClick={collapseAll}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1.5 font-semibold text-[#374151] transition-colors hover:border-[#015EEA] hover:text-[#015EEA]"
         >
           <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />
           Collapse all
@@ -78,6 +101,49 @@ function QuickJumpControls({
       </div>
     </nav>
   );
+}
+
+/** Helper that renders a group of sections either inline (Dashboard) or inside a segregated PDF sheet. */
+function SheetWrapper({
+  isPdf,
+  showInDashboard,
+  pageNumber,
+  totalPages,
+  config,
+  headerLeft,
+  headerRight,
+  footerLeft,
+  sheetLabel,
+  children,
+}: {
+  isPdf: boolean;
+  showInDashboard: boolean;
+  pageNumber: number;
+  totalPages: number;
+  config: PdfPageConfig;
+  headerLeft: string;
+  headerRight: string;
+  footerLeft: string;
+  sheetLabel: string;
+  children: React.ReactNode;
+}) {
+  if (isPdf) {
+    return (
+      <PdfPageSheet
+        pageNumber={pageNumber}
+        totalPages={totalPages}
+        config={config}
+        headerLeft={headerLeft}
+        headerRight={headerRight}
+        footerLeft={footerLeft}
+        sheetLabel={sheetLabel}
+      >
+        <div className="space-y-7">{children}</div>
+      </PdfPageSheet>
+    );
+  }
+  if (!showInDashboard) return null;
+  return <div className="space-y-16">{children}</div>;
 }
 
 export default function OutputReportPage() {
@@ -89,6 +155,8 @@ export default function OutputReportPage() {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<OutputViewMode>("engineering");
+  const [dashboardTab, setDashboardTab] = useState<DashboardTab>("all");
+  const [pdfConfig, setPdfConfig] = useState<PdfPageConfig>(DEFAULT_PDF_PAGE_CONFIG);
 
   useEffect(() => {
     let cancelled = false;
@@ -146,7 +214,12 @@ export default function OutputReportPage() {
       const resp = await fetch("/api/export-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project }),
+        body: JSON.stringify({
+          project,
+          pageSize: pdfConfig.size,
+          orientation: pdfConfig.orientation,
+          marginMm: PDF_MARGIN_MM[pdfConfig.margin].mm,
+        }),
       });
       if (!resp.ok) {
         throw new Error(`PDF server unavailable (${resp.status}) — opening browser Print to PDF.`);
@@ -237,16 +310,36 @@ export default function OutputReportPage() {
     "sub-9-3",
   ];
   const isPdf = viewMode === "pdf";
+  const TOTAL_PDF_PAGES = 7;
+  const pdfHdrLeft = `${project.meta.documentNo} (${project.meta.revision}) · ${result.standardLabel}`;
+  const pdfHdrRight = `${project.criteria.nominalVoltageV} V DC · ${result.selectedModelName}`;
+  const pdfFtrLeft = `${project.meta.companyName} · ${project.meta.projectName}`;
+
+  const handleDashboardNavigate = (tab: DashboardTab, sectionId?: string) => {
+    setDashboardTab(tab);
+    if (sectionId) {
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
+
+  const showOverview = dashboardTab === "all" || dashboardTab === "overview";
+  const showLoads = dashboardTab === "all" || dashboardTab === "loads";
+  const showSizing = dashboardTab === "all" || dashboardTab === "sizing";
+  const showElectrical = dashboardTab === "all" || dashboardTab === "electrical";
+  const showCompliance = dashboardTab === "all" || dashboardTab === "compliance";
 
   return (
     <ReportAccordionProvider viewMode={viewMode} sectionIds={allSectionIds} subIds={allSubIds}>
+      {isPdf && <PdfDynamicPrintStyle config={pdfConfig} />}
       <div
         className={`w-full transition-colors ${
-          isPdf ? "bg-[#F3F4F6] py-6 sm:py-10 print:bg-white print:py-0" : "bg-white"
+          isPdf ? "min-h-screen bg-[#E5E7EB] pb-14 print:bg-white print:pb-0" : "bg-[#FAFAFA]"
         }`}
       >
         {/* Top Toolbar (Always full max-w-6xl, hidden in print) */}
-        <div className="no-print mx-auto mb-6 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 md:pt-8 lg:px-8">
+        <div className="no-print mx-auto mb-5 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 md:pt-8 lg:px-8">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href={`/calculator/${project.id}`}
@@ -256,7 +349,7 @@ export default function OutputReportPage() {
               Edit Inputs
             </Link>
 
-            {/* Dual View Toggle: Engineering Result vs. Printed PDF */}
+            {/* Dual View Toggle: Engineering Result Dashboard vs. Printed PDF Pages */}
             <div
               role="group"
               aria-label="Output view mode"
@@ -339,6 +432,17 @@ export default function OutputReportPage() {
           </div>
         </div>
 
+        {/* Page Setup Bar (Printed PDF View only) */}
+        {isPdf && (
+          <div className="px-4 sm:px-6 lg:px-8">
+            <PdfPageToolbar
+              config={pdfConfig}
+              totalPages={TOTAL_PDF_PAGES}
+              onChange={setPdfConfig}
+            />
+          </div>
+        )}
+
         {pdfNotice && (
           <div className="no-print mx-auto mb-5 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2 text-xs text-[#92400E]">
@@ -347,92 +451,231 @@ export default function OutputReportPage() {
           </div>
         )}
 
-        {/* Main Report Surface: Airy Engineering Canvas vs. Authentic A4 Printed PDF Sheet */}
+        {/* Main Report Container */}
         <div
           className={
             isPdf
-              ? "mx-auto w-full max-w-[210mm] border border-[#D1D5DB] bg-white px-6 py-8 shadow-[0_12px_36px_-12px_rgba(17,24,39,0.18)] sm:px-[14mm] sm:py-[14mm] print:max-w-none print:border-0 print:p-0 print:shadow-none"
+              ? "mx-auto flex w-full flex-col gap-9 px-4 sm:px-6 print:block print:gap-0 print:px-0"
               : "mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-8"
           }
         >
-          {/* Running PDF Header Strip (Printed PDF View only) */}
-          {isPdf && (
-            <div className="no-print mb-6 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-[#111827] pb-2 text-[10px] font-bold uppercase tracking-[0.04em]">
-              <span className="text-[#111827]">
-                Stationary DC Battery &amp; Charger Calculation · {project.meta.documentNo} ({project.meta.revision})
-              </span>
-              <span className="shrink-0 text-[#015EEA]">Printed PDF Preview (A4)</span>
-            </div>
+          {/* PAGE 1 (Cover Sheet in PDF View, Compact Header in Dashboard View) */}
+          {isPdf ? (
+            <PdfPageSheet
+              pageNumber={1}
+              totalPages={TOTAL_PDF_PAGES}
+              config={pdfConfig}
+              headerLeft={pdfHdrLeft}
+              headerRight={pdfHdrRight}
+              footerLeft={pdfFtrLeft}
+              isCover
+              sheetLabel="Cover Sheet"
+            >
+              <div className="flex min-h-[235mm] flex-col justify-between">
+                <div>
+                  <div className="mb-10 flex items-center justify-between border-b-2 border-[#111827] pb-5">
+                    <img
+                      src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
+                      alt={project.meta.companyName}
+                      className="h-12 w-auto max-w-[140px] object-contain"
+                    />
+                    <div className="text-right text-xs">
+                      <div className="font-bold uppercase tracking-[0.06em] text-[#015EEA]">
+                        {project.meta.documentNo}
+                      </div>
+                      <div className="text-[#4B5563]">
+                        {project.meta.revision} · {project.meta.date}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-8 border-l-4 border-l-[#015EEA] pl-5">
+                    <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#015EEA]">
+                      Detail Engineering Design (DED) — {project.meta.clientName || project.meta.companyName}
+                    </div>
+                    <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-[#111827]">
+                      Stationary DC Battery &amp; Charger Sizing Calculation
+                    </h1>
+                    <p className="mt-2 text-lg font-semibold text-[#374151]">
+                      {project.meta.projectName}
+                    </p>
+                    <p className="mt-1 text-xs text-[#6B7280]">
+                      {project.meta.substationVoltageKv || "Substation DC Auxiliary System"} · {result.standardLabel} &amp; IEEE Std 946
+                    </p>
+                  </div>
+
+                  {/* Cover KPI Summary Table */}
+                  <div className="mb-8 grid grid-cols-2 gap-3 border-y-[1.5px] border-[#111827] bg-[#F9FAFB] p-4 sm:grid-cols-4">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#4B5563]">Selected Bank</div>
+                      <div className="mt-1 text-sm font-bold text-[#111827]">{result.selectedModelName}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#4B5563]">Required Size</div>
+                      <div className="mt-1 text-sm font-bold text-[#015EEA] tabular-nums">
+                        {result.correctedRequiredSize.toFixed(2)} {result.unitLabel}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#4B5563]">Cells / Bank</div>
+                      <div className="mt-1 text-sm font-bold text-[#111827] tabular-nums">
+                        {result.cellWindow.nSeries} + {result.cellWindow.nSparePerBank} sp
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#4B5563]">Charger Frame</div>
+                      <div className="mt-1 text-sm font-bold text-[#111827] tabular-nums">
+                        {result.charger.selectedFrameA} A DC
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Table of Contents */}
+                  <div>
+                    <div className="mb-2 border-b border-[#111827] pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#111827]">
+                      Contents
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-[#374151]">
+                      {[
+                        ["I–III. Introduction, Definitions & Standards", "2"],
+                        ["IV. Technical Data & Design Criteria", "3"],
+                        ["V. Mathematical Formulation (KaTeX)", "4"],
+                        ["VI. Bay-by-Bay DC Load List & Duty Cycle", "5"],
+                        ["VII–VIII. OEM Curve Lookup & Sizing Worksheet", "6"],
+                        ["IX–X. Cell Window, Charger, Safety & Sign-Off", "7"],
+                      ].map(([label, pg]) => (
+                        <li key={label} className="flex items-baseline justify-between border-b border-dotted border-[#D1D5DB] pb-1">
+                          <span className="font-semibold text-[#111827]">{label}</span>
+                          <span className="font-bold text-[#015EEA] tabular-nums">{pg}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Cover Revision & Approval Footer */}
+                <div className="mt-10 border-[1.5px] border-[#111827]">
+                  <table className="w-full border-collapse text-center text-[11px]">
+                    <tbody className="divide-y divide-[#111827]">
+                      <tr>
+                        <td className="border-r border-[#111827] px-2 py-2.5 font-bold">
+                          {project.meta.revision}
+                          <div className="text-[10px] font-normal italic text-[#4B5563]">
+                            Issued for {project.meta.purpose}
+                          </div>
+                        </td>
+                        <td className="border-r border-[#111827] px-2 py-2.5 tabular-nums">{project.meta.date}</td>
+                        <td className="border-r border-[#111827] px-2 py-2.5 font-semibold">{project.meta.preparedBy || "—"}</td>
+                        <td className="border-r border-[#111827] px-2 py-2.5 font-semibold">{project.meta.checkedBy || "—"}</td>
+                        <td className="px-2 py-2.5 font-semibold">{project.meta.approvedBy || "—"}</td>
+                      </tr>
+                      <tr className="bg-[#F9FAFB] font-bold">
+                        <td className="border-r border-[#111827] px-2 py-1.5">Revision</td>
+                        <td className="border-r border-[#111827] px-2 py-1.5">Date</td>
+                        <td className="border-r border-[#111827] px-2 py-1.5">Prepared By</td>
+                        <td className="border-r border-[#111827] px-2 py-1.5">Checked By</td>
+                        <td className="px-2 py-1.5">Approved By</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </PdfPageSheet>
+          ) : (
+            <>
+              {/* Compact Dashboard Title Block */}
+              <div className="print-break-avoid mb-6 border-[1.5px] border-[#111827] bg-white">
+                <div className="grid grid-cols-1 border-b border-[#111827] sm:grid-cols-[110px_1fr_205px]">
+                  <div className="flex items-center justify-center border-b border-[#111827] p-4 sm:border-b-0 sm:border-r">
+                    <img
+                      src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
+                      alt={project.meta.companyName}
+                      className="h-12 w-auto max-w-[90px] object-contain"
+                    />
+                  </div>
+                  <div className="p-4 text-center sm:text-left">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#015EEA]">
+                      Engineering Calculation Dashboard — {project.meta.clientName || project.meta.companyName}
+                    </div>
+                    <h1 className="mt-1 text-xl font-bold leading-snug tracking-tight text-[#111827] sm:text-2xl">
+                      Stationary DC Battery &amp; Charger Sizing Calculation
+                    </h1>
+                    <p className="mt-0.5 text-sm font-semibold text-[#374151]">{project.meta.projectName}</p>
+                  </div>
+                  <div className="flex flex-col justify-center border-t border-[#111827] bg-[#F9FAFB] p-4 text-xs sm:border-l sm:border-t-0">
+                    <div className="font-bold text-[#111827]">{project.meta.documentNo}</div>
+                    <div className="mt-0.5 text-[#374151]">
+                      {project.meta.revision} · Issued for {project.meta.purpose}
+                    </div>
+                    <div className="mt-2">
+                      <StatusBadge status={result.overallStatus} />
+                    </div>
+                  </div>
+                </div>
+                <dl className="spec border-b-0 border-t-0" style={{ "--spec-cols": 5 } as React.CSSProperties}>
+                  <div>
+                    <dt>Substation</dt>
+                    <dd>{project.meta.substationVoltageKv || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Nominal DC</dt>
+                    <dd>{project.criteria.nominalVoltageV} V DC</dd>
+                  </div>
+                  <div>
+                    <dt>Standard</dt>
+                    <dd>{result.standardLabel}</dd>
+                  </div>
+                  <div>
+                    <dt>Selected Bank</dt>
+                    <dd>{result.selectedModelName}</dd>
+                  </div>
+                  <div>
+                    <dt>Issue Date</dt>
+                    <dd>{project.meta.date}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Interactive Executive KPI Strip */}
+              <DashboardKpiStrip result={result} onNavigate={handleDashboardNavigate} />
+
+              {/* Category Filter Tabs + Expand/Collapse Controls */}
+              <DashboardControls activeTab={dashboardTab} onTabChange={setDashboardTab} />
+
+              {/* Interactive Engineering Diagnostic Visuals */}
+              {showOverview && (
+                <DashboardVisuals
+                  result={result}
+                  onJumpToSection={(secId) => handleDashboardNavigate("sizing", secId)}
+                />
+              )}
+
+              {/* Template Notice if applicable */}
+              {project.batteryData.isTemplateData && (
+                <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border border-[#FDE68A] border-l-[3px] border-l-[#D97706] bg-[#FEF3C7] px-4 py-3 text-xs text-[#92400E]">
+                  <span>
+                    This calculation currently uses starter template battery/load data. Verify every point
+                    against certified OEM datasheets (or load an official SAFT / FIAMM series in Step 4) prior to IFA/IFC issue.
+                  </span>
+                  <TemplateBadge />
+                </div>
+              )}
+            </>
           )}
 
-          {/* Formal Sharp-Edged EPC Title Block */}
-          <div className={`print-break-avoid border-[1.5px] border-[#111827] bg-white ${isPdf ? "mb-7" : "mb-10"}`}>
-        <div className="grid grid-cols-1 border-b border-[#111827] sm:grid-cols-[110px_1fr_205px]">
-          <div className="flex items-center justify-center border-b border-[#111827] p-4 sm:border-b-0 sm:border-r">
-            <img
-              src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
-              alt={project.meta.companyName}
-              className="h-12 w-auto max-w-[90px] object-contain"
-            />
-          </div>
-          <div className="p-4 text-center sm:text-left">
-            <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#015EEA]">
-              Detail Engineering Design (DED) — {project.meta.clientName || project.meta.companyName}
-            </div>
-            <h1 className="mt-1 text-xl font-bold leading-snug tracking-tight text-[#111827] sm:text-2xl">
-              Stationary DC Battery &amp; Charger Sizing Calculation
-            </h1>
-            <p className="mt-0.5 text-sm font-semibold text-[#374151]">{project.meta.projectName}</p>
-          </div>
-          <div className="flex flex-col justify-center border-t border-[#111827] bg-[#F9FAFB] p-4 text-xs sm:border-l sm:border-t-0">
-            <div className="font-bold text-[#111827]">{project.meta.documentNo}</div>
-            <div className="mt-0.5 text-[#374151]">
-              {project.meta.revision} · Issued for {project.meta.purpose}
-            </div>
-            <div className="mt-2">
-              <StatusBadge status={result.overallStatus} />
-            </div>
-          </div>
-        </div>
-        <dl className="spec border-b-0 border-t-0" style={{ "--spec-cols": 5 } as React.CSSProperties}>
-          <div>
-            <dt>Substation</dt>
-            <dd>{project.meta.substationVoltageKv || "—"}</dd>
-          </div>
-          <div>
-            <dt>Nominal DC</dt>
-            <dd>{project.criteria.nominalVoltageV} V DC</dd>
-          </div>
-          <div>
-            <dt>Standard</dt>
-            <dd>{result.standardLabel}</dd>
-          </div>
-          <div>
-            <dt>Selected Bank</dt>
-            <dd>{result.selectedModelName}</dd>
-          </div>
-          <div>
-            <dt>Issue Date</dt>
-            <dd>{project.meta.date}</dd>
-          </div>
-        </dl>
-      </div>
-
-      {/* Section Quick Jump & Expand/Collapse Controls */}
-      <QuickJumpControls anchorItems={anchorItems} />
-
-      {/* Template Notice if applicable */}
-      {project.batteryData.isTemplateData && (
-        <div className={`flex flex-wrap items-center justify-between gap-2 border border-[#FDE68A] border-l-[3px] border-l-[#D97706] bg-[#FEF3C7] px-4 py-3 text-xs text-[#92400E] ${isPdf ? "mb-7" : "mb-12"}`}>
-          <span>
-            This calculation currently uses starter template battery/load data. Verify every point
-            against certified OEM datasheets (or load an official SAFT / FIAMM series in Step 4) prior to IFA/IFC issue.
-          </span>
-          <TemplateBadge />
-        </div>
-      )}
-
-      <div className={isPdf ? "space-y-9" : "space-y-16"}>
+          <div className={isPdf ? "flex flex-col gap-9 print:block print:gap-0" : "space-y-16"}>
+            {/* PAGE 2: SECTIONS I, II & III */}
+            <SheetWrapper
+              isPdf={isPdf}
+              showInDashboard={showCompliance}
+              pageNumber={2}
+              totalPages={TOTAL_PDF_PAGES}
+              config={pdfConfig}
+              headerLeft={pdfHdrLeft}
+              headerRight={pdfHdrRight}
+              footerLeft={pdfFtrLeft}
+              sheetLabel="Sections I–III"
+            >
         {/* SECTION I — INTRODUCTION & SCOPE */}
         <ReportSection id="sec-01" numeral="I." title="INTRODUCTION & SCOPE" breakAvoid>
           <div className={`text-sm leading-relaxed text-[#111827] ${isPdf ? "space-y-5" : "space-y-8"}`}>
@@ -512,7 +755,19 @@ export default function OutputReportPage() {
           </div>
         </ReportSection>
 
-        {/* SECTION IV — TECHNICAL DATA & DESIGN CRITERIA */}
+        {/* PAGE 3: SECTION IV — TECHNICAL DATA & DESIGN CRITERIA */}
+        </SheetWrapper>
+        <SheetWrapper
+          isPdf={isPdf}
+          showInDashboard={showOverview}
+          pageNumber={3}
+          totalPages={TOTAL_PDF_PAGES}
+          config={pdfConfig}
+          headerLeft={pdfHdrLeft}
+          headerRight={pdfHdrRight}
+          footerLeft={pdfFtrLeft}
+          sheetLabel="Section IV · Design Criteria"
+        >
         <ReportSection id="sec-04" numeral="IV." title="TECHNICAL DATA & DESIGN CRITERIA" breakAvoid>
           <p className="mb-6 text-sm leading-relaxed text-[#374151]">{narr.sec04}</p>
 
@@ -672,7 +927,19 @@ export default function OutputReportPage() {
           </div>
         </ReportSection>
 
-        {/* SECTION V — MATHEMATICAL FORMULATION WITH EXPLANATIONS & VARIABLE TABLES */}
+        {/* PAGE 4: SECTION V — MATHEMATICAL FORMULATION */}
+        </SheetWrapper>
+        <SheetWrapper
+          isPdf={isPdf}
+          showInDashboard={showSizing}
+          pageNumber={4}
+          totalPages={TOTAL_PDF_PAGES}
+          config={pdfConfig}
+          headerLeft={pdfHdrLeft}
+          headerRight={pdfHdrRight}
+          footerLeft={pdfFtrLeft}
+          sheetLabel="Section V · Mathematical Formulation"
+        >
         <LatexFormulaSection
           groups={formulas}
           sectionIntro={narr.sec05}
@@ -680,8 +947,20 @@ export default function OutputReportPage() {
           sectionId="sec-05"
           groupPrefix="5"
         />
+        </SheetWrapper>
 
-        {/* SECTION VI — BAY-BY-BAY DC LOAD LIST & DUTY CYCLE */}
+        {/* PAGE 5: SECTION VI — BAY-BY-BAY DC LOAD LIST & DUTY CYCLE */}
+        <SheetWrapper
+          isPdf={isPdf}
+          showInDashboard={showLoads}
+          pageNumber={5}
+          totalPages={TOTAL_PDF_PAGES}
+          config={pdfConfig}
+          headerLeft={pdfHdrLeft}
+          headerRight={pdfHdrRight}
+          footerLeft={pdfFtrLeft}
+          sheetLabel="Section VI · Load List & Duty Cycle"
+        >
         <ReportSection id="sec-06" numeral="VI." title="BAY-BY-BAY DC LOAD LIST & DUTY CYCLE">
           <p className="mb-6 text-sm leading-relaxed text-[#374151]">{narr.sec06}</p>
 
@@ -792,7 +1071,19 @@ export default function OutputReportPage() {
           </div>
         </ReportSection>
 
-        {/* SECTION VII — OEM BATTERY DATA & Kt INTERPOLATION */}
+        {/* PAGE 6: SECTIONS VII & VIII — OEM DATA & WORKSHEET */}
+        </SheetWrapper>
+        <SheetWrapper
+          isPdf={isPdf}
+          showInDashboard={showSizing}
+          pageNumber={6}
+          totalPages={TOTAL_PDF_PAGES}
+          config={pdfConfig}
+          headerLeft={pdfHdrLeft}
+          headerRight={pdfHdrRight}
+          footerLeft={pdfFtrLeft}
+          sheetLabel="Sections VII–VIII · Curves & Worksheet"
+        >
         <ReportSection
           id="sec-07"
           numeral="VII."
@@ -944,7 +1235,20 @@ export default function OutputReportPage() {
           </div>
         </ReportSection>
 
-        {/* SECTION IX — CELL COUNT, VOLTAGE WINDOW, CHARGER & AUXILIARY SAFETY */}
+        {/* PAGE 7: SECTIONS IX & X — CELL WINDOW, CHARGER, SAFETY & AUDIT */}
+        </SheetWrapper>
+        <SheetWrapper
+          isPdf={isPdf}
+          showInDashboard={showElectrical || showCompliance}
+          pageNumber={7}
+          totalPages={TOTAL_PDF_PAGES}
+          config={pdfConfig}
+          headerLeft={pdfHdrLeft}
+          headerRight={pdfHdrRight}
+          footerLeft={pdfFtrLeft}
+          sheetLabel="Sections IX–X · Equipment, Safety & Sign-Off"
+        >
+        {(isPdf || showElectrical) && (
         <ReportSection
           id="sec-09"
           numeral="IX."
@@ -1156,30 +1460,14 @@ export default function OutputReportPage() {
             )}
           </div>
         </ReportSection>
+        )}
 
         {/* SECTION X — AUDIT LOG, VERIFICATION & ENGINEERING SIGN-OFF */}
+        {(isPdf || showCompliance) && (
         <ReportSection id="sec-10" numeral="X." title="AUDIT LOG, VERIFICATION & ENGINEERING SIGN-OFF" breakAvoid>
           <p className="mb-4 text-sm leading-relaxed text-[#374151]">{narr.sec10}</p>
 
-          {result.auditFlags.length > 0 && (
-            <div className="mb-6 space-y-2">
-              {result.auditFlags.map((f) => (
-                <div
-                  key={f.id}
-                  className={`border border-l-[3px] px-3.5 py-2 text-xs ${
-                    f.severity === "FAIL"
-                      ? "border-[#FECACA] border-l-[#991B1B] bg-[#FEE2E2] text-[#991B1B]"
-                      : f.severity === "WARN"
-                        ? "border-[#FDE68A] border-l-[#D97706] bg-[#FEF3C7] text-[#92400E]"
-                        : "border-[#E5E7EB] border-l-[#015EEA] bg-[#F9FAFB] text-[#374151]"
-                  }`}
-                >
-                  <strong className="mr-1.5">[{f.code}]</strong>
-                  {f.message}
-                </div>
-              ))}
-            </div>
-          )}
+          <InteractiveAuditFlags flags={result.auditFlags} />
 
           {/* Formal Sharp-Edged EPC Revision & Approval Block */}
           <div className="overflow-x-auto border-[1.5px] border-[#111827]">
@@ -1225,17 +1513,9 @@ export default function OutputReportPage() {
             formal commercial studies (ETAP / DIgSILENT PowerFactory / SKM).
           </p>
         </ReportSection>
+        )}
+        </SheetWrapper>
       </div>
-
-          {/* Running PDF Footer Strip (Printed PDF View only) */}
-          {isPdf && (
-            <div className="no-print mt-10 flex items-center justify-between border-t border-[#D1D5DB] pt-2 text-[10px] text-[#4B5563]">
-              <span>
-                {project.meta.companyName} · {project.meta.projectName}
-              </span>
-              <span className="font-bold text-[#111827]">A4 Print Preview · {project.meta.date}</span>
-            </div>
-          )}
         </div>
       </div>
     </ReportAccordionProvider>
