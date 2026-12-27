@@ -1,6 +1,6 @@
 {
   "name": "substation-dc-battery-sizing",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "license": "MIT",
   "homepage": "https://substation-dc-battery-sizing.vercel.app",
@@ -26,7 +26,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "node --test tests/e2e/ups-smoke.mjs"
   },
   "dependencies": {
     "@sparticuz/chromium": "^158.0.1",
