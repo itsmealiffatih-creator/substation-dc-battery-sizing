@@ -3,6 +3,11 @@ import { computeIeee485TempFactor } from "@/lib/engine/calculate";
 import type { BatteryProject, ChemistryId, InterpolationMode, StandardId, SystemArrangement } from "@/lib/engine/types";
 import { MathSym } from "@/components/ui/MathSym";
 
+const FIELD_CLS =
+  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink focus:border-accent-bright";
+const NUM_CLS =
+  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-mono tabular-nums focus:border-accent-bright";
+
 export function Step2Criteria({
   project,
   onChange,
@@ -47,18 +52,23 @@ export function Step2Criteria({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E7EB] pb-3">
-        <h2 className="text-lg font-bold text-[#111827]">
-          <span className="sec-num">2</span>Technical &amp; Design Criteria
+      <div className="border-b border-line pb-3.5">
+        <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          Step 02 of 06
+        </p>
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
+          Technical &amp; Design Criteria
         </h2>
-        <p className="mt-1 text-xs text-[#6B7280]">
+        <p className="mt-1 font-secondary text-xs leading-relaxed text-ink-muted sm:text-[13px]">
           Select governing IEEE sizing standard, nominal DC voltage, arrangement, and correction factors.
         </p>
       </div>
 
       {/* Standard Switch */}
       <div>
-        <span className="mb-2 block text-xs font-semibold text-[#374151]">Governing Sizing Standard</span>
+        <span className="mb-2 block font-display text-xs font-semibold text-ink-muted">
+          Governing Sizing Standard
+        </span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {(
             [
@@ -81,27 +91,39 @@ export function Step2Criteria({
                 ),
               },
             ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => handleStandardSwitch(opt.id)}
-              className={`cursor-pointer rounded-[6px] border p-3.5 text-left transition-colors ${
-                c.standard === opt.id
-                  ? "border-[#015EEA] bg-[#E6F0FD]"
-                  : "border-[#D1D5DB] bg-white hover:bg-[#F9FAFB]"
-              }`}
-            >
-              <div className="font-mono text-sm font-bold text-[#111827]">{opt.title}</div>
-              <div className="mt-1 text-xs text-[#374151]">{opt.sub}</div>
-            </button>
-          ))}
+          ).map((opt) => {
+            const active = c.standard === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleStandardSwitch(opt.id)}
+                className={`cursor-pointer rounded-[var(--radius-card)] border p-4 text-left transition-colors btn-press ${
+                  active
+                    ? "border-brand bg-brand-light"
+                    : "border-line bg-surface hover:border-border-strong hover:bg-surface-elevated"
+                }`}
+              >
+                <div
+                  className={`font-display text-sm font-bold ${
+                    active ? "text-accent-bright" : "text-ink"
+                  }`}
+                >
+                  {opt.title}
+                </div>
+                <div className="mt-1 font-secondary text-xs text-ink-muted">{opt.sub}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Battery Chemistry &amp; Plate Class</span>
+          <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+            Battery Chemistry &amp; Plate Class
+          </span>
           <select
             value={c.chemistry}
             onChange={(e) => {
@@ -109,26 +131,30 @@ export function Step2Criteria({
               const info = CHEM_DB[chemId];
               setCrit({ chemistry: chemId, refTempC: info.refTempC });
             }}
-            className="eng-input"
+            className={FIELD_CLS}
           >
             {chemsForStd.map(([id, info]) => (
-              <option key={id} value={id}>{info.label}</option>
+              <option key={id} value={id}>
+                {info.label}
+              </option>
             ))}
           </select>
         </label>
 
         <div>
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Nominal DC Bus Voltage (<MathSym tex="V_n" />)</span>
-          <div className="flex gap-1.5">
+          <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+            Nominal DC Bus Voltage (<MathSym tex="V_n" />)
+          </span>
+          <div className="flex flex-wrap gap-1.5">
             {[48, 110, 125, 220].map((v) => (
               <button
                 key={v}
                 type="button"
                 onClick={() => setCrit({ nominalVoltageV: v })}
-                className={`cursor-pointer rounded-[6px] border px-2.5 py-2 font-mono text-xs font-semibold ${
+                className={`cursor-pointer rounded-[var(--radius-control)] border px-2.5 py-2 font-mono text-xs font-semibold tabular-nums transition-colors btn-press ${
                   c.nominalVoltageV === v
-                    ? "border-[#015EEA] bg-[#E6F0FD] text-[#015EEA]"
-                    : "border-[#D1D5DB] bg-white text-[#374151]"
+                    ? "border-brand bg-brand-light text-accent-bright"
+                    : "border-line bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
                 {v}V
@@ -140,14 +166,16 @@ export function Step2Criteria({
               value={c.nominalVoltageV}
               onChange={(e) => setCrit({ nominalVoltageV: Number(e.target.value) || 110 })}
               aria-label="Custom nominal DC voltage"
-              className="eng-input eng-input-num w-24"
+              className={`${NUM_CLS} w-24`}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Min Bus Limit (%)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Min Bus Limit (%)
+            </span>
             <input
               type="number"
               min={50}
@@ -155,11 +183,13 @@ export function Step2Criteria({
               step={1}
               value={c.vMinPct}
               onChange={(e) => setCrit({ vMinPct: Number(e.target.value) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Max Bus Limit (%)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Max Bus Limit (%)
+            </span>
             <input
               type="number"
               min={101}
@@ -167,17 +197,19 @@ export function Step2Criteria({
               step={1}
               value={c.vMaxPct}
               onChange={(e) => setCrit({ vMaxPct: Number(e.target.value) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">System Arrangement (Spares &amp; <MathSym tex="\mathrm{H}_2" /> Room)</span>
+          <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+            System Arrangement (Spares &amp; <MathSym tex="\mathrm{H}_2" /> Room)
+          </span>
           <select
             value={c.arrangement}
             onChange={(e) => setCrit({ arrangement: e.target.value as SystemArrangement })}
-            className="eng-input"
+            className={FIELD_CLS}
           >
             <option value="1x100">1 × 100% (Single Bank)</option>
             <option value="2x100_same_room">2 × 100% Dual Bank — Same Battery Room</option>
@@ -187,32 +219,38 @@ export function Step2Criteria({
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Parallel Strings (<MathSym tex="N_{\mathrm{str}}" />)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Parallel Strings (<MathSym tex="N_{\mathrm{str}}" />)
+            </span>
             <input
               type="number"
               min={1}
               max={12}
               value={c.parallelStrings}
               onChange={(e) => setCrit({ parallelStrings: Math.max(1, Math.round(Number(e.target.value) || 1)) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Autonomy (h)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Autonomy (h)
+            </span>
             <input
               type="number"
               min={0.5}
               step={0.5}
               value={c.autonomyHours}
               onChange={(e) => setCrit({ autonomyHours: Number(e.target.value) || 8 })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Design Margin (<MathSym tex="K_d" />)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Design Margin (<MathSym tex="K_d" />)
+            </span>
             <input
               type="number"
               min={1.0}
@@ -220,11 +258,13 @@ export function Step2Criteria({
               step={0.01}
               value={c.designMargin}
               onChange={(e) => setCrit({ designMargin: Math.max(1.0, Number(e.target.value) || 1.0) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Aging Factor (<MathSym tex="K_a" />)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Aging Factor (<MathSym tex="K_a" />)
+            </span>
             <input
               type="number"
               min={1.0}
@@ -232,28 +272,32 @@ export function Step2Criteria({
               step={0.01}
               value={c.agingFactor}
               onChange={(e) => setCrit({ agingFactor: Math.max(1.0, Number(e.target.value) || 1.0) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Min Electrolyte Temp (°C)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              Min Electrolyte Temp (°C)
+            </span>
             <input
               type="number"
               step={0.5}
               value={c.minTempC}
               onChange={(e) => setCrit({ minTempC: Number(e.target.value) })}
-              className="eng-input eng-input-num"
+              className={NUM_CLS}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">OEM Ref Temp (°C)</span>
+            <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+              OEM Ref Temp (°C)
+            </span>
             <select
               value={c.refTempC}
               onChange={(e) => setCrit({ refTempC: Number(e.target.value) })}
-              className="eng-input font-mono"
+              className={`${FIELD_CLS} font-mono tabular-nums`}
             >
               <option value={20}>20 °C (IEC 60623)</option>
               <option value={25}>25 °C (IEEE / 77 °F)</option>
@@ -262,11 +306,13 @@ export function Step2Criteria({
         </div>
 
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="K_t" /> / Curve Interpolation Mode</span>
+          <span className="mb-1.5 block font-display text-xs font-semibold text-ink-muted">
+            <MathSym tex="K_t" /> / Curve Interpolation Mode
+          </span>
           <select
             value={c.interpolationMode}
             onChange={(e) => setCrit({ interpolationMode: e.target.value as InterpolationMode })}
-            className="eng-input"
+            className={FIELD_CLS}
           >
             <option value="linear_ieee1115">IEEE 1115 Annex A Linear Interpolation (Matches Reference Excel)</option>
             <option value="loglog">Log-Log Interpolation (Peukert / IEEE 485 Alternative)</option>
@@ -277,13 +323,15 @@ export function Step2Criteria({
       {/* Defect D2 live guard readout */}
       {tfPreview && (
         <div
-          className={`rounded-[6px] border px-4 py-3 text-xs ${
+          className={`rounded-[var(--radius-card)] border px-4 py-3 font-secondary text-xs leading-relaxed ${
             tfPreview.warning
-              ? "border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]"
-              : "border-[#E5E7EB] bg-[#F9FAFB] text-[#374151]"
+              ? "border-warn-fg/45 bg-warn-bg text-warn-fg"
+              : "border-line bg-surface-elevated text-ink-muted"
           }`}
         >
-          <span className="font-mono font-semibold">IEEE 485 Table 1 <MathSym tex={`T_f = ${tfPreview.tf.toFixed(3)}`} /></span>
+          <span className="font-mono font-bold">
+            IEEE 485 Table 1 <MathSym tex={`T_f = ${tfPreview.tf.toFixed(3)}`} />
+          </span>
           {tfPreview.warning ? ` — ${tfPreview.warning}` : " — Valid conservative baseline (>= 1.000)."}
         </div>
       )}

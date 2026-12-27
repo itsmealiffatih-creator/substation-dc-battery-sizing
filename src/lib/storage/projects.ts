@@ -17,6 +17,8 @@ const STORE_NAME = "projects";
 const LS_FALLBACK_KEY = "mafr-dc-battery-projects-v1";
 const LAST_PROJECT_KEY = "mafr-dc-battery-last-id";
 
+let pendingDbWrite: Promise<unknown> = Promise.resolve();
+
 function hasIndexedDb(): boolean {
   return typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
 }
@@ -72,6 +74,7 @@ export function getLastProjectId(): string | null {
 }
 
 export async function listProjects(): Promise<BatteryProject[]> {
+  await pendingDbWrite.catch(() => {});
   if (!hasIndexedDb()) {
     return readLocalFallback().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
@@ -85,6 +88,7 @@ export async function listProjects(): Promise<BatteryProject[]> {
 }
 
 export async function getProject(id: string): Promise<BatteryProject | null> {
+  await pendingDbWrite.catch(() => {});
   if (!hasIndexedDb()) {
     return readLocalFallback().find((p) => p.id === id) ?? null;
   }
@@ -109,12 +113,17 @@ export async function saveProject(project: BatteryProject): Promise<BatteryProje
   writeLocalFallback(fb);
 
   if (hasIndexedDb()) {
-    try {
-      const db = await getDb();
-      await db.put(STORE_NAME, updated);
-    } catch {
-      // Fallback already persisted
-    }
+    const writePromise = pendingDbWrite
+      .catch(() => {})
+      .then(async () => {
+        const db = await getDb();
+        await db.put(STORE_NAME, updated);
+      })
+      .catch(() => {
+        // Fallback already persisted
+      });
+    pendingDbWrite = writePromise;
+    await writePromise;
   }
   return updated;
 }
@@ -122,12 +131,17 @@ export async function saveProject(project: BatteryProject): Promise<BatteryProje
 export async function deleteProject(id: string): Promise<void> {
   writeLocalFallback(readLocalFallback().filter((p) => p.id !== id));
   if (hasIndexedDb()) {
-    try {
-      const db = await getDb();
-      await db.delete(STORE_NAME, id);
-    } catch {
-      // Ignore
-    }
+    const writePromise = pendingDbWrite
+      .catch(() => {})
+      .then(async () => {
+        const db = await getDb();
+        await db.delete(STORE_NAME, id);
+      })
+      .catch(() => {
+        // Ignore
+      });
+    pendingDbWrite = writePromise;
+    await writePromise;
   }
 }
 

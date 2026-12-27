@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { WorldProvider } from "@/components/layout/WorldProvider";
 
 export const metadata: Metadata = {
   title: "Substation DC Battery Sizing | Muhammad Alif Fatih Rahman",
@@ -12,18 +14,26 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var r=document.documentElement;var m=localStorage.getItem('alif_v3_mode');if(m!=='light'&&m!=='dark'){m='light';}r.dataset.world='a';r.dataset.mode=m;}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col bg-white text-[#111827] antialiased selection:bg-[#015EEA] selection:text-white">
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="main" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
+    <html lang="en" data-world="a" data-mode="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen flex flex-col bg-canvas text-ink antialiased selection:bg-brand selection:text-on-brand">
+        <WorldProvider>
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="main" className="flex-grow flex flex-col min-w-0">
+            {children}
+          </main>
+          <SiteFooter />
+          <CommandPalette />
+        </WorldProvider>
       </body>
     </html>
   );

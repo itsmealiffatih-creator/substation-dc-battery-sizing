@@ -1,7 +1,9 @@
 import type { ComputedPeriod } from "@/lib/engine/types";
 
+const SVG_MONO = "var(--font-mono, var(--ui-mono, ui-monospace, monospace))";
+
 /**
- * Pure vector inline SVG Duty-Cycle Step Diagram (#015EEA trace on crisp white engineering grid).
+ * Pure vector inline SVG Duty-Cycle Step Diagram (accent trace on the engineering grid).
  * Uses proportional visually-balanced column widths (compressed axis break) when a very long continuous
  * period sits beside 1-minute momentary spikes — matching the clarity of the source Excel `Chart - NEW`.
  */
@@ -60,7 +62,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label="DC Battery Duty-Cycle Step Diagram showing current versus time"
-      className="h-auto w-full border-y-[1.5px] border-[#111827] bg-white"
+      className="h-auto w-full rounded-[var(--radius-control)] border border-line bg-surface print:rounded-none print:border-[#111317]"
     >
       {/* Horizontal Gridlines & Y Ticks */}
       {yTicks.map((v) => {
@@ -72,7 +74,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               y1={y}
               x2={width - padR}
               y2={y}
-              stroke={v === 0 ? "#111827" : "#E5E7EB"}
+              stroke={v === 0 ? "var(--ink)" : "var(--border)"}
               strokeWidth={v === 0 ? 1.25 : 1}
             />
             <text
@@ -80,8 +82,8 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               y={y + 4}
               textAnchor="end"
               fontSize="10.5"
-              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
-              fill="#4B5563"
+              fontFamily={SVG_MONO}
+              fill="var(--ink-muted)"
             >
               {v}
             </text>
@@ -90,30 +92,30 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
       })}
 
       {/* Y Axis Line & Title */}
-      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#111827" strokeWidth="1.25" />
+      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="var(--ink)" strokeWidth="1.25" />
       <text
         x={18}
         y={padT + plotH / 2}
         textAnchor="middle"
         fontSize="11"
         fontWeight="600"
-        fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
-        fill="#111827"
+        fontFamily={SVG_MONO}
+        fill="var(--ink)"
         transform={`rotate(-90 18 ${padT + plotH / 2})`}
       >
         Current (A)
       </text>
 
-      {/* Shaded step area + #015EEA trace */}
-      <path d={areaD} fill="#E6F0FD" fillOpacity="0.65" />
-      <path d={stepD} fill="none" stroke="#015EEA" strokeWidth="2.5" strokeLinejoin="miter" />
+      {/* Shaded step area + accent trace */}
+      <path d={areaD} fill="var(--accent-soft)" fillOpacity="0.7" />
+      <path d={stepD} fill="none" stroke="var(--accent-bright)" strokeWidth="2.5" strokeLinejoin="miter" />
 
       {/* Period vertical dashed separators & labels */}
       {periods.map((p, i) => {
         const xMid = xStarts[i] + xWidths[i] / 2;
         const yTop = yOf(p.amps);
         const insideY = p.amps / yMax > 0.22 ? yTop + 18 : yTop - 22;
-        const labelColor = p.amps / yMax > 0.22 ? "#014BC0" : "#111827";
+        const labelColor = p.amps / yMax > 0.22 ? "var(--accent-bright)" : "var(--ink)";
         return (
           <g key={p.id}>
             {i > 0 && (
@@ -122,7 +124,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
                 y1={padT}
                 x2={xStarts[i]}
                 y2={padT + plotH}
-                stroke="#CBD5E1"
+                stroke="var(--border-strong)"
                 strokeDasharray="3 3"
               />
             )}
@@ -132,8 +134,8 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
-              fill="#111827"
+              fontFamily={SVG_MONO}
+              fill="var(--ink)"
             >
               {p.amps.toFixed(2)} A
             </text>
@@ -143,7 +145,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
+              fontFamily={SVG_MONO}
               fill={labelColor}
             >
               {p.code} ({p.durationEffMin} m)
@@ -155,14 +157,14 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
       {/* X Axis Time Markers */}
       {axisTimes.map((tk, idx) => (
         <g key={idx}>
-          <line x1={tk.x} y1={padT + plotH} x2={tk.x} y2={padT + plotH + 5} stroke="#111827" />
+          <line x1={tk.x} y1={padT + plotH} x2={tk.x} y2={padT + plotH + 5} stroke="var(--ink)" />
           <text
             x={tk.x}
             y={padT + plotH + 19}
             textAnchor={idx === 0 ? "start" : idx === axisTimes.length - 1 ? "end" : "middle"}
             fontSize="10"
-            fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
-            fill="#4B5563"
+            fontFamily={SVG_MONO}
+            fill="var(--ink-muted)"
           >
             {tk.label}
           </text>
@@ -173,8 +175,8 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
         y={height - 12}
         textAnchor="middle"
         fontSize="10.5"
-        fontFamily="Open Sans, Google Sans, Segoe UI, Arial, sans-serif"
-        fill="#4B5563"
+        fontFamily={SVG_MONO}
+        fill="var(--ink-muted)"
       >
         Cumulative Time (compressed log-spaced axis for momentary spike legibility)
       </text>

@@ -136,22 +136,22 @@ function renderDutySvg(result: CalculationResult): string {
   let grid = "";
   for (let v = 0; v <= yMax; v += yStep) {
     const y = yOf(v);
-    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${v === 0 ? "#000000" : "#000000"}" stroke-opacity="${v === 0 ? "1" : "0.18"}" stroke-width="${v === 0 ? 1.2 : 0.7}" />`;
-    grid += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="9.5" font-family="${sans}" fill="#000000">${v}</text>`;
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${v === 0 ? "#111317" : "#111317"}" stroke-opacity="${v === 0 ? "1" : "0.18"}" stroke-width="${v === 0 ? 1.2 : 0.7}" />`;
+    grid += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="9.5" font-family="${sans}" fill="#111317">${v}</text>`;
   }
   let labels = "";
   let cum = 0;
-  labels += `<text x="${padL}" y="${padT + plotH + 16}" text-anchor="start" font-size="9.5" font-family="${sans}" fill="#000000">0</text>`;
+  labels += `<text x="${padL}" y="${padT + plotH + 16}" text-anchor="start" font-size="9.5" font-family="${sans}" fill="#111317">0</text>`;
   for (let i = 0; i < periods.length; i++) {
     const xm = xs[i] + ws[i] / 2;
     const yt = yOf(periods[i].amps);
     cum += periods[i].durationEffMin;
-    if (i > 0) labels += `<line x1="${xs[i]}" y1="${padT}" x2="${xs[i]}" y2="${padT + plotH}" stroke="#000000" stroke-opacity="0.25" stroke-dasharray="3 3" />`;
-    labels += `<text x="${xm}" y="${Math.max(padT + 10, yt - 6)}" text-anchor="middle" font-size="10" font-weight="700" font-family="${sans}" fill="#000000">${periods[i].amps.toFixed(2)} A</text>`;
-    labels += `<text x="${xm}" y="${Math.min(padT + plotH - 5, yt + 16)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="${sans}" fill="#015EEA">${esc(periods[i].code)} (${periods[i].durationEffMin} m)</text>`;
-    labels += `<text x="${xs[i + 1]}" y="${padT + plotH + 16}" text-anchor="${i === periods.length - 1 ? "end" : "middle"}" font-size="9.5" font-family="${sans}" fill="#000000">${cum.toFixed(0)} m</text>`;
+    if (i > 0) labels += `<line x1="${xs[i]}" y1="${padT}" x2="${xs[i]}" y2="${padT + plotH}" stroke="#111317" stroke-opacity="0.25" stroke-dasharray="3 3" />`;
+    labels += `<text x="${xm}" y="${Math.max(padT + 10, yt - 6)}" text-anchor="middle" font-size="10" font-weight="700" font-family="${sans}" fill="#111317">${periods[i].amps.toFixed(2)} A</text>`;
+    labels += `<text x="${xm}" y="${Math.min(padT + plotH - 5, yt + 16)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="${sans}" fill="#0050c8">${esc(periods[i].code)} (${periods[i].durationEffMin} m)</text>`;
+    labels += `<text x="${xs[i + 1]}" y="${padT + plotH + 16}" text-anchor="${i === periods.length - 1 ? "end" : "middle"}" font-size="9.5" font-family="${sans}" fill="#111317">${cum.toFixed(0)} m</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #000000;border-bottom:1.5px solid #000000;background:#FFFFFF;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#000000" stroke-width="1.2" /><path d="${areaD}" fill="#E6F0FD" fill-opacity="0.72" /><path d="${stepD}" fill="none" stroke="#015EEA" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#000000">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #111317;border-bottom:1.5px solid #111317;background:#FFFFFF;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#111317" stroke-width="1.2" /><path d="${areaD}" fill="#eaf1fc" fill-opacity="0.72" /><path d="${stepD}" fill="none" stroke="#0050c8" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#111317">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
 }
 
 function mTex(tex: string): string {
@@ -361,27 +361,17 @@ ${osItalExt ? `@font-face{font-family:'Open Sans';src:url(${osItalExt}) format('
 ${osItalLatin ? `@font-face{font-family:'Open Sans';src:url(${osItalLatin}) format('woff2');font-weight:400 700;font-stretch:100%;font-style:italic;unicode-range:U+0000-00FF,U+2000-206F;}` : ""}
 ${katexCss}
 
+:root { color-scheme: only light; background: #ffffff; color: #111317; }
 @page {
   size: ${pageSize} ${orientation};
   margin: ${marginMm}mm;
   @top-left {
     content: "${hdrLeft}";
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
-    font-size: 7.6pt;
-    font-weight: 700;
-    color: #111827;
-    border-bottom: 3px double #111827;
-    vertical-align: bottom;
-    padding-bottom: 4px;
-    margin-bottom: 4mm;
-  }
-  @top-left {
-    content: "${hdrLeft}";
-    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.4pt;
     font-weight: 700;
-    color: #000000;
-    border-bottom: 3px double #000000;
+    color: #111317;
+    border-bottom: 3px double #111317;
     vertical-align: bottom;
     padding-bottom: 4px;
     margin-bottom: 4mm;
@@ -391,8 +381,8 @@ ${katexCss}
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.4pt;
     font-weight: 700;
-    color: #015EEA;
-    border-bottom: 3px double #000000;
+    color: #0050c8;
+    border-bottom: 3px double #111317;
     vertical-align: bottom;
     padding-bottom: 4px;
     margin-bottom: 4mm;
@@ -401,8 +391,8 @@ ${katexCss}
     content: "${ftrLeft}";
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.2pt;
-    color: #000000;
-    border-top: 0.75px solid #000000;
+    color: #111317;
+    border-top: 0.75px solid #111317;
     vertical-align: top;
     padding-top: 4px;
   }
@@ -411,8 +401,8 @@ ${katexCss}
     font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
     font-size: 7.2pt;
     font-weight: 700;
-    color: #015EEA;
-    border-top: 0.75px solid #000000;
+    color: #0050c8;
+    border-top: 0.75px solid #111317;
     vertical-align: top;
     padding-top: 4px;
   }
@@ -430,7 +420,7 @@ ${katexCss}
 body {
   font-family: 'Google Sans', 'Open Sans', 'Segoe UI', Arial, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  color: #000000;
+  color: #111317;
   background: #FFFFFF;
   margin: 0;
   padding: 0;
@@ -438,7 +428,7 @@ body {
   line-height: 1.48;
 }
 table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
-.brand { color: #015EEA; }
+.brand { color: #0050c8; }
 .b { font-weight: 700; }
 .r { text-align: right; }
 .c { text-align: center; }
@@ -454,7 +444,7 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
 .cover-top {
   display: grid;
   grid-template-columns: 96px 1fr 132px;
-  border: 1.5px solid #000000;
+  border: 1.5px solid #111317;
   background: #FFFFFF;
 }
 .cover-top > div {
@@ -466,15 +456,15 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
   text-align: center;
 }
 .cover-top .ct-mid {
-  border-left: 1.2px solid #000000;
-  border-right: 1.2px solid #000000;
+  border-left: 1.2px solid #111317;
+  border-right: 1.2px solid #111317;
   font-weight: 700;
   font-size: 10.5pt;
   line-height: 1.38;
-  color: #000000;
+  color: #111317;
 }
 .cover-top img { height: 40px; max-width: 78px; object-fit: contain; }
-.cover-top .ct-right { font-size: 7.4pt; font-weight: 700; color: #015EEA; line-height: 1.35; }
+.cover-top .ct-right { font-size: 7.4pt; font-weight: 700; color: #0050c8; line-height: 1.35; }
 
 .cover-center {
   text-align: center;
@@ -485,31 +475,31 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
-  color: #000000;
+  color: #111317;
   margin: 0 0 10px;
 }
 .cover-center .doc-no {
   font-size: 13.5pt;
   font-weight: 700;
-  color: #015EEA;
+  color: #0050c8;
   margin: 0 0 22px;
 }
 .cover-meta-strip {
   display: inline-grid;
   grid-template-columns: repeat(4, auto);
-  border-top: 1.5px solid #000000;
-  border-bottom: 1.5px solid #000000;
+  border-top: 1.5px solid #111317;
+  border-bottom: 1.5px solid #111317;
   background: #FFFFFF;
   font-size: 8pt;
 }
 .cover-meta-strip > div {
   padding: 7px 14px;
-  border-left: 0.75px solid #000000;
+  border-left: 0.75px solid #111317;
   text-align: center;
 }
 .cover-meta-strip > div:first-child { border-left: 0; }
-.cover-meta-strip span { display: block; font-size: 6.4pt; text-transform: uppercase; color: #015EEA; font-weight: 700; letter-spacing: .05em; }
-.cover-meta-strip strong { color: #000000; }
+.cover-meta-strip span { display: block; font-size: 6.4pt; text-transform: uppercase; color: #0050c8; font-weight: 700; letter-spacing: .05em; }
+.cover-meta-strip strong { color: #111317; }
 
 .cover-rev {
   width: 100%;
@@ -519,9 +509,9 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
   background: #FFFFFF;
 }
 .cover-rev td {
-  border: 1.2px solid #000000;
+  border: 1.2px solid #111317;
   padding: 6px 8px;
-  color: #000000;
+  color: #111317;
   background: #FFFFFF;
 }
 .cover-rev .sig-row td { height: 36px; }
@@ -533,30 +523,30 @@ h2 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  border-bottom: 1.5px solid #000000;
+  border-bottom: 1.5px solid #111317;
   padding-bottom: 3px;
   margin: 0 0 8px;
-  color: #000000;
+  color: #111317;
   break-after: avoid;
 }
-.sec-num { color: #015EEA; margin-right: 7px; }
+.sec-num { color: #0050c8; margin-right: 7px; }
 h3 {
   font-size: 9.1pt;
   font-weight: 700;
   margin: 10px 0 4px;
-  color: #000000;
+  color: #111317;
   break-after: avoid;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-p { margin: 0 0 6px; text-align: justify; color: #000000; }
-p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #000000; text-align: justify; }
+p { margin: 0 0 6px; text-align: justify; color: #111317; }
+p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #111317; text-align: justify; }
 
 /* Dedicated Page 2 Table of Contents (Pure White, Black & Blue) */
 .toc-box {
-  border-top: 2px solid #000000;
-  border-bottom: 2px solid #000000;
+  border-top: 2px solid #111317;
+  border-bottom: 2px solid #111317;
   background: #FFFFFF;
   padding: 16px 12px;
   margin-top: 8px;
@@ -567,7 +557,7 @@ p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #000000; t
   font-weight: 700;
   letter-spacing: .1em;
   margin: 0 0 14px;
-  color: #000000;
+  color: #111317;
 }
 .toc-row {
   display: flex;
@@ -575,12 +565,12 @@ p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #000000; t
   font-size: 9pt;
   line-height: 2.15;
   text-decoration: none;
-  color: #000000;
+  color: #111317;
 }
-.toc-row .t-num { width: 34px; font-weight: 700; color: #015EEA; flex-shrink: 0; }
-.toc-row .t-lbl { font-weight: 600; color: #000000; }
-.toc-row .t-dots { flex: 1; border-bottom: 1px dotted #000000; margin: 0 8px; }
-.toc-row .t-pg { width: 22px; text-align: right; font-weight: 700; color: #015EEA; flex-shrink: 0; font-variant-numeric: lining-nums tabular-nums; }
+.toc-row .t-num { width: 34px; font-weight: 700; color: #0050c8; flex-shrink: 0; }
+.toc-row .t-lbl { font-weight: 600; color: #111317; }
+.toc-row .t-dots { flex: 1; border-bottom: 1px dotted #111317; margin: 0 8px; }
+.toc-row .t-pg { width: 22px; text-align: right; font-weight: 700; color: #0050c8; flex-shrink: 0; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Method Cards (Pure White) */
 .meth-grid {
@@ -590,34 +580,34 @@ p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #000000; t
   margin: 4px 0 10px;
 }
 .meth-item {
-  border: 0.75px solid #000000;
-  border-left: 3px solid #015EEA;
+  border: 0.75px solid #111317;
+  border-left: 3px solid #0050c8;
   background: #FFFFFF;
   padding: 7px 10px;
   font-size: 8.2pt;
   line-height: 1.44;
   text-align: justify;
-  color: #000000;
+  color: #111317;
 }
 
 /* Pure White Booktabs Engineering Tables (NO tinted fills, Black & Blue text only) */
 table.booktabs {
   width: 100%;
   border-collapse: collapse;
-  border-top: 1.5px solid #000000;
-  border-bottom: 1.5px solid #000000;
+  border-top: 1.5px solid #111317;
+  border-bottom: 1.5px solid #111317;
   font-size: 7.7pt;
   margin-bottom: 9px;
   background: #FFFFFF;
 }
 table.booktabs thead tr:last-child th {
-  border-bottom: 1px solid #000000;
+  border-bottom: 1px solid #111317;
 }
 table.booktabs th {
   border-left: 0;
   border-right: 0;
   background: #FFFFFF;
-  color: #000000;
+  color: #111317;
   font-size: 6.7pt;
   font-weight: 700;
   text-transform: uppercase;
@@ -629,49 +619,49 @@ table.booktabs th {
 table.booktabs td {
   border-left: 0;
   border-right: 0;
-  border-bottom: 0.5px solid #000000;
+  border-bottom: 0.5px solid #111317;
   padding: 3.6px 5px;
   vertical-align: top;
-  color: #000000;
+  color: #111317;
   background: #FFFFFF;
 }
 table.booktabs tbody tr:last-child td { border-bottom: 0; }
 table.booktabs tr { break-inside: avoid; }
 table.booktabs tr.lt-group td {
   background: #FFFFFF;
-  border-top: 1px solid #000000;
-  border-bottom: 0.9px solid #000000;
+  border-top: 1px solid #111317;
+  border-bottom: 0.9px solid #111317;
   font-weight: 700;
-  color: #015EEA;
+  color: #0050c8;
 }
 table.booktabs tr.lt-bay td {
   background: #FFFFFF;
-  border-top: 0.75px solid #000000;
-  border-bottom: 0.5px solid #000000;
+  border-top: 0.75px solid #111317;
+  border-bottom: 0.5px solid #111317;
   font-weight: 700;
-  color: #000000;
+  color: #111317;
 }
 table.booktabs tr.lt-item td {
   background: #FFFFFF;
   font-size: 6.9pt;
-  color: #000000;
-  border-bottom: 0.35px solid #000000;
+  color: #111317;
+  border-bottom: 0.35px solid #111317;
   padding: 2.3px 4px;
 }
 table.booktabs tr.lt-subtotal td {
   background: #FFFFFF;
-  border-top: 0.9px solid #000000;
-  border-bottom: 0.9px solid #000000;
+  border-top: 0.9px solid #111317;
+  border-bottom: 0.9px solid #111317;
   font-weight: 700;
-  color: #000000;
+  color: #111317;
 }
 table.booktabs tr.lt-controlling td,
 table.booktabs tr.lt-total td {
   background: #FFFFFF;
-  border-top: 1.25px solid #000000;
-  border-bottom: 1.25px solid #000000;
+  border-top: 1.25px solid #111317;
+  border-bottom: 1.25px solid #111317;
   font-weight: 700;
-  color: #015EEA;
+  color: #0050c8;
 }
 
 /* KaTeX global visibility, casing & readability protection in PDF */
@@ -684,43 +674,43 @@ table.booktabs tr.lt-total td {
 .katex, .katex .mord, .katex .mop, .katex .mrel, .katex .mbin, .katex .mopen, .katex .mclose, .katex .mpunct {
   font-weight: 400;
 }
-.katex { font-size: 1.08em; line-height: 1.25; color: #000000; }
+.katex { font-size: 1.08em; line-height: 1.25; color: #111317; }
 .inline-math .katex { font-size: 1.1em; line-height: 1.15; }
 .katex .frac-line, .katex .overline-line, .katex .underline-line, .katex .rule { border-color: currentColor !important; }
-.lt-controlling .katex, .lt-total .katex, .lt-group .katex, .brand .katex { color: #015EEA !important; }
+.lt-controlling .katex, .lt-total .katex, .lt-group .katex, .brand .katex { color: #0050c8 !important; }
 
 /* Section V: Mathematical Formulation (Pure White Overlay) */
 .eq-sec {
-  border-left: 2.5px solid #015EEA;
+  border-left: 2.5px solid #0050c8;
   padding-left: 10px;
   margin-bottom: 12px;
   background: #FFFFFF;
   break-inside: avoid;
 }
-.eq-hdr { font-size: 9pt; font-weight: 700; color: #000000; margin-bottom: 3px; }
-.eq-num { color: #015EEA; margin-right: 4px; }
-.eq-exp { font-size: 8.2pt; line-height: 1.46; color: #000000; margin: 0 0 6px; text-align: justify; }
+.eq-hdr { font-size: 9pt; font-weight: 700; color: #111317; margin-bottom: 3px; }
+.eq-num { color: #0050c8; margin-right: 4px; }
+.eq-exp { font-size: 8.2pt; line-height: 1.46; color: #111317; margin: 0 0 6px; text-align: justify; }
 .eq-strip {
-  border-top: 0.75px solid #000000;
-  border-bottom: 0.75px solid #000000;
+  border-top: 0.75px solid #111317;
+  border-bottom: 0.75px solid #111317;
   background: #FFFFFF;
   padding: 6px 10px;
   margin-bottom: 6px;
 }
 .katex-display { margin: 4px 0 !important; font-size: 1.02em; }
-.where-lbl { font-size: 7.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #015EEA; margin: 4px 0 2px; }
+.where-lbl { font-size: 7.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0050c8; margin: 4px 0 2px; }
 table.var-table { font-size: 7.9pt; margin-bottom: 4px; background: #FFFFFF; }
 table.var-table th { font-size: 6.7pt; padding: 3px 5px; }
-table.var-table td { padding: 3px 5px; line-height: 1.4; color: #000000; }
-table.var-table .sym-col { white-space: nowrap; color: #000000; }
-table.var-table .unit-col { white-space: nowrap; color: #015EEA; font-weight: 600; }
+table.var-table td { padding: 3px 5px; line-height: 1.4; color: #111317; }
+table.var-table .sym-col { white-space: nowrap; color: #111317; }
+table.var-table .unit-col { white-space: nowrap; color: #0050c8; font-weight: 600; }
 table.var-table .katex { font-size: 1.12em; }
 
 /* Pure White Badges & Flags (Black & Blue text only) */
-.badge { display: inline-block; padding: 1px 6px; font-size: 6.6pt; font-weight: 700; text-transform: uppercase; background: #FFFFFF; border: 0.9px solid #000000; color: #000000; }
-.badge-pass { border-color: #015EEA; color: #015EEA; }
-.badge-warn { border-color: #000000; color: #000000; }
-.badge-fail { border-color: #000000; color: #000000; }
+.badge { display: inline-block; padding: 1px 6px; font-size: 6.6pt; font-weight: 700; text-transform: uppercase; background: #FFFFFF; border: 0.9px solid #111317; color: #111317; }
+.badge-pass { border-color: #0050c8; color: #0050c8; }
+.badge-warn { border-color: #111317; color: #111317; }
+.badge-fail { border-color: #111317; color: #111317; }
 
 /* Section IX: Strictly Stacked Step-by-Step Tables */
 .step-block { break-inside: avoid; margin-bottom: 10px; background: #FFFFFF; }
@@ -729,8 +719,8 @@ table.step-table th { font-size: 6.5pt; padding: 3.5px 5px; }
 table.step-table td { padding: 3px 5px; }
 
 .summary-strip {
-  border-top: 1.5px solid #000000;
-  border-bottom: 1.5px solid #000000;
+  border-top: 1.5px solid #111317;
+  border-bottom: 1.5px solid #111317;
   background: #FFFFFF;
   padding: 6px 8px;
   font-size: 7.8pt;
@@ -739,14 +729,14 @@ table.step-table td { padding: 3px 5px; }
   align-items: center;
   break-inside: avoid;
   margin-bottom: 8px;
-  color: #000000;
+  color: #111317;
 }
-.flag { padding: 4px 8px; font-size: 7.5pt; margin-bottom: 4px; border: 0.75px solid #000000; border-left: 3px solid #015EEA; background: #FFFFFF; color: #000000; line-height: 1.4; text-align: justify; break-inside: avoid; }
-.flag-WARN { background: #FEF3C7; border-color: #F59E0B; border-left-color: #D97706; color: #92400E; }
-.flag-FAIL { background: #FEE2E2; border-color: #EF4444; border-left-color: #991B1B; color: #991B1B; }
-.disc { font-size: 7.2pt; color: #000000; margin-top: 8px; line-height: 1.42; font-style: italic; text-align: justify; }
+.flag { padding: 4px 8px; font-size: 7.5pt; margin-bottom: 4px; border: 0.75px solid #111317; border-left: 3px solid #0050c8; background: #FFFFFF; color: #111317; line-height: 1.4; text-align: justify; break-inside: avoid; }
+.flag-WARN { background: #fff3de; border-color: #a15206; border-left-color: #b45309; color: #a15206; }
+.flag-FAIL { background: #fdecec; border-color: #b91c1c; border-left-color: #b91c1c; color: #b91c1c; }
+.disc { font-size: 7.2pt; color: #111317; margin-top: 8px; line-height: 1.42; font-style: italic; text-align: justify; }
 ul.clean-list { margin: 2px 0 8px; padding-left: 18px; font-size: 8.3pt; }
-ul.clean-list li { margin-bottom: 3px; color: #000000; text-align: justify; }
+ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
 .pb { break-before: page; }
 .bay-table { font-size: 7pt; }
 .bay-table th { font-size: 6.2pt; padding: 3px 4px; }
@@ -760,7 +750,7 @@ ul.clean-list li { margin-bottom: 3px; color: #000000; text-align: justify; }
       <div class="ct-mid">
         <div>Detail Engineering Design (DED)</div>
         <div>${esc(project.meta.projectName)}</div>
-        <div style="font-size:9pt;font-weight:700;color:#015EEA;">${esc(project.meta.substationVoltageKv || "Substation DC Auxiliary System")}</div>
+        <div style="font-size:9pt;font-weight:700;color:#0050c8;">${esc(project.meta.substationVoltageKv || "Substation DC Auxiliary System")}</div>
       </div>
       <div class="ct-right">
         <div>${esc(project.meta.companyName)}</div>
@@ -995,7 +985,7 @@ ul.clean-list li { margin-bottom: 3px; color: #000000; text-align: justify; }
   <div class="pb"></div>
   <h2 id="sec-10"><span class="sec-num">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF</h2>
   <p class="narr">${esc(narr.sec10)}</p>
-  ${result.auditFlags.map((f) => `<div class="flag flag-${f.severity}"><strong class="brand">[${esc(f.code)}]</strong> ${esc(f.message)}</div>`).join("")}
+  ${result.auditFlags.map((f) => `<div class="flag flag-${f.severity}"><strong${f.severity === "INFO" ? ' class="brand"' : ""}>[${esc(f.code)}]</strong> ${esc(f.message)}</div>`).join("")}
   <table class="cover-rev" style="margin-top:14px;">
     <tr class="sig-row">
       <td style="width:18%;"></td><td style="width:16%;"></td><td style="width:22%;"></td><td style="width:22%;"></td><td style="width:22%;"></td>
