@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Download, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Download, Layers } from "lucide-react";
 import { calculateBatteryProject } from "@/lib/engine/calculate";
 import { createGis150SampleProject } from "@/lib/engine/presets";
 import type { BatteryProject } from "@/lib/engine/types";
@@ -75,7 +75,7 @@ export default function CalculatorPage() {
 
   if (loading || !project) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-ink-muted sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-16 font-secondary text-sm text-ink-muted sm:px-6 lg:px-8">
         Loading substation battery project...
       </div>
     );
@@ -87,137 +87,165 @@ export default function CalculatorPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const stdBadge = project.criteria.standard === "ieee1115" ? "IEEE Std 1115" : "IEEE Std 485";
+
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
-      {/* Compact Breadcrumb & Top Actions */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs text-ink-muted">
-            <Link href="/" className="hover:text-brand-bright">
-              Projects
+    <div className="w-full bg-canvas text-ink">
+      {/* Subpage Header Band */}
+      <section className="border-b border-line bg-canvas">
+        <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 md:py-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-2 flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold text-ink-muted"
+          >
+            <Link href="/" className="transition-colors hover:text-accent-bright">
+              Overview
             </Link>
-            <span>/</span>
-            <span className="truncate font-mono text-ink">{project.meta.documentNo || project.meta.projectCode}</span>
-          </div>
-          <h1 className="mt-1 truncate text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            {project.meta.projectName}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {savedAt && (
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
-              <Check className="h-3.5 w-3.5 text-pass-fg" aria-hidden="true" />
-              Saved {savedAt}
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted/70" aria-hidden="true" />
+            <span className="truncate font-mono text-ink">
+              {project.meta.documentNo || project.meta.projectCode}
             </span>
-          )}
+          </nav>
+
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="min-w-0">
+              <p className="mb-1 inline-flex items-center gap-2 font-display text-[11.5px] font-bold uppercase tracking-[0.1em] text-accent-bright">
+                <span className="font-mono tabular-nums">CLC-01</span>
+                <span aria-hidden="true">·</span>
+                <span>{stdBadge}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">{project.criteria.nominalVoltageV} V DC</span>
+              </p>
+              <h1 className="truncate font-display text-[1.55rem] font-bold leading-[1.15] tracking-[-0.028em] text-brand-title sm:text-[1.95rem]">
+                {project.meta.projectName}
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {savedAt && (
+                <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-line bg-surface-elevated px-2.5 py-1 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                  <Check className="h-3.5 w-3.5 text-pass-fg" aria-hidden="true" />
+                  <span>Saved {savedAt}</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => exportProjectJson(project)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong btn-press"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Save JSON</span>
+              </button>
+              <Link
+                href={`/output/${project.id}`}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-brand px-4 py-2 font-display text-xs font-semibold text-on-brand shadow-[0_6px_20px_-6px_rgba(1,94,234,0.65)] transition-colors hover:bg-brand-hover btn-press"
+              >
+                <span>View Output</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {/* 6-Step Horizontal Stepper */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-2">
+          <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Calculation steps">
+            {STEPS.map((st) => {
+              const isActive = !expandAll && activeStep === st.num;
+              return (
+                <button
+                  key={st.num}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setExpandAll(false);
+                    setActiveStep(st.num);
+                  }}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 font-display text-xs font-semibold transition-all btn-press ${
+                    isActive
+                      ? "bg-brand text-on-brand shadow-[0_6px_16px_-6px_rgba(1,94,234,0.55)]"
+                      : "text-ink-muted hover:bg-surface-elevated hover:text-ink"
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[11px] font-bold tabular-nums ${
+                      isActive ? "text-on-brand" : "text-accent-bright"
+                    }`}
+                  >
+                    0{st.num}
+                  </span>
+                  <span>{st.short}</span>
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
-            onClick={() => exportProjectJson(project)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-card) border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-elevated"
+            onClick={() => setExpandAll((v) => !v)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 font-display text-xs font-semibold transition-colors btn-press ${
+              expandAll
+                ? "border-brand/35 bg-brand-light text-accent-bright"
+                : "border-line bg-surface-elevated text-ink-muted hover:border-border-strong hover:text-ink"
+            }`}
           >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            Save JSON
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{expandAll ? "Step View" : "Expand All"}</span>
           </button>
-          <Link
-            href={`/output/${project.id}`}
-            className="inline-flex items-center gap-1.5 rounded-(--radius-card) bg-brand px-3.5 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-hover"
-          >
-            View Output
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
         </div>
-      </div>
 
-      {/* 6-Step Horizontal Stepper */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-(--radius-card) border border-line bg-surface-elevated p-2">
-        <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Calculation steps">
-          {STEPS.map((st) => {
-            const isActive = !expandAll && activeStep === st.num;
-            return (
-              <button
-                key={st.num}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  setExpandAll(false);
-                  setActiveStep(st.num);
-                }}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-xs font-semibold ${
-                  isActive
-                    ? "bg-brand text-on-brand"
-                    : "text-ink-muted hover:bg-brand-light hover:text-brand-bright"
-                }`}
-              >
-                <span className={`font-mono ${isActive ? "text-on-brand" : "text-brand-bright"}`}>{st.num}</span>
-                <span>{st.short}</span>
-              </button>
-            );
-          })}
-        </div>
-        <button
-          type="button"
-          onClick={() => setExpandAll((v) => !v)}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-xs font-semibold ${
-            expandAll
-              ? "border-brand bg-brand-light text-brand-bright"
-              : "border-line-strong bg-surface text-ink-muted"
-          }`}
-        >
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          {expandAll ? "Step View" : "Expand All"}
-        </button>
-      </div>
+        {/* Main Split Grid: Step Panel + Sticky Live Calculation Rail */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_296px]">
+          <div className="space-y-8 rounded-[var(--radius-card)] border border-line border-t-2 border-t-brand bg-surface p-5 sm:p-6">
+            {(expandAll || activeStep === 1) && <Step1Project project={project} onChange={handleProjectChange} />}
+            {(expandAll || activeStep === 2) && <Step2Criteria project={project} onChange={handleProjectChange} />}
+            {(expandAll || activeStep === 3) && <Step3LoadList project={project} onChange={handleProjectChange} />}
+            {(expandAll || activeStep === 4) && <Step4BatteryKt project={project} onChange={handleProjectChange} />}
+            {(expandAll || activeStep === 5) && <Step5ChargerCable project={project} onChange={handleProjectChange} />}
+            {(expandAll || activeStep === 6) && <Step6Optional project={project} onChange={handleProjectChange} />}
 
-      {/* Main Split Grid: Step Panel + Sticky Live Calculation Rail */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_290px]">
-        <div className="space-y-8 rounded-(--radius-card) border border-line bg-surface p-5 sm:p-6">
-          {(expandAll || activeStep === 1) && <Step1Project project={project} onChange={handleProjectChange} />}
-          {(expandAll || activeStep === 2) && <Step2Criteria project={project} onChange={handleProjectChange} />}
-          {(expandAll || activeStep === 3) && <Step3LoadList project={project} onChange={handleProjectChange} />}
-          {(expandAll || activeStep === 4) && <Step4BatteryKt project={project} onChange={handleProjectChange} />}
-          {(expandAll || activeStep === 5) && <Step5ChargerCable project={project} onChange={handleProjectChange} />}
-          {(expandAll || activeStep === 6) && <Step6Optional project={project} onChange={handleProjectChange} />}
-
-          {!expandAll && (
-            <div className="flex items-center justify-between border-t border-line pt-5">
-              <button
-                type="button"
-                disabled={activeStep <= 1}
-                onClick={() => jumpToStep(Math.max(1, activeStep - 1))}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-card) border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Previous
-              </button>
-              {activeStep < 6 ? (
+            {!expandAll && (
+              <div className="flex items-center justify-between border-t border-line pt-5">
                 <button
                   type="button"
-                  onClick={() => jumpToStep(activeStep + 1)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-card) bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover"
+                  disabled={activeStep <= 1}
+                  onClick={() => jumpToStep(Math.max(1, activeStep - 1))}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface px-4 py-2 font-display text-sm font-semibold text-ink transition-colors hover:border-border-strong btn-press disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Next Step
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Previous</span>
                 </button>
-              ) : (
-                <Link
-                  href={`/output/${project.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-(--radius-card) bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover"
-                >
-                  View Output Report
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
+                {activeStep < 6 ? (
+                  <button
+                    type="button"
+                    onClick={() => jumpToStep(activeStep + 1)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] bg-brand px-5 py-2 font-display text-sm font-semibold text-on-brand shadow-[0_6px_20px_-6px_rgba(1,94,234,0.65)] transition-colors hover:bg-brand-hover btn-press"
+                  >
+                    <span>Next Step</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/output/${project.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-brand px-5 py-2 font-display text-sm font-semibold text-on-brand shadow-[0_6px_20px_-6px_rgba(1,94,234,0.65)] transition-colors hover:bg-brand-hover btn-press"
+                  >
+                    <span>View Output Report</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
 
-        <LiveSummaryRail
-          projectId={project.id}
-          result={result}
-          errorMsg={errorMsg}
-          onJumpToStep={jumpToStep}
-        />
+          <LiveSummaryRail
+            projectId={project.id}
+            result={result}
+            errorMsg={errorMsg}
+            onJumpToStep={jumpToStep}
+          />
+        </div>
       </div>
     </div>
   );

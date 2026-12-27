@@ -1,5 +1,7 @@
 import type { ComputedPeriod } from "@/lib/engine/types";
 
+const SVG_MONO = "var(--font-mono, var(--ui-mono, ui-monospace, monospace))";
+
 /**
  * Pure vector inline SVG Duty-Cycle Step Diagram (accent trace on the engineering grid).
  * Uses proportional visually-balanced column widths (compressed axis break) when a very long continuous
@@ -60,7 +62,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label="DC Battery Duty-Cycle Step Diagram showing current versus time"
-      className="h-auto w-full border-y-[1.5px] border-ink bg-surface"
+      className="h-auto w-full rounded-[var(--radius-control)] border border-line bg-surface print:rounded-none print:border-[#111317]"
     >
       {/* Horizontal Gridlines & Y Ticks */}
       {yTicks.map((v) => {
@@ -80,7 +82,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               y={y + 4}
               textAnchor="end"
               fontSize="10.5"
-              fontFamily="var(--ui-mono)"
+              fontFamily={SVG_MONO}
               fill="var(--ink-muted)"
             >
               {v}
@@ -97,7 +99,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
         textAnchor="middle"
         fontSize="11"
         fontWeight="600"
-        fontFamily="var(--ui-mono)"
+        fontFamily={SVG_MONO}
         fill="var(--ink)"
         transform={`rotate(-90 18 ${padT + plotH / 2})`}
       >
@@ -105,7 +107,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
       </text>
 
       {/* Shaded step area + accent trace */}
-      <path d={areaD} fill="var(--accent-soft)" fillOpacity="0.65" />
+      <path d={areaD} fill="var(--accent-soft)" fillOpacity="0.7" />
       <path d={stepD} fill="none" stroke="var(--accent-bright)" strokeWidth="2.5" strokeLinejoin="miter" />
 
       {/* Period vertical dashed separators & labels */}
@@ -132,7 +134,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="var(--ui-mono)"
+              fontFamily={SVG_MONO}
               fill="var(--ink)"
             >
               {p.amps.toFixed(2)} A
@@ -143,7 +145,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
               textAnchor="middle"
               fontSize="10.5"
               fontWeight="600"
-              fontFamily="var(--ui-mono)"
+              fontFamily={SVG_MONO}
               fill={labelColor}
             >
               {p.code} ({p.durationEffMin} m)
@@ -161,7 +163,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
             y={padT + plotH + 19}
             textAnchor={idx === 0 ? "start" : idx === axisTimes.length - 1 ? "end" : "middle"}
             fontSize="10"
-            fontFamily="var(--ui-mono)"
+            fontFamily={SVG_MONO}
             fill="var(--ink-muted)"
           >
             {tk.label}
@@ -173,7 +175,7 @@ export function DutyCycleSvgChart({ periods }: { periods: ComputedPeriod[] }) {
         y={height - 12}
         textAnchor="middle"
         fontSize="10.5"
-        fontFamily="var(--ui-mono)"
+        fontFamily={SVG_MONO}
         fill="var(--ink-muted)"
       >
         Cumulative Time (compressed log-spaced axis for momentary spike legibility)

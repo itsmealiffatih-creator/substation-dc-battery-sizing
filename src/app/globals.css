@@ -1,101 +1,223 @@
 @import "tailwindcss" source("../");
 @import "katex/dist/katex.min.css";
 
+/* Self-hosted Google Sans (Display / Primary), Open Sans (Body / Secondary), and IBM Plex Mono (Technical / Tabular) */
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: 'Google Sans';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("../components/ui/fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  src: url('/fonts/google-sans-normal-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans-normal-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/open-sans-normal-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/open-sans-normal-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/open-sans-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/open-sans-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  src: url('/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
 }
-
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  src: url('/fonts/ibm-plex-mono-500-latin.woff2') format('woff2');
 }
-
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/ibm-plex-mono-600-latin.woff2") format("woff2");
+  src: url('/fonts/ibm-plex-mono-600-latin.woff2') format('woff2');
 }
-
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("../components/ui/fonts/ibm-plex-mono-700-latin.woff2") format("woff2");
+  src: url('../components/ui/fonts/ibm-plex-mono-700-latin.woff2') format('woff2');
 }
 
-/* Screen defaults and self-contained engineering paper. Dark overrides are screen-only. */
+/* Live Portfolio Design Tokens (main @ 903aa70) — Light Mode Default */
 :root,
-:root[data-mode="light"],
-.pdf-strict {
-  color-scheme: only light;
-  --bg: #ffffff;
+:root[data-mode='light'] {
+  --font-primary: 'Google Sans', 'Open Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Open Sans', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'IBM Plex Mono', Consolas, ui-monospace, monospace;
+  --font-display: var(--font-primary);
+  --font-secondary: var(--font-body);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --ui-sans: var(--font-body);
+  --ui-mono: var(--font-code);
+
+  --bg: #fbfcfe;
   --surface: #ffffff;
-  --surface-elevated: #f5f7fa;
-  --ink: #111317;
-  --ink-muted: #4a5565;
-  --border: #dfe4ec;
-  --border-strong: #c2cbd8;
+  --surface-elevated: #f3f6fb;
+  --ink: #0f172a;
+  --ink-strong: #061124;
+  --ink-muted: #475569;
+  --border: #dbe3ef;
+  --border-strong: #b9c7db;
+
   --accent: #0050c8;
   --accent-hover: #003e9e;
   --accent-bright: #0050c8;
-  --accent-soft: #eaf1fc;
+  --accent-vivid: #015eea;
+  --accent-soft: #e7f0fe;
+  --brand-title: var(--ink-strong);
+  --on-brand: #ffffff;
+
+  --cobalt-deep: #06183b;
+  --cobalt-mid: #003b99;
+  --cobalt-glow: rgba(1, 94, 234, 0.22);
+
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-border: rgba(17, 19, 23, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --card-shadow: 0 2px 6px rgba(6, 24, 59, 0.05), 0 18px 40px -22px rgba(0, 80, 200, 0.16);
+  --card-hover-shadow: 0 20px 44px -18px rgba(0, 80, 200, 0.24), 0 4px 14px -6px rgba(6, 24, 59, 0.08);
+  --header-bg: rgba(251, 252, 254, 0.84);
+  --header-blur: 16px;
+
   --amber: #a15206;
   --amber-bright: #b45309;
+
+  --v275: #b91c1c;
+  --v150: #b45309;
+  --v34: #047857;
+  --v13: #0050c8;
   --danger: #b91c1c;
-  --on-brand: #ffffff;
+
   --pass-ink: #166534;
   --pass-bg: #e6f5eb;
   --warn-bg: #fff3de;
   --fail-bg: #fdecec;
+
+  --nav-radius: 10px;
+  --radius-card: 14px;
+  --radius-control: 9px;
+  --radius-pill: 9999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 
+/* Dark Mode — Screen-Only Overrides (never applied to print or .pdf-strict) */
 @media screen {
-  :root[data-mode="dark"] {
-    color-scheme: dark;
-    --bg: #0c0f14;
-    --surface: #131821;
-    --surface-elevated: #1a212e;
+  :root[data-mode='dark'] {
+    --bg: #0a0f18;
+    --surface: #111927;
+    --surface-elevated: #182336;
     --ink: #f1f5f9;
-    --ink-muted: #a8b3c4;
-    --border: #252f3f;
-    --border-strong: #39485e;
+    --ink-strong: #ffffff;
+    --ink-muted: #a6b4c8;
+    --border: #223047;
+    --border-strong: #374c6e;
+
     --accent: #2f7cf0;
     --accent-hover: #468ef7;
     --accent-bright: #60a5fa;
-    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent-vivid: #3b82f6;
+    --accent-soft: rgba(96, 165, 250, 0.16);
+    --brand-title: var(--ink-strong);
+    --on-brand: #ffffff;
+
+    --cobalt-deep: #06183b;
+    --cobalt-mid: #0c2f70;
+    --cobalt-glow: rgba(96, 165, 250, 0.28);
+
+    --glass-bg: rgba(17, 25, 39, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-highlight: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 46px -22px rgba(0, 0, 0, 0.76);
+    --card-hover-shadow: 0 22px 48px -18px rgba(47, 124, 240, 0.36), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+    --header-bg: rgba(10, 15, 24, 0.80);
+    --header-blur: 16px;
+
     --amber: #f59e0b;
     --amber-bright: #fbbf24;
+
+    --v275: #f87171;
+    --v150: #fbbf24;
+    --v34: #34d399;
+    --v13: #60a5fa;
     --danger: #f87171;
-    --on-brand: #0c0f14;
+
     --pass-ink: #86dfaa;
     --pass-bg: #183028;
     --warn-bg: #35291b;
     --fail-bg: #382328;
-  }
-}
 
-:root {
-  --ui-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --ui-mono: "IBM Plex Mono", Consolas, monospace;
-  --radius-card: 6px;
+    --nav-radius: 10px;
+    --radius-card: 14px;
+    --radius-control: 9px;
+    --radius-pill: 9999px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -103,18 +225,29 @@
   --color-brand-hover: var(--accent-hover);
   --color-brand-light: var(--accent-soft);
   --color-brand-bright: var(--accent-bright);
+  --color-brand-title: var(--brand-title);
   --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-vivid: var(--accent-vivid);
+  --color-accent-soft: var(--accent-soft);
+  --color-amber: var(--amber);
+  --color-amber-bright: var(--amber-bright);
+  --color-danger: var(--danger);
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-subtle: var(--surface-elevated);
   --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
   --color-ink-primary: var(--ink);
   --color-ink-secondary: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-muted-strong: var(--ink-muted);
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
+  --color-border-strong: var(--border-strong);
   --color-border-hairline: var(--border);
   --color-border-input: var(--ink-muted);
   --color-excel-input: var(--accent-bright);
@@ -124,14 +257,105 @@
   --color-warn-bg: var(--warn-bg);
   --color-fail-fg: var(--danger);
   --color-fail-bg: var(--fail-bg);
-  --font-sans: var(--ui-sans);
-  --font-mono: var(--ui-mono);
+  --font-display: var(--font-primary);
+  --font-secondary: var(--font-body);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
 }
 
-.dark-only { display: none; }
+/* Pre-hydration theme-safe visibility helpers */
+.dark-only {
+  display: none;
+}
 @media screen {
-  :root[data-mode="dark"] .light-only { display: none; }
-  :root[data-mode="dark"] .dark-only { display: block; }
+  :root[data-mode='dark'] .light-only {
+    display: none;
+  }
+  :root[data-mode='dark'] .dark-only {
+    display: block;
+  }
+}
+
+/* Flagship Portfolio Utility Classes */
+.cobalt-monolith {
+  position: relative;
+  overflow: hidden;
+  background-color: #0050c8;
+  color: #ffffff;
+}
+@media screen {
+  :root[data-mode='dark'] .cobalt-monolith {
+    background-color: #2f7cf0;
+    color: #ffffff;
+  }
+}
+
+.glass-panel {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    var(--card-shadow);
+}
+
+.card-lift {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 180ms ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+  border-color: color-mix(in srgb, var(--accent-bright) 42%, var(--border));
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
+@keyframes status-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+.status-pulse {
+  position: relative;
+  display: inline-flex;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+}
+.status-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: #10b981;
+  animation: status-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.status-pulse::after {
+  content: '';
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #10b981;
+}
+
+.kbd-cap {
+  box-shadow:
+    0 1px 0 0 var(--border-strong),
+    inset 0 1px 0 0 var(--glass-highlight);
 }
 
 html {
@@ -141,16 +365,59 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--ui-sans);
+  font-family: var(--font-secondary);
+  font-size: 15px;
+  line-height: 1.6;
   font-variant-numeric: lining-nums tabular-nums;
+  transition: background-color 180ms ease, color 180ms ease;
   overflow-y: scroll;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+.font-display {
+  font-family: var(--font-primary);
+}
+
+.font-secondary {
+  font-family: var(--font-secondary);
+}
+
+.text-brand-title {
+  color: var(--brand-title);
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.section-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 1.125rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--accent);
 }
 
 code,
 pre,
 kbd,
 samp {
-  font-family: var(--ui-mono);
+  font-family: var(--font-mono);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -160,21 +427,43 @@ h3 {
   text-wrap: balance;
 }
 
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .tabular-nums {
-  font-family: var(--ui-mono);
+  font-family: var(--font-mono);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* Unified WCAG 2.2 AA focus ring */
+::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--accent-bright);
+}
+
+/* Unified WCAG 2.2 AA focus rings */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
-[tabindex="-1"]:focus {
+[tabindex='-1']:focus {
   outline: 2px solid var(--accent-bright);
   outline-offset: 2px;
+}
+
+.on-brand a:focus-visible,
+.on-brand button:focus-visible,
+.bg-brand a:focus-visible,
+.bg-brand button:focus-visible {
+  outline-color: #ffffff;
 }
 
 /* Skip link */
@@ -182,18 +471,51 @@ summary:focus-visible,
   position: absolute;
   left: -9999px;
   top: 0;
-  z-index: 60;
+  z-index: 100;
   background: var(--surface);
   color: var(--accent-bright);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
   padding: 0.5rem 1rem;
   border-radius: 4px;
-  outline: 2px solid var(--accent-bright);
+  border: 2px solid var(--accent-bright);
 }
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
+}
+
+.btn-press {
+  transition:
+    transform 130ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.btn-press:active {
+  transform: scale(0.98);
+}
+
+/* Voltage busbar semantic classes */
+.v500 {
+  --vcol: var(--v275);
+}
+.v138 {
+  --vcol: var(--v150);
+}
+.v34 {
+  --vcol: var(--v34);
+}
+.v13 {
+  --vcol: var(--v13);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Portfolio signature scrollbar */
@@ -244,7 +566,7 @@ summary:focus-visible,
   }
 }
 .spec dt {
-  font-family: var(--ui-mono);
+  font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -253,7 +575,7 @@ summary:focus-visible,
   margin-bottom: 0.2rem;
 }
 .spec dd {
-  font-family: var(--ui-mono);
+  font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--ink);
@@ -270,7 +592,7 @@ summary:focus-visible,
 
 /* Signature .sec-num blue section index */
 .sec-num {
-  font-family: var(--ui-mono);
+  font-family: var(--font-mono);
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--accent-bright);
@@ -297,7 +619,7 @@ summary:focus-visible,
     border-top: 1.75px solid var(--ink);
     border-bottom: 1.75px solid var(--ink);
     background-color: var(--surface);
-    font-family: var(--ui-sans);
+    font-family: var(--font-secondary);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -372,9 +694,9 @@ summary:focus-visible,
   .eng-input {
     width: 100%;
     border: 1px solid var(--ink-muted);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-control);
     padding: 0.45rem 0.65rem;
-    font-family: var(--ui-sans);
+    font-family: var(--font-secondary);
     font-size: 0.875rem;
     color: var(--ink);
     background-color: var(--surface);
@@ -385,7 +707,7 @@ summary:focus-visible,
     box-shadow: 0 0 0 1px var(--accent-bright);
   }
   .eng-input-num {
-    font-family: var(--ui-mono);
+    font-family: var(--font-mono);
     font-variant-numeric: lining-nums tabular-nums;
     color: var(--accent-bright);
     text-align: right;
@@ -443,11 +765,33 @@ summary:focus-visible,
   border-color: currentColor !important;
 }
 
-input::placeholder,
-textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+.katex-wrap .katex {
+  font-size: 1.02em;
+}
+.katex-wrap .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
 
-:where(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+:where(input, select, textarea):not([type='checkbox'], [type='radio']) {
   border-color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @page {
@@ -455,15 +799,52 @@ textarea::placeholder { color: var(--ink-muted); opacity: 1; }
   margin: 25.4mm;
 }
 
+/* Self-contained light-mode engineering paper scope for on-screen & exported PDF sheets */
 .pdf-strict {
-  background: var(--surface);
-  color: var(--ink);
+  color-scheme: only light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-elevated: #f5f7fa;
+  --ink: #111317;
+  --ink-strong: #111317;
+  --ink-muted: #4a5565;
+  --border: #dfe4ec;
+  --border-strong: #c2cbd8;
+  --accent: #0050c8;
+  --accent-hover: #003e9e;
+  --accent-bright: #0050c8;
+  --accent-vivid: #015eea;
+  --accent-soft: #eaf1fc;
+  --brand-title: #111317;
+  --on-brand: #ffffff;
+  --amber: #a15206;
+  --amber-bright: #b45309;
+  --danger: #b91c1c;
+  --pass-ink: #166534;
+  --pass-bg: #e6f5eb;
+  --warn-bg: #fff3de;
+  --fail-bg: #fdecec;
+  --glass-bg: #ffffff;
+  --card-shadow: none;
+  --card-hover-shadow: none;
+  background: #ffffff;
+  color: #111317;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.pdf-strict p { text-align: justify; }
+.pdf-strict p {
+  text-align: justify;
+}
 .pdf-strict .pdf-blue,
-.pdf-strict .sec-num { color: var(--accent); }
-.pdf-strict .katex { color: inherit; }
-.pdf-strict .katex * { background-color: transparent; }
+.pdf-strict .sec-num {
+  color: var(--accent);
+}
+.pdf-strict .katex {
+  color: inherit;
+}
+.pdf-strict .katex * {
+  background-color: transparent;
+}
 .pdf-strict .latex-table :is(td, th) {
   background-color: var(--surface);
   border-color: var(--ink);
@@ -501,21 +882,27 @@ textarea::placeholder { color: var(--ink-muted); opacity: 1; }
     --surface: #ffffff;
     --surface-elevated: #ffffff;
     --ink: #111317;
+    --ink-strong: #111317;
     --ink-muted: #4a5565;
     --border: #c2cbd8;
     --border-strong: #111317;
     --accent: #0050c8;
     --accent-hover: #003e9e;
     --accent-bright: #0050c8;
+    --accent-vivid: #015eea;
     --accent-soft: #eaf1fc;
+    --brand-title: #111317;
+    --on-brand: #ffffff;
     --amber: #a15206;
     --amber-bright: #b45309;
     --danger: #b91c1c;
-    --on-brand: #ffffff;
     --pass-ink: #166534;
     --pass-bg: #e6f5eb;
     --warn-bg: #fff3de;
     --fail-bg: #fdecec;
+    --glass-bg: #ffffff;
+    --card-shadow: none;
+    --card-hover-shadow: none;
   }
   html,
   body {
@@ -525,9 +912,18 @@ textarea::placeholder { color: var(--ink-muted); opacity: 1; }
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  header,
+  footer,
   .no-print,
   .skip-link {
     display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   /* @page supplies the physical margin. Screen sheet dimensions are inline. */
   .pdf-strict {

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
+  ChevronRight,
   Download,
   FileSpreadsheet,
   FileText,
@@ -132,7 +133,7 @@ export default function OutputReportPage() {
 
   if (loading || !project) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-ink sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-16 font-secondary text-sm text-ink-muted sm:px-6 lg:px-8">
         Generating calculation output...
       </div>
     );
@@ -141,10 +142,13 @@ export default function OutputReportPage() {
   if (errorMsg || !result || !formal) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="border border-ink bg-surface p-6 text-sm text-ink">
-          <strong>Cannot render output:</strong> {errorMsg}
+        <div className="rounded-[var(--radius-card)] border border-fail-fg/50 bg-fail-bg p-6 font-secondary text-sm text-fail-fg">
+          <strong className="font-display">Cannot render output:</strong> {errorMsg}
           <div className="mt-4">
-            <Link href={`/calculator/${project.id}`} className="font-semibold text-brand-bright underline">
+            <Link
+              href={`/calculator/${project.id}`}
+              className="font-display font-semibold text-accent-bright underline underline-offset-2"
+            >
               Return to Input &amp; Config
             </Link>
           </div>
@@ -199,35 +203,35 @@ export default function OutputReportPage() {
   ] as const;
 
   const revisionTable = (
-    <table className="w-full border-collapse text-center text-[11px] text-ink">
+    <table className="w-full border-collapse text-center text-[11px] text-[#111317]">
       <tbody>
         <tr>
-          <td className="h-9 border border-ink" style={{ width: "18%" }} />
-          <td className="h-9 border border-ink" style={{ width: "16%" }} />
-          <td className="h-9 border border-ink" style={{ width: "22%" }} />
-          <td className="h-9 border border-ink" style={{ width: "22%" }} />
-          <td className="h-9 border border-ink" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#111317]" style={{ width: "18%" }} />
+          <td className="h-9 border border-[#111317]" style={{ width: "16%" }} />
+          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
         </tr>
         <tr>
-          <td className="border border-ink px-2 py-2 font-bold">
+          <td className="border border-[#111317] px-2 py-2 font-bold">
             {project.meta.revision}
             <div className="text-[10px] font-normal italic">(Issued for {project.meta.purpose})</div>
           </td>
-          <td className="border border-ink px-2 py-2 tabular-nums">{project.meta.date}</td>
-          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
-          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
-          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
+          <td className="border border-[#111317] px-2 py-2 tabular-nums">{project.meta.date}</td>
+          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
+          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
+          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
         </tr>
         <tr className="font-bold">
-          <td rowSpan={2} className="border border-ink px-2 py-1.5 align-middle">Revision</td>
-          <td rowSpan={2} className="border border-ink px-2 py-1.5 align-middle">Date</td>
-          <td className="border border-ink px-2 py-1">Prepared By</td>
-          <td className="border border-ink px-2 py-1">Checked By</td>
-          <td className="border border-ink px-2 py-1">Approved By</td>
+          <td rowSpan={2} className="border border-[#111317] px-2 py-1.5 align-middle">Revision</td>
+          <td rowSpan={2} className="border border-[#111317] px-2 py-1.5 align-middle">Date</td>
+          <td className="border border-[#111317] px-2 py-1">Prepared By</td>
+          <td className="border border-[#111317] px-2 py-1">Checked By</td>
+          <td className="border border-[#111317] px-2 py-1">Approved By</td>
         </tr>
         <tr className="font-bold">
-          <td colSpan={2} className="border border-ink px-2 py-1">{project.meta.companyName}</td>
-          <td className="border border-ink px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
+          <td colSpan={2} className="border border-[#111317] px-2 py-1">{project.meta.companyName}</td>
+          <td className="border border-[#111317] px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
         </tr>
       </tbody>
     </table>
@@ -236,107 +240,137 @@ export default function OutputReportPage() {
   return (
     <div
       className={`w-full ${
-        isPdf ? "min-h-screen bg-surface-elevated pb-14 print:bg-surface print:pb-0" : "bg-canvas"
+        isPdf ? "min-h-screen bg-surface-elevated pb-14 print:bg-[#ffffff] print:pb-0" : "bg-canvas"
       }`}
     >
       {isPdf && <PdfDynamicPrintStyle config={pdfConfig} />}
 
-      {/* Top Action Toolbar */}
-      <div className="no-print mx-auto mb-5 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 md:pt-8 lg:px-8">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href={`/calculator/${project.id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-elevated"
+      {/* Subpage Header Band & Action Toolbar (Screen-only) */}
+      <div className="no-print mb-6 border-b border-line bg-canvas">
+        <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 md:py-5 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-2 flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold text-ink-muted"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Edit Inputs
-          </Link>
+            <Link href="/" className="transition-colors hover:text-accent-bright">
+              Overview
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted/70" aria-hidden="true" />
+            <Link
+              href={`/calculator/${project.id}`}
+              className="truncate font-mono transition-colors hover:text-accent-bright"
+            >
+              {project.meta.documentNo || project.meta.projectCode}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted/70" aria-hidden="true" />
+            <span className="text-ink">Output &amp; Report</span>
+          </nav>
 
-          <div
-            role="group"
-            aria-label="Output view mode"
-            className="inline-flex rounded-[4px] border border-line-strong bg-surface p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setViewMode("engineering")}
-              aria-pressed={viewMode === "engineering"}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold ${
-                viewMode === "engineering"
-                  ? "bg-brand text-on-brand"
-                  : "text-ink-muted hover:bg-surface-elevated"
-              }`}
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-              Engineering Result View
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("pdf")}
-              aria-pressed={viewMode === "pdf"}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold ${
-                viewMode === "pdf"
-                  ? "bg-ink text-canvas"
-                  : "text-ink-muted hover:bg-surface-elevated"
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              Printed PDF View
-            </button>
+          <p className="mb-3 inline-flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-accent-bright">
+            <span className="font-mono tabular-nums">RPT-01</span>
+            <span aria-hidden="true">·</span>
+            <span>{result.standardLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">{project.criteria.nominalVoltageV} V DC</span>
+          </p>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href={`/calculator/${project.id}`}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong btn-press"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Edit Inputs</span>
+              </Link>
+
+              <div
+                role="group"
+                aria-label="Output view mode"
+                className="inline-flex rounded-[var(--radius-control)] border border-line bg-surface-elevated p-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode("engineering")}
+                  aria-pressed={viewMode === "engineering"}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 font-display text-xs font-semibold transition-colors btn-press ${
+                    viewMode === "engineering"
+                      ? "bg-brand text-on-brand"
+                      : "text-ink-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Engineering Result View</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("pdf")}
+                  aria-pressed={viewMode === "pdf"}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 py-1.5 font-display text-xs font-semibold transition-colors btn-press ${
+                    viewMode === "pdf"
+                      ? "bg-brand text-on-brand"
+                      : "text-ink-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Printed PDF View</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => exportProjectJson(project)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong btn-press"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>JSON</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExcel}
+                disabled={exportingXlsx}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-brand/35 bg-brand-light px-3.5 py-2 font-display text-xs font-semibold text-accent-bright transition-colors hover:bg-brand hover:text-on-brand btn-press disabled:opacity-50"
+              >
+                {exportingXlsx ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>Export Excel (.xlsx)</span>
+              </button>
+              {isPdf && (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-border-strong bg-surface px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-brand btn-press"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Print</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handlePdf}
+                disabled={exportingPdf}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] bg-brand px-4 py-2 font-display text-xs font-semibold text-on-brand shadow-[0_6px_20px_-6px_rgba(1,94,234,0.65)] transition-colors hover:bg-brand-hover btn-press disabled:opacity-50"
+              >
+                {exportingPdf ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>Export PDF (.pdf)</span>
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => exportProjectJson(project)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-elevated"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            JSON
-          </button>
-          <button
-            type="button"
-            onClick={handleExcel}
-            disabled={exportingXlsx}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-brand bg-surface px-3.5 py-2 text-xs font-semibold text-brand-bright hover:bg-brand-light disabled:opacity-50"
-          >
-            {exportingXlsx ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Export Excel (.xlsx)
-          </button>
-          {isPdf && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-ink bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-elevated"
-            >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              Print
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handlePdf}
-            disabled={exportingPdf}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-brand px-4 py-2 text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
-          >
-            {exportingPdf ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Export PDF (.pdf)
-          </button>
         </div>
       </div>
 
       {pdfNotice && (
         <div className="no-print mx-auto mb-5 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="border border-ink bg-surface px-3.5 py-2 text-xs text-ink">
+          <div className="rounded-[var(--radius-control)] border border-warn-fg/45 bg-warn-bg px-4 py-2.5 font-secondary text-xs text-warn-fg">
             {pdfNotice}
           </div>
         </div>

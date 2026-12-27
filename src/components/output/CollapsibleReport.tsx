@@ -117,23 +117,23 @@ export function ReportSection({
       }`}
     >
       {isPdf ? (
-        <h2 className="mb-3.5 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase tracking-tight text-ink">
+        <h2 className="mb-3.5 border-b-[1.5px] border-[#111317] pb-1.5 font-display text-[15px] font-bold uppercase tracking-tight text-[#111317]">
           <span className="sec-num">{numeral}</span>
           {title}
         </h2>
       ) : (
-        <h2 className="border-b-[1.5px] border-ink">
+        <h2 className="border-b border-line">
           <button
             type="button"
             onClick={() => toggleSection(id)}
             aria-expanded={open}
-            className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xl font-bold uppercase tracking-tight text-ink hover:text-brand-bright"
+            className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left font-display text-xl font-bold uppercase tracking-tight text-ink transition-colors hover:text-accent-bright btn-press"
           >
             <span>
               <span className="sec-num">{numeral}</span>
               {title}
             </span>
-            <span className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface-elevated text-ink-muted group-hover:border-brand group-hover:bg-brand-light group-hover:text-brand-bright">
+            <span className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted transition-colors group-hover:border-brand/40 group-hover:bg-brand-light group-hover:text-accent-bright">
               {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
             </span>
           </button>
@@ -168,17 +168,17 @@ export function ReportSubsection({
   return (
     <div className={wrapperCls}>
       {isPdf ? (
-        <h3 className="mb-2 text-[13px] font-bold text-ink">{title}</h3>
+        <h3 className="mb-2 font-display text-[13px] font-bold text-[#111317]">{title}</h3>
       ) : (
-        <h3 className="text-base font-bold text-ink">
+        <h3 className="font-display text-base font-bold text-ink">
           <button
             type="button"
             onClick={() => toggleSub(id)}
             aria-expanded={open}
-            className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] py-1.5 text-left hover:text-brand-bright"
+            className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-control)] py-1.5 text-left transition-colors hover:text-accent-bright btn-press"
           >
             <span className="flex items-baseline gap-2">{title}</span>
-            <span className="no-print inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-ink-muted group-hover:bg-brand-light group-hover:text-brand-bright">
+            <span className="no-print inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-ink-muted transition-colors group-hover:bg-brand-light group-hover:text-accent-bright">
               {open ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
             </span>
           </button>
