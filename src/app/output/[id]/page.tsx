@@ -20,6 +20,7 @@ import { buildFormalReportContent, formatProseSubscriptsHtml } from "@/lib/engin
 import type { BatteryProject, LoadSection } from "@/lib/engine/types";
 import { downloadExcelWorkbook } from "@/lib/export/excelExport";
 import { exportProjectJson, getProject, saveProject } from "@/lib/storage/projects";
+import { UpsReport } from "@/components/output/UpsReport";
 import { EngineeringDashboardView } from "@/components/output/EngineeringDashboard";
 import {
   DEFAULT_PDF_PAGE_CONFIG,
@@ -948,6 +949,7 @@ export default function OutputReportPage() {
                   </div>
                 )}
 
+                {result.ups && <UpsReport result={result.ups} />}
                 {result.ventilation && (
                   <div>
                     <h3 className="mb-1 text-xs font-bold">9.4. Battery Room <MathSym tex="\mathrm{H}_2" /> Ventilation (IEC 62485-2 / IEEE 1635)</h3>

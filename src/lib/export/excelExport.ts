@@ -1,3 +1,4 @@
+import { upsBasis, upsInputs, upsOutputs } from "@/lib/engine/ups";
 import ExcelJS from "exceljs";
 import { buildFormalReportContent } from "@/lib/engine/reportText";
 import type { BatteryProject, CalculationResult } from "@/lib/engine/types";
@@ -226,7 +227,27 @@ export async function buildBatteryWorkbook(
     }
   }
 
-  const loadLastDataRow = Math.max(5, lr - 1);
+  if (lr === 5) {
+    const emptyRow = wsLoads.getRow(lr);
+    emptyRow.getCell(1).value = "NONE";
+    emptyRow.getCell(5).value = "No DC load items configured";
+    emptyRow.getCell(8).value = 0;
+    emptyRow.getCell(8).numFmt = "0.000";
+    periods.forEach((_p, idx) => {
+      const qCol = 10 + idx * 2;
+      const iCol = 11 + idx * 2;
+      emptyRow.getCell(qCol).value = 0;
+      emptyRow.getCell(iCol).value = 0;
+      emptyRow.getCell(iCol).numFmt = "0.000";
+    });
+    for (let col = 1; col <= loadCols; col++) {
+      emptyRow.getCell(col).border = thinBorder;
+      emptyRow.getCell(col).font = { name: FONT_NAME, size: 9, italic: true, color: { argb: CLR_MUTED } };
+    }
+    lr++;
+  }
+
+  const loadLastDataRow = lr - 1;
   const loadTotRow = lr;
   const totRowObj = wsLoads.getRow(loadTotRow);
   totRowObj.getCell(1).value = "TOTAL";
@@ -812,8 +833,21 @@ export async function buildBatteryWorkbook(
   const chgHdrRow = 22;
   styleTableHeader(wsCell, chgHdrRow, ["B. Dual-Mode Battery Charger Sizing", "Symbol", "Value / Formula", "Unit", "Notes"]);
   const chgStart = chgHdrRow + 1;
+  const contPool = periods.filter((p) => p.category === "continuous");
+  const contSourcePeriod = [...(contPool.length > 0 ? contPool : periods)].sort(
+    (a, b) => b.durationEffMin - a.durationEffMin
+  )[0];
+  const contDutyRow = 4 + (contSourcePeriod?.index ?? 1);
   const chgRows: Array<[string, string, ExcelJS.CellValue, string, string, boolean, string]> = [
-    ["Continuous DC Load Current", "I_cont", chg.iContA, "A", "Longest continuous period", true, "0.00"],
+    [
+      "Continuous DC Load Current",
+      "I_cont",
+      { formula: `='03_Duty_Cycle'!G${contDutyRow}`, result: chg.iContA },
+      "A",
+      `From Tab 03 (${contSourcePeriod?.code ?? "P1"})`,
+      false,
+      "0.00",
+    ],
     ["Selected Bank Capacity (Total)", "C_bank", result.curveMode === "rt_amps_per_plate" ? { formula: `='06_IEEE_Worksheet'!J${selRow}*${(project.batteryData.ahPerPosPlate ?? 0) * Math.max(1, Math.round(project.criteria.parallelStrings))}`, result: chg.cBankAh } : { formula: `='06_IEEE_Worksheet'!J${selRow}`, result: chg.cBankAh }, "Ah", result.curveMode === "rt_amps_per_plate" ? "Plates × Ah/plate × strings" : "From Tab 06", false, "0.00"],
     ["Charger Margin Multiplier", "1+m_chg", 1 + project.chargerAndCable.chargerMarginPct / 100, "-", `${project.chargerAndCable.chargerMarginPct}% margin`, true, "0.00"],
     ["OEM Ni-Cd Rule (0.20 × C5)", "I_batt,OEM", { formula: `=0.2*C${chgStart + 1}`, result: chg.oem02C5.iBattA }, "A", "Workbook Chg110 basis", false, "0.00"],
@@ -948,7 +982,18 @@ export async function buildBatteryWorkbook(
       styleTableHeader(wsSafe, sr++, ["B. Battery Room H₂ Ventilation (IEC 62485-2 & IEEE 1635)", "Symbol", "Value / Formula", "Unit", "Notes"]);
       const vt = sr;
       const vItems: Array<[string, string, ExcelJS.CellValue, string, string, boolean, string]> = [
-        ["Total Cells in Battery Room", "n_tot", v.nTotalCells, "cells", `${v.nBanksInRoom} bank(s) in room`, true, "0"],
+        [
+          "Total Cells in Battery Room",
+          "n_tot",
+          {
+            formula: `='07_Cell_&_Charger'!C12*${project.criteria.parallelStrings}*${v.nBanksInRoom}`,
+            result: v.nTotalCells,
+          },
+          "cells",
+          `${v.nBanksInRoom} bank(s) in room`,
+          false,
+          "0",
+        ],
         ["IEC 62485-2 Float Gassing Current", "I_gas,flt", v.iGasFloatMaAh, "mA/Ah", "Normative table", true, "0.0"],
         ["IEC 62485-2 Boost Gassing Current", "I_gas,bst", v.iGasBoostMaAh, "mA/Ah", "Worst-case boost", true, "0.0"],
         ["IEC 62485-2 Airflow (Float)", "Q_IEC,flt", { formula: `=0.05*C${vt}*C${vt + 1}*${result.selectedAhPerString}*0.001`, result: v.qIecFloatM3h }, "m³/h", "H₂ ≤ 0.8%", false, "0.00"],
@@ -984,8 +1029,24 @@ export async function buildBatteryWorkbook(
       styleTableHeader(wsSafe, sr++, ["C. DC Arc-Flash Screening (NFPA 70E Annex D.5 — Doan)", "Symbol", "Value / Formula", "Unit", "Notes"]);
       const at = sr;
       const afItems: Array<[string, string, ExcelJS.CellValue, string, string, boolean, string]> = [
-        ["Open-Circuit Voltage", "V_oc", af.vOcBankV, "V DC", "System ≤ 1000 V DC", true, "0.00"],
-        ["Bolted Fault Current", "I_bf", af.iBfTotalA, "A", "Battery + charger", true, "0.0"],
+        [
+          "Open-Circuit Voltage",
+          "V_oc",
+          { formula: `='07_Cell_&_Charger'!C12*${project.batteryData.ocvVpc}`, result: af.vOcBankV },
+          "V DC",
+          "System ≤ 1000 V DC",
+          false,
+          "0.00",
+        ],
+        [
+          "Bolted Fault Current",
+          "I_bf",
+          scTotRef ? { formula: `=${scTotRef}`, result: af.iBfTotalA } : af.iBfTotalA,
+          "A",
+          "Battery + charger",
+          !scTotRef,
+          "0.0",
+        ],
         ["DC Arcing Current (0.5 × I_bf)", "I_arc", { formula: `=0.5*C${at + 1}`, result: af.iArcA }, "A", "Max-power point", false, "0.0"],
         ["Clearing Time", "t_clear", af.clearingTimeS, "s", `D = ${af.workingDistanceCm} cm`, true, "0.00"],
         ["Open-Air Incident Energy", "IE_open", { formula: `=0.01*C${at}*C${at + 2}*C${at + 3}/(${af.workingDistanceCm}^2)`, result: af.ieOpenCalCm2 }, "cal/cm²", "Doan formula", false, "0.000"],
@@ -1048,6 +1109,9 @@ export async function buildBatteryWorkbook(
   }
   if (afBoxRef && result.arcFlash) {
     sumRows.push(["DC Arc Flash (Box, Screening)", { formula: `=${afBoxRef}`, result: result.arcFlash.ieBoxCalCm2 }, "cal/cm²", "NFPA 70E Annex D.5", result.arcFlash.status, "0.000"]);
+  }
+  if (result.ups) {
+    sumRows.push(["UPS Minimum Inverter Rating", { formula: "='09_UPS_Inverter'!B12", result: result.ups.inverterKva }, "kVA", `IEEE 1184 (${result.ups.eodAmps.toFixed(1)} A EOD)`, "INFO", "0.00"]);
   }
 
   let cr = 6;
@@ -1159,6 +1223,72 @@ export async function buildBatteryWorkbook(
   applyColumnWidths(wsCover, [38, 18, 12, 34, 14]);
   setupPage(wsCover, false, false);
 
+  if (project.optionalModules.ups?.enabled && result.ups) {
+    const input = project.optionalModules.ups;
+    const upsRes = result.ups;
+    const sheet = wb.addWorksheet("09_UPS_Inverter");
+    setupPage(sheet, false, true);
+    styleBanner(sheet, "09 — IEEE 1184 UPS & Inverter Sizing", subTitle, 3);
+    applyColumnWidths(sheet, [44, 24, 14]);
+    styleTableHeader(sheet, 3, ["Input Parameter", "Value", "Unit"]);
+    const upsUnits: Record<(typeof upsInputs)[number][0], string> = {
+      loadKw: "kW",
+      powerFactor: "p.u.",
+      efficiency: "p.u.",
+      minDcV: "V DC",
+      runtimeMin: "min",
+      growthPct: "%",
+    };
+    upsInputs.forEach(([key, label], index) => {
+      const rr = 4 + index;
+      const row = sheet.getRow(rr);
+      row.getCell(1).value = label;
+      row.getCell(2).value = input[key];
+      row.getCell(3).value = upsUnits[key];
+      row.getCell(2).numFmt = key === "powerFactor" || key === "efficiency" ? "0.000" : "0.00";
+      row.getCell(3).alignment = { horizontal: "center" };
+      for (let c = 1; c <= 3; c++) {
+        row.getCell(c).border = thinBorder;
+        row.getCell(c).font = {
+          name: FONT_NAME,
+          size: 9.5,
+          color: { argb: c === 2 ? CLR_INPUT_INK : CLR_INK },
+        };
+      }
+      row.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: CLR_INPUT_BG } };
+    });
+    styleTableHeader(sheet, 10, ["Calculated Parameter", "Value", "Unit"]);
+    const formulas = {
+      designKw: "B4*(1+B9/100)",
+      inverterKva: "B11/B5",
+      dcKw: "B11/B6",
+      eodAmps: "1000*B13/B7",
+      dcKwh: "B13*B8/60",
+    };
+    upsOutputs.forEach(([key, label, unit], index) => {
+      const rr = 11 + index;
+      const row = sheet.getRow(rr);
+      row.getCell(1).value = label;
+      row.getCell(2).value = { formula: formulas[key], result: upsRes[key] };
+      row.getCell(3).value = unit;
+      row.getCell(2).numFmt = "0.00";
+      row.getCell(3).alignment = { horizontal: "center" };
+      const isHighlight = key === "inverterKva" || key === "eodAmps";
+      for (let c = 1; c <= 3; c++) {
+        row.getCell(c).border = index === upsOutputs.length - 1 ? totalBorder : thinBorder;
+        row.getCell(c).font = { name: FONT_NAME, size: 9.5, bold: isHighlight, color: { argb: CLR_INK } };
+        if (isHighlight) {
+          row.getCell(c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: CLR_BRAND_LIGHT } };
+        }
+      }
+    });
+    sheet.mergeCells("A17:C17");
+    const noteCell = sheet.getCell("A17");
+    noteCell.value = upsBasis;
+    noteCell.font = { name: FONT_NAME, size: 8.5, italic: true, color: { argb: CLR_MUTED } };
+    noteCell.alignment = { wrapText: true, vertical: "middle" };
+    sheet.getRow(17).height = 42;
+  }
   return wb;
 }
 

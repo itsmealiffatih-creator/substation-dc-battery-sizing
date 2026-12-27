@@ -1,4 +1,5 @@
 "use client";
+import { UpsReport } from "./UpsReport";
 
 import { Fragment, useMemo, useState } from "react";
 import {
@@ -861,6 +862,8 @@ export function EngineeringDashboardView({
               </table>
             </div>
           )}
+
+          {result.ups && <UpsReport result={result.ups} />}
 
           {result.ventilation && (
             <div className="border border-[#E5E7EB] bg-white p-5">

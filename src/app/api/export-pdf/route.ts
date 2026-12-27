@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import katex from "katex";
 import { chromium } from "playwright-core";
+import { upsBasis, upsOutputs } from "@/lib/engine/ups";
 import { calculateBatteryProject } from "@/lib/engine/calculate";
 import { buildActiveLatexFormulas } from "@/lib/engine/formulas";
 import { buildFormalReportContent, formatProseSubscriptsHtml } from "@/lib/engine/reportText";
@@ -984,6 +985,11 @@ ul.clean-list li { margin-bottom: 3px; color: #000000; text-align: justify; }
   </div>
 
   ${safetyStepsHtml}
+  ${result.ups ? `<div class="step-block"><h3>IEEE 1184 UPS &amp; inverter sizing</h3>
+    <table class="booktabs step-table"><thead><tr><th style="width:42%;">Parameter</th><th style="width:36%;">Calculation</th><th class="r" style="width:22%;">Result</th></tr></thead>
+    <tbody>${upsOutputs.map(([key, label, unit, tex]) =>
+      `<tr${key === "inverterKva" || key === "eodAmps" ? ' class="lt-controlling"' : ""}><td>${label}</td><td>${mTex(tex)}</td><td class="r num b">${result.ups![key].toFixed(2)} ${unit}</td></tr>`).join("")}</tbody></table>
+    <p class="narr">${esc(upsBasis)}</p></div>` : ""}
 
   <!-- SECTION X ONLY — AUDIT LOG & SIGN-OFF -->
   <div class="pb"></div>

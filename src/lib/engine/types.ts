@@ -145,6 +145,7 @@ export interface ChargerAndCableConfig {
 }
 
 export interface OptionalModulesConfig {
+  ups?: import("./ups").UpsConfig;
   dcShortCircuit: {
     enabled: boolean;
     batteryTimeConstantMs: number;
@@ -386,6 +387,7 @@ export interface AuditFlag {
 }
 
 export interface CalculationResult {
+  ups: import("./ups").UpsResult | null;
   standard: StandardId;
   standardLabel: string;
   chemistryLabel: string;

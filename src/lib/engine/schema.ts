@@ -1,3 +1,4 @@
+import { UpsSchema } from "./ups";
 import { z } from "zod";
 
 const ChemistrySchema = z.enum([
@@ -10,22 +11,37 @@ const ChemistrySchema = z.enum([
   "lead_acid_vrla_gel",
 ]);
 
+const finitePositive = (msg?: string) =>
+  msg ? z.number().finite().positive(msg) : z.number().finite().positive();
+
+const finiteNonNegative = () => z.number().finite().min(0);
+
+const positiveNumericKeyRecord = (label: string) =>
+  z.record(z.string(), finitePositive()).refine(
+    (rec) =>
+      Object.keys(rec).every((k) => {
+        const n = Number(k);
+        return Number.isFinite(n) && n > 0;
+      }),
+    { message: `${label} duration keys must be finite positive numbers` }
+  );
+
 const DutyPeriodSchema = z.object({
   id: z.string().min(1),
   code: z.string().min(1),
   label: z.string().min(1),
   category: z.enum(["momentary", "non_continuous", "continuous"]),
-  durationMin: z.number().positive("Duration must be > 0 min"),
+  durationMin: finitePositive("Duration must be > 0 min"),
 });
 
 const LoadItemSchema = z.object({
   id: z.string().min(1),
   description: z.string().min(1),
   inputMode: z.enum(["watts", "amps"]),
-  unitWatts: z.number().min(0),
-  directAmps: z.number().min(0),
-  voltageV: z.number().positive("Voltage must be > 0 V"),
-  qtyPerBayByPeriod: z.record(z.string(), z.number().min(0)),
+  unitWatts: finiteNonNegative(),
+  directAmps: finiteNonNegative(),
+  voltageV: finitePositive("Voltage must be > 0 V"),
+  qtyPerBayByPeriod: z.record(z.string(), finiteNonNegative()),
   sourceRef: z.string().optional(),
 });
 
@@ -34,17 +50,17 @@ const BayGroupSchema = z.object({
   section: z.enum(["primary", "secondary", "others"]),
   code: z.string().min(1),
   name: z.string().min(1),
-  bayQty: z.number().int().min(1),
+  bayQty: z.number().finite().int().min(1),
   applyBayQtyToAllPeriods: z.boolean(),
   items: z.array(LoadItemSchema),
 });
 
 const OemCellModelSchema = z.object({
   model: z.string().min(1),
-  ratedAh: z.number().positive(),
-  rIntMohm: z.number().min(0),
-  catalogScAmps: z.number().positive().optional(),
-  pointsMinToAmps: z.record(z.string(), z.number().positive()),
+  ratedAh: finitePositive(),
+  rIntMohm: finiteNonNegative(),
+  catalogScAmps: finitePositive().optional(),
+  pointsMinToAmps: positiveNumericKeyRecord("OEM curve"),
 });
 
 export const BatteryProjectSchema = z.object({
@@ -74,29 +90,34 @@ export const BatteryProjectSchema = z.object({
     scenarioNotes: z.string(),
     references: z.array(z.string()),
   }),
-  criteria: z.object({
-    standard: z.enum(["ieee1115", "ieee485"]),
-    chemistry: ChemistrySchema,
-    nominalVoltageV: z.number().positive("Nominal DC voltage must be > 0 V"),
-    vMinPct: z.number().min(50).max(99),
-    vMaxPct: z.number().min(101).max(150),
-    arrangement: z.enum(["1x100", "2x100_same_room", "2x100_separate_rooms"]),
-    parallelStrings: z.number().int().min(1).max(12),
-    autonomyHours: z.number().positive(),
-    designMargin: z.number().min(1.0).max(2.0),
-    agingFactor: z.number().min(1.0).max(2.0),
-    minTempC: z.number().min(-40).max(65),
-    refTempC: z.number().min(10).max(35),
-    interpolationMode: z.enum(["linear_ieee1115", "loglog"]),
-    oemTempDivisorOverride: z.number().min(0.2).max(1.0).optional(),
-  }),
+  criteria: z
+    .object({
+      standard: z.enum(["ieee1115", "ieee485"]),
+      chemistry: ChemistrySchema,
+      nominalVoltageV: finitePositive("Nominal DC voltage must be > 0 V"),
+      vMinPct: z.number().finite().min(50).max(99),
+      vMaxPct: z.number().finite().min(101).max(150),
+      arrangement: z.enum(["1x100", "2x100_same_room", "2x100_separate_rooms"]),
+      parallelStrings: z.number().finite().int().min(1).max(12),
+      autonomyHours: finitePositive(),
+      designMargin: z.number().finite().min(1.0).max(2.0),
+      agingFactor: z.number().finite().min(1.0).max(2.0),
+      minTempC: z.number().finite().min(-40).max(65),
+      refTempC: z.number().finite().min(10).max(35),
+      interpolationMode: z.enum(["linear_ieee1115", "loglog"]),
+      oemTempDivisorOverride: z.number().finite().min(0.2).max(1.0).optional(),
+    })
+    .refine((c) => c.vMinPct < c.vMaxPct, {
+      message: "Minimum DC bus voltage % must be strictly less than maximum %",
+      path: ["vMinPct"],
+    }),
   periods: z.array(DutyPeriodSchema).min(1, "At least one duty-cycle period is required"),
   randomLoad: z
     .object({
       enabled: z.boolean(),
       label: z.string(),
-      amps: z.number().min(0),
-      durationMin: z.number().positive(),
+      amps: finiteNonNegative(),
+      durationMin: finitePositive(),
     })
     .optional(),
   bayGroups: z.array(BayGroupSchema),
@@ -104,52 +125,53 @@ export const BatteryProjectSchema = z.object({
     curveMode: z.enum(["cell_amps", "kt_factor", "rt_amps_per_plate"]),
     sourceLabel: z.string().min(1),
     isTemplateData: z.boolean(),
-    eodvVpc: z.number().positive(),
-    floatVpc: z.number().positive(),
-    boostVpc: z.number().positive(),
-    ocvVpc: z.number().positive(),
-    spareCellsPerBank: z.number().int().min(0),
-    seriesCellsOverride: z.number().int().positive().optional(),
+    eodvVpc: finitePositive(),
+    floatVpc: finitePositive(),
+    boostVpc: finitePositive(),
+    ocvVpc: finitePositive(),
+    spareCellsPerBank: z.number().finite().int().min(0),
+    seriesCellsOverride: z.number().finite().int().positive().optional(),
     models: z.array(OemCellModelSchema).optional(),
     selectedModelName: z.string().optional(),
-    factorPoints: z.record(z.string(), z.number().positive()).optional(),
-    ahPerPosPlate: z.number().positive().optional(),
-    standardAhCatalog: z.array(z.number().positive()).optional(),
-    plateCatalog: z.array(z.number().int().positive()).optional(),
+    factorPoints: positiveNumericKeyRecord("Factor curve").optional(),
+    ahPerPosPlate: finitePositive().optional(),
+    standardAhCatalog: z.array(finitePositive()).optional(),
+    plateCatalog: z.array(z.number().finite().int().positive()).optional(),
   }),
   chargerAndCable: z.object({
     cableDropMode: z.enum(["percent", "geometry"]),
-    cableDropPct: z.number().min(0).max(25),
-    cableLength1WayM: z.number().min(0),
-    cableAreaMm2: z.number().positive(),
-    cableRunsPerLeg: z.number().int().min(1),
-    cableTempC: z.number().min(0).max(90),
+    cableDropPct: z.number().finite().min(0).max(25),
+    cableLength1WayM: finiteNonNegative(),
+    cableAreaMm2: finitePositive(),
+    cableRunsPerLeg: z.number().finite().int().min(1),
+    cableTempC: z.number().finite().min(0).max(90),
     chargerMode: z.enum(["oem_02c5", "ieee946", "compare_both"]),
-    kEff: z.number().min(1.0).max(2.0),
-    rechargeHours: z.number().positive(),
+    kEff: z.number().finite().min(1.0).max(2.0),
+    rechargeHours: finitePositive(),
     chargerBasis: z.enum(["full_capacity", "discharged_ah"]),
-    chargerMarginPct: z.number().min(0).max(100),
+    chargerMarginPct: z.number().finite().min(0).max(100),
     chargerRedundancy: z.enum(["1x100", "2x100", "n_plus_1"]),
   }),
   optionalModules: z.object({
+    ups: UpsSchema.optional(),
     dcShortCircuit: z.object({
       enabled: z.boolean(),
-      batteryTimeConstantMs: z.number().min(0),
-      cableInductanceUh: z.number().min(0),
-      chargerLimitPct: z.number().min(100).max(300),
-      conductorResistivityOhmM: z.number().positive(),
+      batteryTimeConstantMs: finiteNonNegative(),
+      cableInductanceUh: finiteNonNegative(),
+      chargerLimitPct: z.number().finite().min(100).max(300),
+      conductorResistivityOhmM: finitePositive(),
     }),
     h2Ventilation: z.object({
       enabled: z.boolean(),
-      roomVolumeM3: z.number().min(0),
-      h2LimitPct: z.number().min(0.1).max(2.0),
-      iGasFloatMaAh: z.number().positive().optional(),
-      iGasBoostMaAh: z.number().positive().optional(),
+      roomVolumeM3: finiteNonNegative(),
+      h2LimitPct: z.number().finite().min(0.1).max(2.0),
+      iGasFloatMaAh: finitePositive().optional(),
+      iGasBoostMaAh: finitePositive().optional(),
     }),
     dcArcFlash: z.object({
       enabled: z.boolean(),
-      clearingTimeS: z.number().positive(),
-      workingDistanceCm: z.number().positive(),
+      clearingTimeS: finitePositive(),
+      workingDistanceCm: finitePositive(),
     }),
   }),
 });

@@ -1,3 +1,4 @@
+import { UpsSchema, upsDefaults, upsInputs, upsBasis } from "@/lib/engine/ups";
 import type { BatteryProject } from "@/lib/engine/types";
 import { MathSym } from "@/components/ui/MathSym";
 
@@ -9,6 +10,7 @@ export function Step6Optional({
   onChange: (next: BatteryProject) => void;
 }) {
   const om = project.optionalModules;
+  const ups = om.ups ?? upsDefaults;
   const setOm = (patch: Partial<BatteryProject["optionalModules"]>) =>
     onChange({ ...project, optionalModules: { ...om, ...patch } });
 
@@ -23,6 +25,47 @@ export function Step6Optional({
           Excel Tab 08, and PDF dossier.
         </p>
       </div>
+
+      <fieldset className="rounded-[6px] border border-[#E5E7EB] p-4">
+        <label className="flex cursor-pointer items-center justify-between gap-2 text-sm font-bold text-[#111827]">
+          <span>IEEE 1184 UPS &amp; inverter sizing</span>
+          <input
+            type="checkbox"
+            checked={ups.enabled}
+            onChange={(e) => setOm({ ups: { ...ups, enabled: e.target.checked } })}
+            className="h-4 w-4 accent-[#015EEA]"
+          />
+        </label>
+        {ups.enabled && (
+          <>
+            <p className="mt-2 text-xs text-[#6B7280]">{upsBasis}</p>
+            <div className="mt-4 grid gap-3 border-t border-[#E5E7EB] pt-4 sm:grid-cols-3">
+              {upsInputs.map(([key, label]) => (
+                <label key={key} className="block text-xs font-semibold text-[#374151]">
+                  <span className="mb-1 block">{label}</span>
+                  <input
+                    className="eng-input eng-input-num"
+                    type="number"
+                    step="any"
+                    defaultValue={ups[key]}
+                    required
+                    onBlur={(e) => {
+                      const next = UpsSchema.safeParse({ ...ups, [key]: e.target.valueAsNumber });
+                      if (next.success) setOm({ ups: next.data });
+                      else {
+                        e.target.setCustomValidity(next.error.issues[0].message);
+                        e.target.reportValidity();
+                        e.target.value = String(ups[key]);
+                        e.target.setCustomValidity("");
+                      }
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+      </fieldset>
 
       {/* IEEE 946 DC Short-Circuit */}
       <div className="rounded-[6px] border border-[#E5E7EB] p-4">

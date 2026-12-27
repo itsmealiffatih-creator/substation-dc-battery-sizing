@@ -1,3 +1,5 @@
+import { validateMonotonicDischargeCurve } from "./schema";
+import { calculateUps } from "./ups";
 import {
   CHEM_DB,
   IEEE485_TABLE1_TEMP_C,
@@ -155,7 +157,7 @@ function interpolateI1Min(points: Record<string, number> | undefined): { value: 
   return Number.isFinite(val) && val > 0 ? { value: val, exact: false } : null;
 }
 
-function lookupFactorDetailed(
+export function lookupFactorDetailed(
   points: Record<string, number>,
   durationMin: number,
   mode: InterpolationMode,
@@ -599,7 +601,10 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
     rawAh: roundTo(mp.rawAh, 3),
   }));
 
-  if (anyClampedMin) {
+  if (
+    anyClampedMin ||
+    (project.randomLoad?.enabled && project.randomLoad.amps > 0 && project.randomLoad.durationMin < 1.0)
+  ) {
     auditFlags.push({
       id: "MOMENTARY_CLAMP",
       severity: "INFO",
@@ -821,12 +826,16 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
     const reqRaw = matrixOut.correctedSizeRaw;
     qRequiredAh = roundTo(reqRaw, 2);
     const reqPerStrRaw = reqRaw / nStr;
-    const cat = [...(project.batteryData.standardAhCatalog ?? STD_AH_SIZES)].sort((a, b) => a - b);
+    const rawCat =
+      project.batteryData.standardAhCatalog && project.batteryData.standardAhCatalog.length > 0
+        ? project.batteryData.standardAhCatalog
+        : STD_AH_SIZES;
+    const cat = [...rawCat].sort((a, b) => a - b);
     const foundAh = cat.find((c) => c + 1e-9 >= reqPerStrRaw);
     if (foundAh !== undefined) {
       selectedAhPerString = foundAh;
     } else {
-      selectedAhPerString = Math.ceil(reqPerStrRaw / 100) * 100;
+      selectedAhPerString = Math.max(cat[0] ?? 100, Math.ceil(reqPerStrRaw / 100) * 100);
       auditFlags.push({
         id: "CAT_AH_OVERFLOW",
         severity: "WARN",
@@ -836,7 +845,7 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
       });
     }
     selectedModelName = `Standard ${selectedAhPerString} Ah Cell`;
-    utilizationPct = roundTo((reqRaw / (selectedAhPerString * nStr)) * 100, 1);
+    utilizationPct = selectedAhPerString > 0 ? roundTo((reqRaw / (selectedAhPerString * nStr)) * 100, 1) : 0;
     sizingStatus = "PASS";
     sizingStatusMessage = `Selected ${nStr} × ${selectedAhPerString} Ah (${utilizationPct.toFixed(1)}% utilization)`;
   } else {
@@ -859,13 +868,14 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
       project.criteria.agingFactor,
       project.criteria.oemTempDivisorOverride
     );
-    // Audit M4: ceil() from unrounded plate requirement
+    // Audit M4: ceil() from unrounded plate requirement (minimum 1 plate when zero-load)
     const posPlatesReqRaw = matrixOut.correctedSizeRaw / nStr;
     posPlatesRequired = roundTo(posPlatesReqRaw, 2);
-    const plateCat = project.batteryData.plateCatalog
-      ? [...project.batteryData.plateCatalog].sort((a, b) => a - b)
-      : Array.from({ length: 40 }, (_, i) => i + 1);
-    const ceilPlates = Math.ceil(posPlatesReqRaw - 1e-9);
+    const plateCat =
+      project.batteryData.plateCatalog && project.batteryData.plateCatalog.length > 0
+        ? [...project.batteryData.plateCatalog].sort((a, b) => a - b)
+        : Array.from({ length: 40 }, (_, i) => i + 1);
+    const ceilPlates = Math.max(1, Math.ceil(posPlatesReqRaw - 1e-9));
     const foundPlates = plateCat.find((p) => p >= ceilPlates);
     if (foundPlates !== undefined) {
       selectedPosPlates = foundPlates;
@@ -899,6 +909,22 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
       ahPerPlate <= 0
         ? `Selected ${selectedPosPlates} pos. plates/cell — HOLD: Ah/pos. plate missing for downstream sizing`
         : `Selected ${selectedPosPlates} pos. plates/cell (${posPlatesRequired.toFixed(2)} req, ${utilizationPct.toFixed(1)}% util)`;
+  }
+
+  // Defect D6 live guard: verify active OEM curve monotonicity
+  const activeCurvePoints =
+    curveMode === "cell_amps" ? activeModel?.pointsMinToAmps : project.batteryData.factorPoints;
+  if (activeCurvePoints) {
+    const monoErrors = validateMonotonicDischargeCurve(activeCurvePoints, curveMode);
+    if (monoErrors.length > 0) {
+      auditFlags.push({
+        id: "CURVE_NON_MONOTONIC",
+        severity: "FAIL",
+        step: 4,
+        code: "D6-MONO",
+        message: `Non-monotonic OEM discharge curve detected (${monoErrors[0]}). Verify datasheet entries before issue.`,
+      });
+    }
   }
 
   if (isNicd && computedPeriods.some((p) => p.durationEffMin > 600) && !project.criteria.oemTempDivisorOverride) {
@@ -942,7 +968,7 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
     cableDropPct = (cableDropV / vn) * 100;
   } else {
     // Match workbook Batt110 formula: V_min_bus / (1 - dropPct)
-    const frac = Math.min(0.25, cc.cableDropPct / 100);
+    const frac = Math.min(0.25, Math.max(0, cc.cableDropPct) / 100);
     cableDropV = vMinBus / (1 - frac) - vMinBus;
   }
 
@@ -1469,6 +1495,7 @@ export function calculateBatteryProject(project: BatteryProject): CalculationRes
     arcFlash,
     auditFlags,
     overallStatus,
+    ups: calculateUps(project.optionalModules.ups),
     generatedAt: new Date().toISOString(),
   };
 }

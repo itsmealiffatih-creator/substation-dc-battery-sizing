@@ -1,3 +1,4 @@
+import { upsBasis, upsOutputs } from "./ups";
 import type { BatteryProject } from "./types";
 
 export interface FormulaVariable {
@@ -384,5 +385,26 @@ export function buildActiveLatexFormulas(project: BatteryProject): FormulaGroup[
     });
   }
 
+  if (project.optionalModules.ups?.enabled) {
+    groups.push({
+      number: `5.${groups.length + 1}`,
+      title: "IEEE 1184 UPS and Inverter Sizing",
+      explanation: upsBasis,
+      equations: upsOutputs.map(([, , , tex]) => tex),
+      variables: [
+        { symbol: String.raw`P`, description: "Design real AC load including future growth allowance", unit: "kW" },
+        { symbol: String.raw`P_L`, description: "Connected real AC load at the inverter output", unit: "kW" },
+        { symbol: String.raw`g`, description: "Allowance for future AC load growth", unit: "%" },
+        { symbol: String.raw`S`, description: "Minimum apparent power rating of the UPS inverter", unit: "kVA" },
+        { symbol: String.raw`\mathrm{PF}`, description: "True power factor of the design AC load", unit: "p.u." },
+        { symbol: String.raw`P_{dc}`, description: "Constant DC input power drawn by the inverter during battery operation", unit: "kW" },
+        { symbol: String.raw`\eta`, description: "Inverter conversion efficiency at design load", unit: "p.u." },
+        { symbol: String.raw`I_{end}`, description: "Maximum DC input current at end-of-discharge inverter voltage", unit: "A" },
+        { symbol: String.raw`V_{\min}`, description: "Minimum voltage at the inverter DC input terminals", unit: "V DC" },
+        { symbol: String.raw`E_{dc}`, description: "Total DC energy drawn across the UPS backup duty duration", unit: "kWh" },
+        { symbol: String.raw`t`, description: "Required operating time on battery backup", unit: "min" },
+      ],
+    });
+  }
   return groups;
 }
