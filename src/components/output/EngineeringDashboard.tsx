@@ -203,17 +203,6 @@ export function DashboardVisuals({
     result.sections[0];
 
   const cw = result.cellWindow;
-  const vVals = [cw.vMinBus, cw.vLoadEod, cw.vEodBank, cw.vFloatBank, cw.vBoostBank, cw.vMaxBus];
-  const vLo = Math.floor(Math.min(...vVals) - 6);
-  const vHi = Math.ceil(Math.max(...vVals) + 6);
-  const vPct = (v: number) => ((v - vLo) / Math.max(1, vHi - vLo)) * 100;
-
-  const chgMax = Math.max(
-    1,
-    result.charger.oem02C5.iDesignA,
-    result.charger.ieee946.iDesignA,
-    result.charger.selectedFrameA
-  );
 
   const suppliedVal =
     result.curveMode === "rt_amps_per_plate"
@@ -222,7 +211,7 @@ export function DashboardVisuals({
   const reserveVal = Math.max(0, suppliedVal - result.correctedRequiredSize);
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5">
       <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
         <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
           <div>
@@ -283,7 +272,7 @@ export function DashboardVisuals({
             );
           })}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[11px] text-ink-muted tabular-nums">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-secondary text-[11px] text-ink-muted tabular-nums">
           <span>
             Required:{" "}
             <strong className="text-ink">
@@ -299,81 +288,518 @@ export function DashboardVisuals({
         </div>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
-          <div>
-            <h3 className="font-display text-sm font-bold text-ink">
-              DC Bus Voltage Envelope (<MathSym tex="V_{\mathrm{min}} \to V_{\mathrm{max}}" />)
-            </h3>
-            <p className="mt-0.5 font-secondary text-xs text-ink-muted">
-              {cw.nSeries} series cells · {cw.cableDropPct.toFixed(1)}% feeder drop at EOD
-            </p>
-          </div>
-          <StatusBadge status={cw.status} />
+      <VoltageEnvelopeChargerCard cw={cw} charger={result.charger} />
+    </div>
+  );
+}
+
+/** Combined Concept 1 Annotated Voltage Ruler Schematic + Concept 5 Diagnostic KPI Table Cards. */
+function VoltageEnvelopeChargerCard({
+  cw,
+  charger,
+}: {
+  cw: CalculationResult["cellWindow"];
+  charger: CalculationResult["charger"];
+}) {
+  const loadMargin = cw.vLoadEod - cw.vMinBus;
+  const floatMargin = cw.vFloatBank - cw.vMaxBus;
+  const boostMargin = cw.vBoostBank - cw.vMaxBus;
+  const overCount = (cw.floatExceedsMax ? 1 : 0) + (cw.boostExceedsMax ? 1 : 0);
+
+  const headerPillLabel = cw.eodFail
+    ? `FAIL · Load EOD ${loadMargin.toFixed(1)} V below Vmin`
+    : overCount > 0
+      ? `WARN · ${cw.boostExceedsMax ? `Boost +${boostMargin.toFixed(1)} V above Vmax` : `Float +${floatMargin.toFixed(1)} V above Vmax`}`
+      : "PASS · Within Window";
+
+  const pillTone = cw.eodFail
+    ? "border-[color-mix(in_srgb,var(--danger)_35%,var(--border))] bg-[color-mix(in_srgb,var(--danger)_10%,var(--surface))] text-[var(--danger)]"
+    : overCount > 0
+      ? "border-[color-mix(in_srgb,var(--amber)_40%,var(--border))] bg-[color-mix(in_srgb,var(--amber)_12%,var(--surface))] text-[var(--amber)]"
+      : "border-[color-mix(in_srgb,var(--pass-ink)_35%,var(--border))] bg-[color-mix(in_srgb,var(--pass-ink)_10%,var(--surface))] text-[var(--pass-ink)]";
+
+  // Nice axis range and major/minor tick steps across 48 V / 110 V / 125 V / 220 V systems.
+  const rawVals = [cw.vMinBus, cw.vMaxBus, cw.vLoadEod, cw.vEodBank, cw.vFloatBank, cw.vBoostBank];
+  const rawSpan = Math.max(10, Math.max(...rawVals) - Math.min(...rawVals));
+  const majorStep = rawSpan > 90 ? 20 : rawSpan > 35 ? 10 : 5;
+  const minorStep = majorStep === 20 ? 5 : majorStep === 10 ? 2 : 1;
+  const pad = Math.max(majorStep * 0.5, rawSpan * 0.08);
+  const axisMin = Math.floor((Math.min(...rawVals) - pad) / majorStep) * majorStep;
+  const axisMax = Math.ceil((Math.max(...rawVals) + pad) / majorStep) * majorStep;
+
+  const W = 880;
+  const H = 228;
+  const padL = 38;
+  const padR = 38;
+  const plotW = W - padL - padR;
+  const axisY = 128;
+  const bandTop = 62;
+  const xOf = (v: number) =>
+    padL + ((Math.min(axisMax, Math.max(axisMin, v)) - axisMin) / Math.max(1, axisMax - axisMin)) * plotW;
+
+  const xWinMin = xOf(cw.vMinBus);
+  const xWinMax = xOf(cw.vMaxBus);
+  const xRightEdge = xOf(axisMax);
+  const xLeftEdge = xOf(axisMin);
+
+  const majorTicks: number[] = [];
+  for (let v = axisMin; v <= axisMax + 1e-6; v += majorStep) majorTicks.push(Math.round(v));
+  const minorTicks: number[] = [];
+  for (let v = axisMin; v <= axisMax + 1e-6; v += minorStep) {
+    if (Math.round(v) % majorStep !== 0) minorTicks.push(Math.round(v));
+  }
+
+  // Clamp label centers so callouts never clip at left/right SVG margins.
+  const clampX = (x: number, halfW: number) => Math.min(W - padR - halfW + 16, Math.max(padL + halfW - 16, x));
+  const xLoad = xOf(cw.vLoadEod);
+  const xBank = xOf(cw.vEodBank);
+  const xFloat = xOf(cw.vFloatBank);
+  const xBoost = xOf(cw.vBoostBank);
+
+  const fontSans = '"Open Sans", "Google Sans", Arial, sans-serif';
+
+  // Ensure Charger bars share one scale and show margin vs governing criterion.
+  const chgMax = Math.max(
+    1,
+    charger.oem02C5.iDesignA,
+    charger.ieee946.iDesignA,
+    charger.selectedFrameA
+  );
+  const chgMarginA = charger.selectedFrameA - charger.governingDesignA;
+  const chgMarginPct =
+    charger.governingDesignA > 0 ? (chgMarginA / charger.governingDesignA) * 100 : 0;
+
+  // Compact horizontal spacing guard for top-row labels (Bank EOD vs Boost).
+  const bankLabelX = clampX(xBank, 68);
+  let boostLabelX = clampX(xBoost, 68);
+  if (Math.abs(boostLabelX - bankLabelX) < 145) {
+    boostLabelX = clampX(Math.max(xBoost, bankLabelX + 148), 68);
+  }
+  // Compact horizontal spacing guard for bottom-row labels (Load EOD vs Float).
+  const loadLabelX = clampX(xLoad, 76);
+  let floatLabelX = clampX(xFloat, 96);
+  if (Math.abs(floatLabelX - loadLabelX) < 168) {
+    floatLabelX = clampX(Math.max(xFloat, loadLabelX + 172), 96);
+  }
+
+  const hatchId = `ov-hatch-${cw.nSeries}-${Math.round(cw.vMaxBus)}`;
+  const uvHatchId = `uv-hatch-${cw.nSeries}-${Math.round(cw.vMinBus)}`;
+
+  return (
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
+      {/* Header Row */}
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3.5">
+        <div>
+          <h3 className="font-display text-[15px] font-bold tracking-[-0.01em] text-ink">
+            DC Bus Voltage Envelope &amp; Charger Adequacy
+          </h3>
+          <p className="mt-0.5 font-secondary text-xs text-ink-muted tabular-nums">
+            {cw.nSeries} series cells · {cw.cableDropPct.toFixed(1)}% feeder drop at EOD ({cw.cableDropV.toFixed(1)} V loss)
+          </p>
         </div>
-        <div className="pt-2 pb-1">
-          <div className="relative h-14 w-full">
-            <div className="absolute left-0 right-0 top-6 h-2 rounded-full bg-surface-elevated" />
-            <div
-              className="absolute top-5 h-4 rounded-[3px] border-y border-line-strong border-x-2 border-x-ink bg-surface-elevated"
-              style={{
-                left: `${vPct(cw.vMinBus)}%`,
-                width: `${Math.max(2, vPct(cw.vMaxBus) - vPct(cw.vMinBus))}%`,
-              }}
-            />
-            {[
-              { lbl: "Load EOD", v: cw.vLoadEod, c: cw.eodFail ? "var(--danger)" : "var(--pass-ink)", top: true },
-              { lbl: "Bank EOD", v: cw.vEodBank, c: "var(--ink)", top: false },
-              { lbl: "Float", v: cw.vFloatBank, c: cw.floatExceedsMax ? "var(--amber)" : "var(--ink)", top: true },
-              { lbl: "Boost", v: cw.vBoostBank, c: cw.boostExceedsMax ? "var(--danger)" : "var(--ink-muted)", top: false },
-            ].map((mk) => (
-              <div
-                key={mk.lbl}
-                className="absolute flex -translate-x-1/2 flex-col items-center"
-                style={{ left: `${Math.min(96, Math.max(4, vPct(mk.v)))}%`, top: mk.top ? "0px" : "22px" }}
-              >
-                {mk.top && (
-                  <span className="whitespace-nowrap font-secondary text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
-                    {mk.lbl} {mk.v.toFixed(1)}
-                  </span>
-                )}
-                <span className="h-3.5 w-2 rounded-[2px] border border-surface" style={{ backgroundColor: mk.c }} />
-                {!mk.top && (
-                  <span className="mt-0.5 whitespace-nowrap font-secondary text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
-                    {mk.lbl} {mk.v.toFixed(1)}
-                  </span>
-                )}
-              </div>
-            ))}
+        <span
+          className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--radius-pill)] border px-3 py-1 font-display text-[11px] font-bold tabular-nums ${pillTone}`}
+        >
+          {headerPillLabel}
+        </span>
+      </div>
+
+      {/* Concept 5 — 4 Border-Framed Diagnostic KPI Table Cards */}
+      <div className="mb-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="rounded-[var(--radius-control)] border border-line bg-surface-elevated/45 px-3.5 py-2.5">
+          <div className="font-display text-[11px] font-semibold text-ink-muted">Load EOD</div>
+          <div className="mt-0.5 font-display text-xl font-bold leading-tight text-ink tabular-nums">
+            {cw.vLoadEod.toFixed(1)} V
           </div>
-          <div className="mt-2 flex items-center justify-between font-secondary text-[10.5px] font-semibold text-ink-muted tabular-nums">
-            <span><MathSym tex="V_{\mathrm{min}}" /> = {cw.vMinBus.toFixed(1)} V</span>
-            <span><MathSym tex="V_{\mathrm{max}}" /> = {cw.vMaxBus.toFixed(1)} V</span>
+          <div
+            className="mt-1 font-secondary text-[11px] font-semibold tabular-nums"
+            style={{ color: cw.eodFail ? "var(--danger)" : "var(--pass-ink)" }}
+          >
+            {loadMargin >= 0 ? "+" : ""}{loadMargin.toFixed(1)} V margin · {cw.eodFail ? "FAIL" : "PASS"}
           </div>
         </div>
 
-        <div className="mt-4 border-t border-line pt-3.5">
-          <div className="mb-2.5 font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
+        <div className="rounded-[var(--radius-control)] border border-line bg-surface-elevated/45 px-3.5 py-2.5">
+          <div className="font-display text-[11px] font-semibold text-ink-muted">Bank EOD</div>
+          <div className="mt-0.5 font-display text-xl font-bold leading-tight text-ink tabular-nums">
+            {cw.vEodBank.toFixed(1)} V
+          </div>
+          <div className="mt-1 font-secondary text-[11px] font-medium text-ink-muted tabular-nums">
+            {cw.cableDropV.toFixed(1)} V feeder loss
+          </div>
+        </div>
+
+        <div className="rounded-[var(--radius-control)] border border-line bg-surface-elevated/45 px-3.5 py-2.5">
+          <div className="font-display text-[11px] font-semibold text-ink-muted">Float Charge</div>
+          <div className="mt-0.5 font-display text-xl font-bold leading-tight text-ink tabular-nums">
+            {cw.vFloatBank.toFixed(1)} V
+          </div>
+          <div
+            className="mt-1 font-secondary text-[11px] font-semibold tabular-nums"
+            style={{ color: cw.floatExceedsMax ? "var(--amber)" : "var(--pass-ink)" }}
+          >
+            {cw.floatExceedsMax
+              ? `+${floatMargin.toFixed(1)} V over Vmax · WARN`
+              : `${Math.abs(floatMargin).toFixed(1)} V below Vmax · PASS`}
+          </div>
+        </div>
+
+        <div className="rounded-[var(--radius-control)] border border-line bg-surface-elevated/45 px-3.5 py-2.5">
+          <div className="font-display text-[11px] font-semibold text-ink-muted">Boost Charge</div>
+          <div className="mt-0.5 font-display text-xl font-bold leading-tight text-ink tabular-nums">
+            {cw.vBoostBank.toFixed(1)} V
+          </div>
+          <div
+            className="mt-1 font-secondary text-[11px] font-semibold tabular-nums"
+            style={{ color: cw.boostExceedsMax ? "var(--danger)" : "var(--pass-ink)" }}
+          >
+            {cw.boostExceedsMax
+              ? `+${boostMargin.toFixed(1)} V over Vmax · WARN`
+              : `${Math.abs(boostMargin).toFixed(1)} V below Vmax · PASS`}
+          </div>
+        </div>
+      </div>
+
+      {/* Concept 1 — Dual-Band Annotated Voltage Envelope Ruler Schematic */}
+      <div className="w-full overflow-x-auto pb-1">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="h-auto w-full min-w-[600px] select-none"
+          role="img"
+          aria-label={`DC bus voltage envelope from ${axisMin} V to ${axisMax} V showing allowable window ${cw.vMinBus.toFixed(1)} to ${cw.vMaxBus.toFixed(1)} V`}
+          style={{ fontFamily: fontSans, fontVariantNumeric: "lining-nums tabular-nums" }}
+        >
+          <defs>
+            <pattern id={hatchId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="var(--amber)" fillOpacity="0.07" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--amber)" strokeOpacity="0.22" strokeWidth="1.5" />
+            </pattern>
+            <pattern id={uvHatchId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="8" height="8" fill="var(--danger)" fillOpacity="0.06" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--danger)" strokeOpacity="0.18" strokeWidth="1.5" />
+            </pattern>
+          </defs>
+
+          {/* Under-voltage zone (shown only when Load EOD falls under Vmin) */}
+          {cw.eodFail && xWinMin > xLeftEdge && (
+            <rect
+              x={xLeftEdge}
+              y={bandTop}
+              width={xWinMin - xLeftEdge}
+              height={axisY - bandTop}
+              fill={`url(#${uvHatchId})`}
+            />
+          )}
+
+          {/* Allowable Equipment Window (green shaded band) */}
+          <rect
+            x={xWinMin}
+            y={bandTop}
+            width={Math.max(2, xWinMax - xWinMin)}
+            height={axisY - bandTop}
+            fill="var(--pass-ink)"
+            fillOpacity="0.08"
+          />
+          <line x1={xWinMin} y1={bandTop} x2={xWinMin} y2={axisY} stroke="var(--pass-ink)" strokeWidth="2" strokeOpacity="0.55" />
+          <line x1={xWinMax} y1={bandTop} x2={xWinMax} y2={axisY} stroke="var(--pass-ink)" strokeWidth="2" strokeOpacity="0.55" />
+
+          {/* Over-Voltage Zone (> Vmax) */}
+          {xRightEdge > xWinMax && (
+            <>
+              <rect
+                x={xWinMax}
+                y={bandTop}
+                width={xRightEdge - xWinMax}
+                height={axisY - bandTop}
+                fill={`url(#${hatchId})`}
+              />
+              <text
+                x={(xWinMax + xRightEdge) / 2}
+                y={bandTop - 10}
+                textAnchor="middle"
+                fontSize="11.5"
+                fontWeight="700"
+                fill="var(--amber)"
+              >
+                {`Over-Voltage Zone (> ${cw.vMaxBus.toFixed(1)} V)`}
+              </text>
+            </>
+          )}
+
+          {/* Dimension bracket for Allowable Equipment Window */}
+          <line x1={xWinMin} y1={34} x2={xWinMax} y2={34} stroke="var(--ink-muted)" strokeWidth="1.2" />
+          <line x1={xWinMin} y1={28} x2={xWinMin} y2={40} stroke="var(--ink-muted)" strokeWidth="1.2" />
+          <line x1={xWinMax} y1={28} x2={xWinMax} y2={40} stroke="var(--ink-muted)" strokeWidth="1.2" />
+          <text
+            x={clampX((xWinMin + xWinMax) / 2, 132)}
+            y={22}
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            {`Allowable Equipment Window: ${cw.vMinBus.toFixed(1)} V – ${cw.vMaxBus.toFixed(1)} V (Vmin – Vmax)`}
+          </text>
+
+          {/* Horizontal ruler axis */}
+          <line x1={xLeftEdge} y1={axisY} x2={xRightEdge} y2={axisY} stroke="var(--border-strong)" strokeWidth="1.5" />
+          {minorTicks.map((v) => {
+            const tx = xOf(v);
+            return <line key={`mn-${v}`} x1={tx} y1={axisY} x2={tx} y2={axisY + 5} stroke="var(--border-strong)" strokeWidth="1" />;
+          })}
+          {majorTicks.map((v) => {
+            const tx = xOf(v);
+            return (
+              <g key={`mj-${v}`}>
+                <line x1={tx} y1={axisY} x2={tx} y2={axisY + 9} stroke="var(--ink-muted)" strokeWidth="1.2" />
+                <text x={tx} y={axisY + 23} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--ink-muted)">
+                  {`${v} V`}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Top Callout: Bank EOD */}
+          <g>
+            <line x1={xBank} y1={axisY} x2={xBank} y2={100} stroke="var(--ink)" strokeWidth="1.6" />
+            {Math.abs(bankLabelX - xBank) > 4 && (
+              <line x1={xBank} y1={100} x2={bankLabelX} y2={100} stroke="var(--ink)" strokeWidth="1.1" strokeOpacity="0.6" />
+            )}
+            <circle cx={xBank} cy={axisY} r="5.5" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />
+            <text x={bankLabelX} y={79} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)">
+              {`Bank EOD: ${cw.vEodBank.toFixed(1)} V`}
+            </text>
+            <text x={bankLabelX} y={94} textAnchor="middle" fontSize="10.5" fontWeight="500" fill="var(--ink-muted)">
+              {`includes +${cw.cableDropV.toFixed(1)} V cable drop`}
+            </text>
+          </g>
+
+          {/* Top Callout: Boost */}
+          <g>
+            <line
+              x1={xBoost}
+              y1={axisY}
+              x2={xBoost}
+              y2={100}
+              stroke={cw.boostExceedsMax ? "var(--danger)" : "var(--ink-muted)"}
+              strokeWidth="1.6"
+            />
+            {Math.abs(boostLabelX - xBoost) > 4 && (
+              <line
+                x1={xBoost}
+                y1={100}
+                x2={boostLabelX}
+                y2={100}
+                stroke={cw.boostExceedsMax ? "var(--danger)" : "var(--ink-muted)"}
+                strokeWidth="1.1"
+                strokeOpacity="0.6"
+              />
+            )}
+            <circle
+              cx={xBoost}
+              cy={axisY}
+              r="5.5"
+              fill={cw.boostExceedsMax ? "var(--danger)" : "var(--ink-muted)"}
+              stroke="var(--surface)"
+              strokeWidth="1.5"
+            />
+            <text
+              x={boostLabelX}
+              y={79}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill={cw.boostExceedsMax ? "var(--danger)" : "var(--ink)"}
+            >
+              {`Boost: ${cw.vBoostBank.toFixed(1)} V`}
+            </text>
+            <text
+              x={boostLabelX}
+              y={94}
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight="600"
+              fill={cw.boostExceedsMax ? "var(--danger)" : "var(--pass-ink)"}
+            >
+              {cw.boostExceedsMax
+                ? `+${boostMargin.toFixed(1)} V above Vmax`
+                : `${Math.abs(boostMargin).toFixed(1)} V below Vmax`}
+            </text>
+          </g>
+
+          {/* Bottom Callout: Load EOD */}
+          <g>
+            <line
+              x1={xLoad}
+              y1={axisY}
+              x2={xLoad}
+              y2={166}
+              stroke={cw.eodFail ? "var(--danger)" : "var(--pass-ink)"}
+              strokeWidth="1.6"
+            />
+            {Math.abs(loadLabelX - xLoad) > 4 && (
+              <line
+                x1={xLoad}
+                y1={166}
+                x2={loadLabelX}
+                y2={166}
+                stroke={cw.eodFail ? "var(--danger)" : "var(--pass-ink)"}
+                strokeWidth="1.1"
+                strokeOpacity="0.6"
+              />
+            )}
+            <circle
+              cx={xLoad}
+              cy={axisY}
+              r="5.5"
+              fill={cw.eodFail ? "var(--danger)" : "var(--pass-ink)"}
+              stroke="var(--surface)"
+              strokeWidth="1.5"
+            />
+            <text
+              x={loadLabelX}
+              y={184}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill={cw.eodFail ? "var(--danger)" : "var(--pass-ink)"}
+            >
+              {`Load EOD: ${cw.vLoadEod.toFixed(1)} V`}
+            </text>
+            <text
+              x={loadLabelX}
+              y={200}
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight="500"
+              fill={cw.eodFail ? "var(--danger)" : "var(--pass-ink)"}
+            >
+              {`${loadMargin >= 0 ? "+" : ""}${loadMargin.toFixed(1)} V ${loadMargin >= 0 ? "margin above Vmin" : "below Vmin"}`}
+            </text>
+          </g>
+
+          {/* Bottom Callout: Float */}
+          <g>
+            <line
+              x1={xFloat}
+              y1={axisY}
+              x2={xFloat}
+              y2={166}
+              stroke={cw.floatExceedsMax ? "var(--amber)" : "var(--ink)"}
+              strokeWidth="1.6"
+            />
+            {Math.abs(floatLabelX - xFloat) > 4 && (
+              <line
+                x1={xFloat}
+                y1={166}
+                x2={floatLabelX}
+                y2={166}
+                stroke={cw.floatExceedsMax ? "var(--amber)" : "var(--ink)"}
+                strokeWidth="1.1"
+                strokeOpacity="0.6"
+              />
+            )}
+            <circle
+              cx={xFloat}
+              cy={axisY}
+              r="5.5"
+              fill={cw.floatExceedsMax ? "var(--amber)" : "var(--ink)"}
+              stroke="var(--surface)"
+              strokeWidth="1.5"
+            />
+            <text
+              x={floatLabelX}
+              y={184}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill={cw.floatExceedsMax ? "var(--amber)" : "var(--ink)"}
+            >
+              {`Float: ${cw.vFloatBank.toFixed(1)} V`}
+            </text>
+            <text
+              x={floatLabelX}
+              y={200}
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight="500"
+              fill={cw.floatExceedsMax ? "var(--amber)" : "var(--pass-ink)"}
+            >
+              {cw.floatExceedsMax
+                ? `+${floatMargin.toFixed(1)} V above Vmax${cw.needDropperDiodes ? " (check Vdrop diode)" : ""}`
+                : `${Math.abs(floatMargin).toFixed(1)} V below Vmax`}
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      {/* Concept 1 — Charger Sizing Comparison (A DC) */}
+      <div className="mt-4 border-t border-line pt-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h4 className="font-display text-xs font-bold tracking-[0.02em] text-ink">
             Charger Sizing Comparison (A DC)
-          </div>
-          <div className="space-y-2 text-[11px] tabular-nums">
-            {[
-              { label: <>OEM <MathSym tex="0.2 \times C" /></>, key: "oem", val: result.charger.oem02C5.iDesignA, color: "var(--border-strong)" },
-              { label: "IEEE 946", key: "ieee", val: result.charger.ieee946.iDesignA, color: "var(--pass-ink)" },
-              { label: "Selected Frame", key: "sel", val: result.charger.selectedFrameA, color: "var(--ink)" },
-            ].map((row) => (
-              <div key={row.key} className="flex items-center gap-2.5">
-                <span className="w-24 shrink-0 font-display font-semibold text-ink-muted">{row.label}</span>
-                <div className="h-3.5 flex-1 overflow-hidden rounded-[4px] bg-surface-elevated">
-                  <div
-                    className="h-full rounded-[4px]"
-                    style={{ width: `${Math.max(6, (row.val / chgMax) * 100)}%`, backgroundColor: row.color }}
-                  />
-                </div>
-                <span className="w-16 shrink-0 text-right font-secondary font-bold text-ink">{row.val.toFixed(1)} A</span>
+          </h4>
+          <span className="font-secondary text-[11px] text-ink-muted tabular-nums">
+            Governing: <strong className="text-ink">{charger.governingMethod}</strong> ({charger.governingDesignA.toFixed(1)} A)
+          </span>
+        </div>
+        <div className="space-y-2.5 text-xs tabular-nums">
+          {[
+            {
+              key: "ieee",
+              label: "IEEE 946 Minimum",
+              val: charger.ieee946.iDesignA,
+              color: "var(--pass-ink)",
+              opacity: 0.78,
+            },
+            {
+              key: "oem",
+              label: <>OEM <MathSym tex="0.2 \times C_5" /></>,
+              val: charger.oem02C5.iDesignA,
+              color: "var(--border-strong)",
+              opacity: 1,
+            },
+            {
+              key: "sel",
+              label: "Selected Charger Frame",
+              val: charger.selectedFrameA,
+              color: "var(--ink)",
+              opacity: 1,
+              badge: true,
+            },
+          ].map((row) => (
+            <div key={row.key} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+              <span className="w-40 shrink-0 font-display font-medium text-ink-muted">
+                {row.label}
+              </span>
+              <div className="h-3.5 min-w-[120px] flex-1 overflow-hidden rounded-full bg-surface-elevated">
+                <div
+                  className="h-full rounded-full motion-safe:transition-[width]"
+                  style={{
+                    width: `${Math.max(5, Math.min(100, (row.val / chgMax) * 100))}%`,
+                    backgroundColor: row.color,
+                    opacity: row.opacity,
+                  }}
+                />
               </div>
-            ))}
-          </div>
+              <div className="flex shrink-0 items-center justify-end gap-2">
+                <span className="w-16 text-right font-secondary text-xs font-bold text-ink">
+                  {row.val.toFixed(1)} A
+                </span>
+                {row.badge && (
+                  <span
+                    className={`whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 py-0.5 font-secondary text-[11px] font-semibold ${
+                      chgMarginA >= 0
+                        ? "border-line bg-surface-elevated text-ink"
+                        : "border-[color-mix(in_srgb,var(--danger)_35%,var(--border))] bg-[color-mix(in_srgb,var(--danger)_10%,var(--surface))] text-[var(--danger)]"
+                    }`}
+                  >
+                    {chgMarginA >= 0 ? "+" : ""}{chgMarginA.toFixed(1)} A / {chgMarginPct >= 0 ? "+" : ""}{chgMarginPct.toFixed(1)}% margin
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
