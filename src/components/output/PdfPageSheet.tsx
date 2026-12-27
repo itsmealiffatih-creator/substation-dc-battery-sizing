@@ -54,19 +54,19 @@ export function PdfPageToolbar({
 }) {
   const dims = getPageDimensionsMm(config);
   return (
-    <div className="no-print mx-auto mb-6 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[#D1D5DB] bg-white px-4 py-2.5 text-xs shadow-sm">
+    <div className="no-print mx-auto mb-6 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 rounded-[4px] border border-line-strong bg-surface px-4 py-2.5 text-xs">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="font-bold uppercase tracking-[0.04em] text-[#111827]">
+        <span className="font-bold uppercase tracking-[0.04em] text-ink">
           Page Setup
         </span>
 
-        <label className="inline-flex items-center gap-1.5 text-[#374151]">
+        <label className="inline-flex items-center gap-1.5 text-ink-muted">
           <span className="font-semibold">Size</span>
           <select
             aria-label="PDF page size"
             value={config.size}
             onChange={(e) => onChange({ ...config, size: e.target.value as PdfPageSizeId })}
-            className="rounded-[4px] border border-[#D1D5DB] bg-white px-2 py-1 text-xs font-semibold text-[#111827] focus:border-[#015EEA] focus:outline-none"
+            className="rounded-[4px] border border-line-strong bg-surface px-2 py-1 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
           >
             {(Object.keys(PDF_PAGE_SIZES) as PdfPageSizeId[]).map((k) => (
               <option key={k} value={k}>
@@ -79,17 +79,17 @@ export function PdfPageToolbar({
         <div
           role="group"
           aria-label="Page orientation"
-          className="inline-flex rounded-[4px] border border-[#D1D5DB] bg-[#F9FAFB] p-0.5"
+          className="inline-flex rounded-[4px] border border-line-strong bg-surface-elevated p-0.5"
         >
           {(["portrait", "landscape"] as PdfOrientation[]).map((ori) => (
             <button
               key={ori}
               type="button"
               onClick={() => onChange({ ...config, orientation: ori })}
-              className={`cursor-pointer rounded-[3px] px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
+              className={`cursor-pointer rounded-[3px] px-2.5 py-1 text-[11px] font-semibold capitalize ${
                 config.orientation === ori
-                  ? "bg-[#111827] text-white"
-                  : "text-[#374151] hover:bg-white"
+                  ? "bg-ink text-canvas"
+                  : "text-ink-muted hover:bg-surface"
               }`}
             >
               {ori}
@@ -97,13 +97,13 @@ export function PdfPageToolbar({
           ))}
         </div>
 
-        <label className="inline-flex items-center gap-1.5 text-[#374151]">
+        <label className="inline-flex items-center gap-1.5 text-ink-muted">
           <span className="font-semibold">Margin</span>
           <select
             aria-label="PDF page margin"
             value={config.margin}
             onChange={(e) => onChange({ ...config, margin: e.target.value as PdfMarginPreset })}
-            className="rounded-[4px] border border-[#D1D5DB] bg-white px-2 py-1 text-xs font-semibold text-[#111827] focus:border-[#015EEA] focus:outline-none"
+            className="rounded-[4px] border border-line-strong bg-surface px-2 py-1 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
           >
             {(Object.keys(PDF_MARGIN_MM) as PdfMarginPreset[]).map((k) => (
               <option key={k} value={k}>
@@ -113,13 +113,13 @@ export function PdfPageToolbar({
           </select>
         </label>
 
-        <label className="inline-flex items-center gap-1.5 text-[#374151]">
+        <label className="inline-flex items-center gap-1.5 text-ink-muted">
           <span className="font-semibold">Zoom</span>
           <select
             aria-label="PDF preview zoom"
             value={String(config.zoom)}
             onChange={(e) => onChange({ ...config, zoom: Number(e.target.value) })}
-            className="rounded-[4px] border border-[#D1D5DB] bg-white px-2 py-1 text-xs font-semibold text-[#111827] focus:border-[#015EEA] focus:outline-none"
+            className="rounded-[4px] border border-line-strong bg-surface px-2 py-1 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
           >
             <option value="0.75">75%</option>
             <option value="0.85">85%</option>
@@ -128,8 +128,8 @@ export function PdfPageToolbar({
         </label>
       </div>
 
-      <div className="flex items-center gap-2 text-[11px] text-[#4B5563] tabular-nums">
-        <span className="rounded-[3px] border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 font-semibold text-[#111827]">
+      <div className="flex items-center gap-2 text-[11px] text-ink-muted tabular-nums">
+        <span className="rounded-[3px] border border-line bg-surface-elevated px-2 py-0.5 font-semibold text-ink">
           {totalPages} {totalPages === 1 ? "page" : "pages"}
         </span>
         <span>
@@ -183,7 +183,7 @@ export function PdfPageSheet({
     <div className="mx-auto flex w-full flex-col items-center print:block">
       {/* Subtle desk label above each segregated page */}
       <div
-        className="no-print mb-1.5 flex w-full items-center justify-between px-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#6B7280] tabular-nums"
+        className="no-print mb-1.5 flex w-full items-center justify-between px-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-ink-muted tabular-nums"
         style={{ maxWidth: `calc(${widthMm}mm * ${config.zoom})` }}
       >
         <span>
@@ -197,7 +197,7 @@ export function PdfPageSheet({
 
       {/* Physical Sheet Container */}
       <article
-        className={`relative flex flex-col justify-between overflow-hidden border border-[#CBD5E1] bg-white shadow-[0_10px_28px_-10px_rgba(17,24,39,0.22)] print:m-0 print:min-h-0 print:w-full print:max-w-none print:overflow-visible print:border-0 print:p-0 print:shadow-none ${
+        className={`pdf-strict relative flex flex-col justify-between overflow-hidden border border-line-strong bg-surface shadow-[0_10px_28px_-10px_rgba(17,24,39,0.22)] print:m-0 print:min-h-0 print:w-full print:max-w-none print:overflow-visible print:border-0 print:p-0 print:shadow-none ${
           isLast ? "" : "print:break-after-page"
         }`}
         style={{
@@ -209,9 +209,9 @@ export function PdfPageSheet({
       >
         {/* Running Header (skipped on cover sheet) */}
         {!isCover && (
-          <header className="mb-5 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-[#111827] pb-1.5 text-[9.5px] font-bold uppercase tracking-[0.03em]">
-            <span className="truncate text-[#111827]">{headerLeft}</span>
-            <span className="shrink-0 text-[#015EEA]">{headerRight}</span>
+          <header className="mb-5 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-ink pb-1.5 text-[9.5px] font-bold uppercase tracking-[0.03em]">
+            <span className="truncate text-ink">{headerLeft}</span>
+            <span className="shrink-0 text-brand-bright">{headerRight}</span>
           </header>
         )}
 
@@ -220,9 +220,9 @@ export function PdfPageSheet({
 
         {/* Running Footer (skipped on cover sheet) */}
         {!isCover && (
-          <footer className="mt-6 flex items-baseline justify-between gap-4 border-t border-[#D1D5DB] pt-1.5 text-[9.5px] text-[#4B5563]">
+          <footer className="mt-6 flex items-baseline justify-between gap-4 border-t border-line-strong pt-1.5 text-[9.5px] text-ink-muted">
             <span className="truncate">{footerLeft}</span>
-            <span className="shrink-0 font-bold text-[#111827] tabular-nums">
+            <span className="shrink-0 font-bold text-ink tabular-nums">
               Page {pageNumber} of {totalPages}
             </span>
           </footer>

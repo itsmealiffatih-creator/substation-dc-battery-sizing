@@ -132,7 +132,7 @@ export default function OutputReportPage() {
 
   if (loading || !project) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-[#000000] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-ink sm:px-6 lg:px-8">
         Generating calculation output...
       </div>
     );
@@ -141,10 +141,10 @@ export default function OutputReportPage() {
   if (errorMsg || !result || !formal) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="border border-[#000000] bg-white p-6 text-sm text-[#000000]">
+        <div className="border border-ink bg-surface p-6 text-sm text-ink">
           <strong>Cannot render output:</strong> {errorMsg}
           <div className="mt-4">
-            <Link href={`/calculator/${project.id}`} className="font-semibold text-[#015EEA] underline">
+            <Link href={`/calculator/${project.id}`} className="font-semibold text-brand-bright underline">
               Return to Input &amp; Config
             </Link>
           </div>
@@ -199,35 +199,35 @@ export default function OutputReportPage() {
   ] as const;
 
   const revisionTable = (
-    <table className="w-full border-collapse text-center text-[11px] text-black">
+    <table className="w-full border-collapse text-center text-[11px] text-ink">
       <tbody>
         <tr>
-          <td className="h-9 border border-black" style={{ width: "18%" }} />
-          <td className="h-9 border border-black" style={{ width: "16%" }} />
-          <td className="h-9 border border-black" style={{ width: "22%" }} />
-          <td className="h-9 border border-black" style={{ width: "22%" }} />
-          <td className="h-9 border border-black" style={{ width: "22%" }} />
+          <td className="h-9 border border-ink" style={{ width: "18%" }} />
+          <td className="h-9 border border-ink" style={{ width: "16%" }} />
+          <td className="h-9 border border-ink" style={{ width: "22%" }} />
+          <td className="h-9 border border-ink" style={{ width: "22%" }} />
+          <td className="h-9 border border-ink" style={{ width: "22%" }} />
         </tr>
         <tr>
-          <td className="border border-black px-2 py-2 font-bold">
+          <td className="border border-ink px-2 py-2 font-bold">
             {project.meta.revision}
             <div className="text-[10px] font-normal italic">(Issued for {project.meta.purpose})</div>
           </td>
-          <td className="border border-black px-2 py-2 tabular-nums">{project.meta.date}</td>
-          <td className="border border-black px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
-          <td className="border border-black px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
-          <td className="border border-black px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
+          <td className="border border-ink px-2 py-2 tabular-nums">{project.meta.date}</td>
+          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
+          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
+          <td className="border border-ink px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
         </tr>
         <tr className="font-bold">
-          <td rowSpan={2} className="border border-black px-2 py-1.5 align-middle">Revision</td>
-          <td rowSpan={2} className="border border-black px-2 py-1.5 align-middle">Date</td>
-          <td className="border border-black px-2 py-1">Prepared By</td>
-          <td className="border border-black px-2 py-1">Checked By</td>
-          <td className="border border-black px-2 py-1">Approved By</td>
+          <td rowSpan={2} className="border border-ink px-2 py-1.5 align-middle">Revision</td>
+          <td rowSpan={2} className="border border-ink px-2 py-1.5 align-middle">Date</td>
+          <td className="border border-ink px-2 py-1">Prepared By</td>
+          <td className="border border-ink px-2 py-1">Checked By</td>
+          <td className="border border-ink px-2 py-1">Approved By</td>
         </tr>
         <tr className="font-bold">
-          <td colSpan={2} className="border border-black px-2 py-1">{project.meta.companyName}</td>
-          <td className="border border-black px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
+          <td colSpan={2} className="border border-ink px-2 py-1">{project.meta.companyName}</td>
+          <td className="border border-ink px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
         </tr>
       </tbody>
     </table>
@@ -235,8 +235,8 @@ export default function OutputReportPage() {
 
   return (
     <div
-      className={`w-full transition-colors ${
-        isPdf ? "min-h-screen bg-[#E5E7EB] pb-14 print:bg-white print:pb-0" : "bg-[#FAFAFA]"
+      className={`w-full ${
+        isPdf ? "min-h-screen bg-surface-elevated pb-14 print:bg-surface print:pb-0" : "bg-canvas"
       }`}
     >
       {isPdf && <PdfDynamicPrintStyle config={pdfConfig} />}
@@ -246,7 +246,7 @@ export default function OutputReportPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={`/calculator/${project.id}`}
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3.5 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-elevated"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Edit Inputs
@@ -255,16 +255,16 @@ export default function OutputReportPage() {
           <div
             role="group"
             aria-label="Output view mode"
-            className="inline-flex rounded-[4px] border border-[#D1D5DB] bg-white p-0.5"
+            className="inline-flex rounded-[4px] border border-line-strong bg-surface p-0.5"
           >
             <button
               type="button"
               onClick={() => setViewMode("engineering")}
               aria-pressed={viewMode === "engineering"}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold ${
                 viewMode === "engineering"
-                  ? "bg-[#015EEA] text-white"
-                  : "text-[#374151] hover:bg-[#F9FAFB]"
+                  ? "bg-brand text-on-brand"
+                  : "text-ink-muted hover:bg-surface-elevated"
               }`}
             >
               <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
@@ -274,10 +274,10 @@ export default function OutputReportPage() {
               type="button"
               onClick={() => setViewMode("pdf")}
               aria-pressed={viewMode === "pdf"}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold ${
                 viewMode === "pdf"
-                  ? "bg-[#000000] text-white"
-                  : "text-[#374151] hover:bg-[#F9FAFB]"
+                  ? "bg-ink text-canvas"
+                  : "text-ink-muted hover:bg-surface-elevated"
               }`}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -290,7 +290,7 @@ export default function OutputReportPage() {
           <button
             type="button"
             onClick={() => exportProjectJson(project)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-elevated"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             JSON
@@ -299,7 +299,7 @@ export default function OutputReportPage() {
             type="button"
             onClick={handleExcel}
             disabled={exportingXlsx}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#015EEA] bg-white px-3.5 py-2 text-xs font-semibold text-[#015EEA] hover:bg-[#E6F0FD] disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-brand bg-surface px-3.5 py-2 text-xs font-semibold text-brand-bright hover:bg-brand-light disabled:opacity-50"
           >
             {exportingXlsx ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -312,7 +312,7 @@ export default function OutputReportPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#000000] bg-white px-3.5 py-2 text-xs font-semibold text-[#000000] hover:bg-[#F9FAFB]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-ink bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-elevated"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print
@@ -322,7 +322,7 @@ export default function OutputReportPage() {
             type="button"
             onClick={handlePdf}
             disabled={exportingPdf}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#015EEA] px-4 py-2 text-xs font-semibold text-white hover:bg-[#014BC0] disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-brand px-4 py-2 text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
           >
             {exportingPdf ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -336,7 +336,7 @@ export default function OutputReportPage() {
 
       {pdfNotice && (
         <div className="no-print mx-auto mb-5 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="border border-[#000000] bg-white px-3.5 py-2 text-xs text-[#000000]">
+          <div className="border border-ink bg-surface px-3.5 py-2 text-xs text-ink">
             {pdfNotice}
           </div>
         </div>
@@ -356,7 +356,7 @@ export default function OutputReportPage() {
             />
           </div>
 
-          <div className="pdf-strict mx-auto flex w-full flex-col gap-9 px-4 sm:px-6 print:block print:gap-0 print:px-0">
+          <div className="mx-auto flex w-full flex-col gap-9 px-4 sm:px-6 print:block print:gap-0 print:px-0">
             {/* PAGE 1: COVER PAGE ONLY (NO TABLE OF CONTENTS) */}
             <PdfPageSheet
               pageNumber={1}
@@ -369,7 +369,7 @@ export default function OutputReportPage() {
               sheetLabel="Cover Page"
             >
               <div className="flex min-h-[242mm] flex-col justify-between">
-                <div className="grid grid-cols-[96px_1fr_132px] border-[1.5px] border-black">
+                <div className="grid grid-cols-[96px_1fr_132px] border-[1.5px] border-ink">
                   <div className="flex items-center justify-center p-3">
                     <img
                       src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
@@ -377,7 +377,7 @@ export default function OutputReportPage() {
                       className="h-10 w-auto max-w-[78px] object-contain"
                     />
                   </div>
-                  <div className="flex flex-col items-center justify-center border-x border-black p-3 text-center">
+                  <div className="flex flex-col items-center justify-center border-x border-ink p-3 text-center">
                     <div className="text-xs font-bold">Detail Engineering Design (DED)</div>
                     <div className="text-sm font-bold">{project.meta.projectName}</div>
                     <div className="pdf-blue text-xs font-bold">
@@ -394,20 +394,20 @@ export default function OutputReportPage() {
                     Stationary DC Battery &amp; Charger Sizing Calculation
                   </h1>
                   <div className="pdf-blue mt-3 text-lg font-bold">{project.meta.documentNo}</div>
-                  <div className="mt-6 inline-grid grid-cols-4 border-y-[1.5px] border-black text-xs">
+                  <div className="mt-6 inline-grid grid-cols-4 border-y-[1.5px] border-ink text-xs">
                     <div className="px-4 py-2 text-center">
                       <span className="pdf-blue block text-[9px] font-bold uppercase">Standard</span>
                       <strong>{result.standardLabel}</strong>
                     </div>
-                    <div className="border-l border-black px-4 py-2 text-center">
+                    <div className="border-l border-ink px-4 py-2 text-center">
                       <span className="pdf-blue block text-[9px] font-bold uppercase">Nominal DC</span>
                       <strong>{project.criteria.nominalVoltageV} V DC</strong>
                     </div>
-                    <div className="border-l border-black px-4 py-2 text-center">
+                    <div className="border-l border-ink px-4 py-2 text-center">
                       <span className="pdf-blue block text-[9px] font-bold uppercase">Selected Bank</span>
                       <strong>{result.selectedModelName}</strong>
                     </div>
-                    <div className="border-l border-black px-4 py-2 text-center">
+                    <div className="border-l border-ink px-4 py-2 text-center">
                       <span className="pdf-blue block text-[9px] font-bold uppercase">Status</span>
                       <strong className={result.overallStatus === "PASS" ? "pdf-blue" : ""}>
                         {result.overallStatus}
@@ -435,7 +435,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Table of Contents"
             >
-              <div className="mt-2 border-y-2 border-black px-3 py-6">
+              <div className="mt-2 border-y-2 border-ink px-3 py-6">
                 <div className="mb-5 text-center text-base font-bold tracking-[0.1em]">
                   TABLE OF CONTENTS
                 </div>
@@ -444,7 +444,7 @@ export default function OutputReportPage() {
                     <li key={num} className="flex items-baseline">
                       <span className="pdf-blue w-8 shrink-0 font-bold">{num}</span>
                       <span className="font-semibold">{lbl}</span>
-                      <span className="mx-2 flex-1 border-b border-dotted border-black" />
+                      <span className="mx-2 flex-1 border-b border-dotted border-ink" />
                       <span className="pdf-blue w-6 shrink-0 text-right font-bold tabular-nums">{pg}</span>
                     </li>
                   ))}
@@ -462,7 +462,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section I · Introduction & Scope"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">I.</span>INTRODUCTION &amp; SCOPE
               </h2>
               <div className="space-y-5 text-[11.5px] leading-relaxed">
@@ -478,7 +478,7 @@ export default function OutputReportPage() {
                   </p>
                   <div className="grid grid-cols-2 gap-2.5">
                     {formal.methodologySteps.map((s, i) => (
-                      <div key={i} className="border border-black border-l-[3px] border-l-[#015EEA] p-2.5 text-[11px] leading-snug">
+                      <div key={i} className="border border-ink border-l-[3px] border-l-brand p-2.5 text-[11px] leading-snug">
                         <strong className="pdf-blue mr-1">Step {i + 1}.</strong>
                         {s}
                       </div>
@@ -502,7 +502,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section II · Definitions"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">II.</span>DEFINITIONS
               </h2>
               <p className="mb-4 text-[11.5px] leading-relaxed">{narr.sec02}</p>
@@ -534,7 +534,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section III · Standards"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">III.</span>CODES, STANDARDS, AND SPECIFICATIONS
               </h2>
               <p className="mb-4 text-[11.5px] leading-relaxed">{narr.sec03}</p>
@@ -566,7 +566,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section IV · Design Criteria"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">IV.</span>TECHNICAL DATA &amp; DESIGN CRITERIA
               </h2>
               <p className="mb-4 text-[11px] leading-relaxed">{narr.sec04}</p>
@@ -635,7 +635,7 @@ export default function OutputReportPage() {
               >
                 {cIdx === 0 && (
                   <>
-                    <h2 className="mb-3 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+                    <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                       <span className="pdf-blue mr-2">V.</span>MATHEMATICAL FORMULATION
                     </h2>
                     <p className="mb-4 text-[11px] leading-relaxed">{narr.sec05}</p>
@@ -645,7 +645,7 @@ export default function OutputReportPage() {
                   {chunk.items.map((grp, localIdx) => {
                     const gNum = chunk.startIdx + localIdx + 1;
                     return (
-                      <div key={grp.number} className="border-l-[2.5px] border-l-[#015EEA] pl-3">
+                      <div key={grp.number} className="border-l-[2.5px] border-l-brand pl-3">
                         <h3 className="mb-1 text-xs font-bold">
                           <span className="pdf-blue mr-1">5.{gNum}.</span>
                           {grp.title}
@@ -654,7 +654,7 @@ export default function OutputReportPage() {
                           className="mb-2 text-[10.5px] leading-snug"
                           dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(grp.explanation) }}
                         />
-                        <div className="mb-2.5 border-y border-black px-3 py-2.5">
+                        <div className="mb-2.5 border-y border-ink px-3 py-2.5">
                           {grp.equations.map((tex, eIdx) => (
                             <div
                               key={eIdx}
@@ -695,7 +695,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VI · Expanded DC Load List"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">VI.</span>BAY-BY-BAY DC LOAD LIST &amp; DUTY CYCLE
               </h2>
               <p className="mb-3 text-[11px] leading-relaxed">{narr.sec06}</p>
@@ -780,7 +780,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VII · OEM Curves & Kt"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
               </h2>
               <p className="mb-4 text-[11px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec07) }} />
@@ -824,7 +824,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VIII · Sizing Worksheet"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">VIII.</span>MULTI-SECTION {result.standardLabel.toUpperCase()} WORKSHEET &amp; SELECTION
               </h2>
               <p className="mb-4 text-[11px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec08) }} />
@@ -868,7 +868,7 @@ export default function OutputReportPage() {
                   ))}
                 </tbody>
               </table>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y-[1.5px] border-black py-2 text-[11px] tabular-nums">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y-[1.5px] border-ink py-2 text-[11px] tabular-nums">
                 <span>
                   Uncorrected {result.uncorrectedSize.toFixed(2)} × <MathSym tex="T_f" /> {result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × <MathSym tex="K_d" /> {result.designMargin.toFixed(2)} × <MathSym tex="K_a" /> {result.agingFactor.toFixed(2)} = <strong className="pdf-blue">{result.correctedRequiredSize.toFixed(2)} {result.unitLabel}</strong>
                 </span>
@@ -888,7 +888,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section IX · Cell, Charger & Safety"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">IX.</span>CELL COUNT, VOLTAGE WINDOW, CHARGER &amp; SAFETY
               </h2>
               <p className="mb-4 text-[11px] leading-relaxed">
@@ -995,7 +995,7 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section X · Audit Log & Sign-Off"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-black pb-1.5 text-[15px] font-bold uppercase">
+              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
                 <span className="pdf-blue mr-2">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF
               </h2>
               <p className="mb-4 text-[11px] leading-relaxed">{narr.sec10}</p>
@@ -1008,7 +1008,7 @@ export default function OutputReportPage() {
                         ? "pdf-fail-box"
                         : f.severity === "WARN"
                           ? "pdf-warn-box"
-                          : "border border-black border-l-[3px] border-l-[#015EEA]"
+                          : "border border-ink border-l-[3px] border-l-brand"
                     }`}
                   >
                     <p className="m-0">

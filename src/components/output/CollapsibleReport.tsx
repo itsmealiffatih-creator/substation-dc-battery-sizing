@@ -113,27 +113,27 @@ export function ReportSection({
     <section
       id={id}
       className={`scroll-mt-24 ${breakAvoid ? "print-break-avoid" : ""} ${
-        isPdf ? "pt-1" : "border-b border-[#E5E7EB]/70 pb-8 last:border-b-0"
+        isPdf ? "pt-1" : "border-b border-line/70 pb-8 last:border-b-0"
       }`}
     >
       {isPdf ? (
-        <h2 className="mb-3.5 border-b-[1.5px] border-[#111827] pb-1.5 text-[15px] font-bold uppercase tracking-tight text-[#111827]">
+        <h2 className="mb-3.5 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase tracking-tight text-ink">
           <span className="sec-num">{numeral}</span>
           {title}
         </h2>
       ) : (
-        <h2 className="border-b-[1.5px] border-[#111827]">
+        <h2 className="border-b-[1.5px] border-ink">
           <button
             type="button"
             onClick={() => toggleSection(id)}
             aria-expanded={open}
-            className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xl font-bold uppercase tracking-tight text-[#111827] transition-colors hover:text-[#015EEA]"
+            className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xl font-bold uppercase tracking-tight text-ink hover:text-brand-bright"
           >
             <span>
               <span className="sec-num">{numeral}</span>
               {title}
             </span>
-            <span className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563] transition-colors group-hover:border-[#015EEA] group-hover:bg-[#E6F0FD] group-hover:text-[#015EEA]">
+            <span className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface-elevated text-ink-muted group-hover:border-brand group-hover:bg-brand-light group-hover:text-brand-bright">
               {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
             </span>
           </button>
@@ -162,23 +162,23 @@ export function ReportSubsection({
   const open = isSubOpen(id);
 
   const wrapperCls = accentLeft
-    ? `print-break-avoid border-l-[3px] border-l-[#015EEA] bg-white pl-5 ${isPdf ? "py-1" : "py-1.5"} ${className}`
+    ? `print-break-avoid border-l-[3px] border-l-brand bg-surface pl-5 ${isPdf ? "py-1" : "py-1.5"} ${className}`
     : `print-break-avoid ${className}`;
 
   return (
     <div className={wrapperCls}>
       {isPdf ? (
-        <h3 className="mb-2 text-[13px] font-bold text-[#111827]">{title}</h3>
+        <h3 className="mb-2 text-[13px] font-bold text-ink">{title}</h3>
       ) : (
-        <h3 className="text-base font-bold text-[#111827]">
+        <h3 className="text-base font-bold text-ink">
           <button
             type="button"
             onClick={() => toggleSub(id)}
             aria-expanded={open}
-            className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] py-1.5 text-left transition-colors hover:text-[#015EEA]"
+            className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] py-1.5 text-left hover:text-brand-bright"
           >
             <span className="flex items-baseline gap-2">{title}</span>
-            <span className="no-print inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[#6B7280] transition-colors group-hover:bg-[#E6F0FD] group-hover:text-[#015EEA]">
+            <span className="no-print inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-ink-muted group-hover:bg-brand-light group-hover:text-brand-bright">
               {open ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
             </span>
           </button>

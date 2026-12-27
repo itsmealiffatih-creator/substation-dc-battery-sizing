@@ -23,7 +23,7 @@ export function LatexFormulaSection({
   return (
     <ReportSection id={sectionId} numeral={sectionNumeral} title="MATHEMATICAL FORMULATION">
       {sectionIntro && (
-        <p className="mb-8 text-sm leading-relaxed text-[#374151]">{sectionIntro}</p>
+        <p className="mb-8 text-sm leading-relaxed text-ink-muted">{sectionIntro}</p>
       )}
       <div className="space-y-10">
         {groups.map((grp, gIdx) => {
@@ -35,17 +35,17 @@ export function LatexFormulaSection({
               accentLeft
               title={
                 <>
-                  <span className="text-sm font-bold tabular-nums text-[#015EEA]">{num}.</span>
+                  <span className="text-sm font-bold tabular-nums text-brand-bright">{num}.</span>
                   <span>{grp.title}</span>
                 </>
               }
             >
               <p
-                className="mb-4 text-sm leading-relaxed text-[#374151]"
+                className="mb-4 text-sm leading-relaxed text-ink-muted"
                 dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(grp.explanation) }}
               />
 
-              <div className="mb-4 border-y border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 overflow-x-auto overflow-y-hidden">
+              <div className="mb-4 border-y border-line bg-canvas px-4 py-3 overflow-x-auto overflow-y-hidden">
                 {grp.equations.map((tex, idx) => {
                   const html = katex.renderToString(tex, {
                     displayMode: true,
@@ -64,7 +64,7 @@ export function LatexFormulaSection({
 
               {grp.variables.length > 0 && (
                 <div>
-                  <div className="mb-2 text-xs font-bold uppercase tracking-[0.04em] text-[#4B5563]">
+                  <div className="mb-2 text-xs font-bold uppercase tracking-[0.04em] text-ink-muted">
                     Where:
                   </div>
                   <div className="latex-table-wrap">
@@ -86,14 +86,14 @@ export function LatexFormulaSection({
                           return (
                             <tr key={`${num}-v${vIdx}`}>
                               <td
-                                className="whitespace-nowrap font-medium text-[#111827]"
+                                className="whitespace-nowrap font-medium text-ink"
                                 dangerouslySetInnerHTML={{ __html: symHtml }}
                               />
                               <td
-                                className="text-[#374151]"
+                                className="text-ink-muted"
                                 dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(v.description) }}
                               />
-                              <td className="whitespace-nowrap text-right font-medium text-[#4B5563]">
+                              <td className="whitespace-nowrap text-right font-medium text-ink-muted">
                                 {v.unit}
                               </td>
                             </tr>
