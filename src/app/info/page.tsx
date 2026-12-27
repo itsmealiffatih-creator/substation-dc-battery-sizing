@@ -65,7 +65,7 @@ export default function InfoPage() {
               {META_PILLS.map((pill) => (
                 <span
                   key={pill}
-                  className="inline-flex items-center rounded-[var(--radius-pill)] border border-brand/25 bg-brand-light px-2.5 py-1 font-display text-[11px] font-semibold text-accent-bright"
+                  className="inline-flex items-center rounded-[var(--radius-pill)] border border-line bg-surface-elevated px-2.5 py-1 font-display text-[11px] font-semibold text-ink-muted"
                 >
                   {pill}
                 </span>
@@ -78,7 +78,7 @@ export default function InfoPage() {
       <div className="mx-auto w-full max-w-5xl space-y-10 px-4 py-8 sm:px-6 md:py-10 lg:px-8">
         {/* 01 — 8-Stage Visual Flowchart */}
         <section>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
             01 · Deterministic Pipeline
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.022em] text-ink sm:text-2xl">
@@ -105,8 +105,8 @@ export default function InfoPage() {
                       width={96}
                       height={72}
                       rx={8}
-                      fill={idx === 6 ? "var(--accent-soft)" : "var(--surface-elevated)"}
-                      stroke={idx === 6 ? "var(--accent-bright)" : "var(--border-strong)"}
+                      fill={idx === 6 ? "var(--surface)" : "var(--surface-elevated)"}
+                      stroke={idx === 6 ? "var(--ink)" : "var(--border-strong)"}
                       strokeWidth={idx === 6 ? 1.5 : 1}
                     />
                     <text
@@ -114,8 +114,8 @@ export default function InfoPage() {
                       y={30}
                       fontSize="10"
                       fontWeight="700"
-                      fontFamily="var(--font-mono, var(--ui-mono, monospace))"
-                      fill="var(--accent-bright)"
+                      fontFamily="var(--font-body)"
+                      fill="var(--ink-muted)"
                     >
                       0{st.n}
                     </text>
@@ -124,7 +124,7 @@ export default function InfoPage() {
                       y={50}
                       fontSize="12"
                       fontWeight="700"
-                      fontFamily="var(--font-primary, var(--ui-sans, sans-serif))"
+                      fontFamily="var(--font-primary)"
                       fill="var(--ink)"
                     >
                       {st.title}
@@ -133,7 +133,7 @@ export default function InfoPage() {
                       x={x + 10}
                       y={68}
                       fontSize="9.5"
-                      fontFamily="var(--font-mono, var(--ui-mono, monospace))"
+                      fontFamily="var(--font-body)"
                       fill="var(--ink-muted)"
                     >
                       {st.sub}
@@ -144,7 +144,7 @@ export default function InfoPage() {
                         y1={48}
                         x2={x + 109}
                         y2={48}
-                        stroke="var(--accent-bright)"
+                        stroke="var(--border-strong)"
                         strokeWidth="1.5"
                       />
                     )}
@@ -157,7 +157,7 @@ export default function InfoPage() {
 
         {/* 02 — IEEE 1115 vs IEEE 485 */}
         <section>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
             02 · Governing Standards
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.022em] text-ink sm:text-2xl">
@@ -215,7 +215,7 @@ export default function InfoPage() {
         {/* 03 — Normative Reference Tables */}
         <section className="space-y-5">
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+            <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
               03 · Lookup Constants
             </p>
             <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.022em] text-ink sm:text-2xl">
@@ -322,7 +322,7 @@ export default function InfoPage() {
 
         {/* 04 — Legacy Workbook Defect Audit */}
         <section>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
             04 · Quality Guardrails
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.022em] text-ink sm:text-2xl">
@@ -347,7 +347,7 @@ export default function InfoPage() {
                 <tbody className="font-secondary">
                   {DEFECT_LOG.map((d) => (
                     <tr key={d.id}>
-                      <td className="font-mono font-bold text-accent-bright">{d.id}</td>
+                      <td className="font-secondary font-bold text-ink tabular-nums">{d.id}</td>
                       <td className="font-display font-semibold text-ink">{d.sheet}</td>
                       <td className="text-ink-muted">{d.defect}</td>
                       <td className="text-ink">{d.fix}</td>
@@ -361,7 +361,7 @@ export default function InfoPage() {
 
         {/* 05 — Verified Official OEM Datasheet Catalog */}
         <section>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
             05 · Manufacturer Curves
           </p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.022em] text-ink sm:text-2xl">
@@ -392,7 +392,7 @@ export default function InfoPage() {
                     const count = Object.values(s.eodvTables).reduce((a, b) => a + b.length, 0);
                     return (
                       <tr key={s.id}>
-                        <td className="whitespace-nowrap font-display font-bold text-accent-bright">
+                        <td className="whitespace-nowrap font-display font-bold text-ink">
                           {s.manufacturer}
                         </td>
                         <td className="font-secondary text-ink">{s.series}</td>
@@ -413,8 +413,8 @@ export default function InfoPage() {
         </section>
 
         {/* 06 — Verification & Engineering Disclaimer */}
-        <section className="rounded-[var(--radius-card)] border border-line border-l-[3px] border-l-brand bg-surface-elevated p-5 sm:p-6">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <section className="rounded-[var(--radius-card)] border border-line bg-surface-elevated p-5 sm:p-6">
+          <p className="font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
             06 · Scope &amp; Sign-Off Limits
           </p>
           <h2 className="mt-1 mb-2 font-display text-lg font-bold text-ink">
@@ -437,7 +437,7 @@ export default function InfoPage() {
         {/* 07 — Privacy & Attribution */}
         <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5 font-secondary text-xs leading-relaxed text-ink-muted">
           <p className="font-display text-sm font-bold text-ink">
-            <span className="mr-2 font-mono text-xs text-accent-bright">07</span>
+            <span className="mr-2 font-secondary text-xs text-ink-muted tabular-nums">07</span>
             Local data privacy &amp; attribution
           </p>
           <p className="mt-1.5 max-w-3xl">

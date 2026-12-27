@@ -151,7 +151,7 @@ export function Step3LoadList({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3.5">
         <div>
-          <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
             Step 03 of 06
           </p>
           <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
@@ -176,7 +176,7 @@ export function Step3LoadList({
             type="button"
             onClick={addPeriod}
             disabled={periods.length >= 10}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-brand/35 bg-brand-light px-2.5 py-1 font-display text-xs font-semibold text-accent-bright transition-colors hover:bg-brand hover:text-on-brand btn-press disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-line bg-surface px-2.5 py-1 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong btn-press disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add Period</span>
@@ -189,11 +189,11 @@ export function Step3LoadList({
               className="rounded-[var(--radius-control)] border border-line bg-surface p-3"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-accent-bright">{p.code}</span>
+                <span className="font-secondary text-xs font-bold text-ink tabular-nums">{p.code}</span>
                 <select
                   value={p.category}
                   onChange={(e) => updatePeriod(p.id, { category: e.target.value as PeriodCategory })}
-                  className="rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 font-secondary text-[11px] text-ink focus:border-accent-bright focus:outline-none"
+                  className="rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 font-secondary text-[11px] text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="momentary">Momentary</option>
                   <option value="non_continuous">Non-continuous</option>
@@ -299,7 +299,7 @@ export function Step3LoadList({
         <button
           type="button"
           onClick={() => setPresetOpen((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-brand/35 bg-brand-light px-3.5 py-2 font-display text-xs font-semibold text-accent-bright transition-colors hover:bg-brand hover:text-on-brand btn-press"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong btn-press"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add Substation Bay Preset</span>
@@ -318,7 +318,7 @@ export function Step3LoadList({
       </div>
 
       {presetOpen && (
-        <div className="grid grid-cols-1 gap-2 rounded-[var(--radius-card)] border border-brand/35 bg-surface-elevated p-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 rounded-[var(--radius-card)] border border-line bg-surface-elevated p-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {BAY_PRESETS.map((bp) => (
             <button
               key={bp.key}
@@ -332,9 +332,9 @@ export function Step3LoadList({
                 onChange({ ...project, bayGroups: [...project.bayGroups, bay] });
                 setPresetOpen(false);
               }}
-              className="cursor-pointer rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5 text-left text-xs transition-colors hover:border-brand/40 hover:bg-brand-light/60 btn-press"
+              className="cursor-pointer rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5 text-left text-xs transition-colors hover:border-border-strong hover:bg-surface-elevated btn-press"
             >
-              <span className="font-mono font-bold text-accent-bright">{bp.code}</span>{" "}
+              <span className="font-secondary font-bold text-ink tabular-nums">{bp.code}</span>{" "}
               <span className="font-display font-semibold text-ink">{bp.name}</span>
               <span className="mt-0.5 block font-secondary text-[11px] text-ink-muted">
                 {bp.section} · default {bp.defaultBayQty} bay(s)
@@ -423,14 +423,14 @@ export function Step3LoadList({
                         value={bay.code}
                         onChange={(e) => updateBay(bay.id, (b) => ({ ...b, code: e.target.value }))}
                         aria-label="Bay code"
-                        className="w-16 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2 py-1 font-mono text-xs font-bold text-accent-bright focus:border-accent-bright focus:outline-none"
+                        className="w-16 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2 py-1 font-secondary text-xs font-bold text-ink tabular-nums focus:border-ink focus:outline-none"
                       />
                       <input
                         type="text"
                         value={bay.name}
                         onChange={(e) => updateBay(bay.id, (b) => ({ ...b, name: e.target.value }))}
                         aria-label="Bay name"
-                        className="w-60 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2.5 py-1 font-display text-xs font-semibold text-ink focus:border-accent-bright focus:outline-none"
+                        className="w-60 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2.5 py-1 font-display text-xs font-semibold text-ink focus:border-ink focus:outline-none"
                       />
                       <label className="flex items-center gap-1.5 font-display text-xs font-semibold text-ink-muted">
                         <span>Bays:</span>
@@ -444,7 +444,7 @@ export function Step3LoadList({
                               bayQty: Math.max(1, Math.round(Number(e.target.value) || 1)),
                             }))
                           }
-                          className="w-14 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2 py-1 text-right font-mono text-xs font-bold text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                          className="w-14 rounded-[var(--radius-control)] border border-border-strong bg-surface px-2 py-1 text-right font-secondary text-xs font-bold text-ink tabular-nums focus:border-ink focus:outline-none"
                         />
                       </label>
                     </div>
@@ -513,7 +513,7 @@ export function Step3LoadList({
                                       inputMode: item.inputMode === "watts" ? "amps" : "watts",
                                     })
                                   }
-                                  className="cursor-pointer rounded-[var(--radius-control)] border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-[10.5px] font-bold text-ink transition-colors hover:border-brand hover:text-accent-bright btn-press"
+                                  className="cursor-pointer rounded-[var(--radius-control)] border border-border-strong bg-surface-elevated px-2 py-0.5 font-secondary text-[10.5px] font-bold text-ink transition-colors hover:border-ink btn-press"
                                 >
                                   {item.inputMode === "watts" ? "W" : "A"}
                                 </button>
@@ -526,7 +526,7 @@ export function Step3LoadList({
                                     step={1}
                                     value={item.unitWatts}
                                     onChange={(e) => updateItem({ unitWatts: Number(e.target.value) || 0 })}
-                                    className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                                    className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                                   />
                                 ) : (
                                   <input
@@ -535,7 +535,7 @@ export function Step3LoadList({
                                     step={0.01}
                                     value={item.directAmps}
                                     onChange={(e) => updateItem({ directAmps: Number(e.target.value) || 0 })}
-                                    className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                                    className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                                   />
                                 )}
                               </td>
@@ -545,10 +545,10 @@ export function Step3LoadList({
                                   min={1}
                                   value={item.voltageV}
                                   onChange={(e) => updateItem({ voltageV: Math.max(1, Number(e.target.value) || vn) })}
-                                  className="w-16 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                                  className="w-16 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-1 text-right font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                                 />
                               </td>
-                              <td className="px-2 py-1.5 text-right font-mono font-semibold text-ink tabular-nums">
+                              <td className="px-2 py-1.5 text-right font-secondary font-semibold text-ink tabular-nums">
                                 {unitI.toFixed(2)}
                               </td>
                               {periods.map((p) => (
@@ -566,7 +566,7 @@ export function Step3LoadList({
                                         },
                                       })
                                     }
-                                    className="w-12 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-1 py-1 text-center font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                                    className="w-12 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-1 py-1 text-center font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                                   />
                                 </td>
                               ))}

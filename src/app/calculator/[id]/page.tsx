@@ -198,8 +198,8 @@ export default function CalculatorPage() {
                   }`}
                 >
                   <span
-                    className={`font-mono text-[11px] font-bold tabular-nums ${
-                      isActive ? "text-on-brand" : "text-accent-bright"
+                    className={`font-secondary text-[11px] font-bold tabular-nums ${
+                      isActive ? "text-on-brand" : "text-ink-muted"
                     }`}
                   >
                     0{st.num}
@@ -214,7 +214,7 @@ export default function CalculatorPage() {
             onClick={() => setExpandAll((v) => !v)}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 font-display text-xs font-semibold transition-colors btn-press ${
               expandAll
-                ? "border-brand/35 bg-brand-light text-accent-bright"
+                ? "border-border-strong bg-surface-elevated text-ink"
                 : "border-line bg-surface-elevated text-ink-muted hover:border-border-strong hover:text-ink"
             }`}
           >
@@ -225,7 +225,7 @@ export default function CalculatorPage() {
 
         {/* Main Split Grid: Step Panel + Sticky Live Calculation Rail */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_296px]">
-          <div className="space-y-8 rounded-[var(--radius-card)] border border-line border-t-2 border-t-brand bg-surface p-5 sm:p-6">
+          <div className="space-y-8 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
             {(expandAll || activeStep === 1) && <Step1Project project={project} onChange={handleProjectChange} />}
             {(expandAll || activeStep === 2) && <Step2Criteria project={project} onChange={handleProjectChange} />}
             {(expandAll || activeStep === 3) && <Step3LoadList project={project} onChange={handleProjectChange} />}

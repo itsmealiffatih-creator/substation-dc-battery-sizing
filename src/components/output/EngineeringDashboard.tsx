@@ -48,7 +48,7 @@ export function DashboardKpiStrip({
   const utilClamped = Math.min(100, Math.max(0, result.utilizationPct));
   const barColor =
     result.sizingStatus === "PASS"
-      ? "var(--accent-bright)"
+      ? "var(--ink)"
       : result.sizingStatus === "WARN"
         ? "var(--amber)"
         : "var(--danger)";
@@ -58,20 +58,20 @@ export function DashboardKpiStrip({
       <button
         type="button"
         onClick={() => onNavigate("sizing")}
-        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-brand/35 card-lift btn-press"
+        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-border-strong card-lift btn-press"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
             Selected Bank
           </span>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-brand/20 bg-brand-light text-accent-bright">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted">
             <BatteryCharging className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
-        <div className="mt-2.5 truncate font-display text-base font-bold text-ink transition-colors group-hover:text-accent-bright">
+        <div className="mt-2.5 truncate font-display text-base font-bold text-ink">
           {result.selectedModelName}
         </div>
-        <div className="mt-1 flex items-baseline justify-between font-mono text-xs text-ink-muted tabular-nums">
+        <div className="mt-1 flex items-baseline justify-between font-secondary text-xs text-ink-muted tabular-nums">
           <span>
             {result.curveMode === "rt_amps_per_plate"
               ? `${result.selectedPosPlates} pos. plates`
@@ -90,22 +90,22 @@ export function DashboardKpiStrip({
       <button
         type="button"
         onClick={() => onNavigate("sizing")}
-        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-brand/35 card-lift btn-press"
+        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-border-strong card-lift btn-press"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
             Required Size
           </span>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-accent-bright">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted">
             <Activity className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
-        <div className="mt-2.5 font-mono text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums transition-colors group-hover:text-accent-bright">
+        <div className="mt-2.5 font-display text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums">
           {result.correctedRequiredSize.toFixed(1)}{" "}
-          <span className="font-mono text-xs font-semibold text-ink-muted">{result.unitLabel}</span>
+          <span className="font-secondary text-xs font-semibold text-ink-muted">{result.unitLabel}</span>
         </div>
-        <div className="mt-2.5 font-mono text-[11px] text-ink-muted tabular-nums">
-          Controlling: <strong className="text-accent-bright">S{result.controllingSection}</strong> · Peak{" "}
+        <div className="mt-2.5 font-secondary text-[11px] text-ink-muted tabular-nums">
+          Controlling: <strong className="text-ink">S{result.controllingSection}</strong> · Peak{" "}
           {result.peakAmps.toFixed(1)} A
         </div>
       </button>
@@ -113,23 +113,23 @@ export function DashboardKpiStrip({
       <button
         type="button"
         onClick={() => onNavigate("equipment")}
-        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-brand/35 card-lift btn-press"
+        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-border-strong card-lift btn-press"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
             Cell Window
           </span>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-accent-bright">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted">
             <Cpu className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
-        <div className="mt-2.5 font-mono text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums transition-colors group-hover:text-accent-bright">
+        <div className="mt-2.5 font-display text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums">
           {result.cellWindow.nSeries}
-          <span className="ml-1 font-mono text-xs font-semibold text-ink-muted">
+          <span className="ml-1 font-secondary text-xs font-semibold text-ink-muted">
             + {result.cellWindow.nSparePerBank} sp
           </span>
         </div>
-        <div className="mt-2.5 font-mono text-[11px] text-ink-muted tabular-nums">
+        <div className="mt-2.5 font-secondary text-[11px] text-ink-muted tabular-nums">
           EOD {result.cellWindow.vLoadEod.toFixed(1)} V ·{" "}
           {result.cellWindow.needDropperDiodes
             ? `~${result.cellWindow.dropperDiodesEst} diode stg`
@@ -140,19 +140,19 @@ export function DashboardKpiStrip({
       <button
         type="button"
         onClick={() => onNavigate("equipment")}
-        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-brand/35 card-lift btn-press"
+        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-border-strong card-lift btn-press"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
             Charger Frame
           </span>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-accent-bright">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted">
             <Zap className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
-        <div className="mt-2.5 font-mono text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums transition-colors group-hover:text-accent-bright">
+        <div className="mt-2.5 font-display text-2xl font-bold leading-none tracking-[-0.025em] text-ink tabular-nums">
           {result.charger.selectedFrameA}
-          <span className="ml-1 font-mono text-xs font-semibold text-ink-muted">A DC</span>
+          <span className="ml-1 font-secondary text-xs font-semibold text-ink-muted">A DC</span>
         </div>
         <div className="mt-2.5 truncate font-secondary text-[11px] text-ink-muted">
           {result.charger.governingMethod} · {result.charger.redundancy}
@@ -162,20 +162,20 @@ export function DashboardKpiStrip({
       <button
         type="button"
         onClick={() => onNavigate("audit")}
-        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-brand/35 card-lift btn-press"
+        className="group flex cursor-pointer flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-all hover:border-border-strong card-lift btn-press"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="font-display text-[11px] font-bold uppercase tracking-[0.07em] text-ink-muted">
             Compliance
           </span>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-accent-bright">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
         <div className="mt-2.5">
           <StatusBadge status={result.overallStatus} />
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tabular-nums">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 font-secondary text-[11px] font-semibold tabular-nums">
           <span className={failCount > 0 ? "text-fail-fg" : "text-ink-muted"}>{failCount} FAIL</span>
           <span className={warnCount > 0 ? "text-warn-fg" : "text-ink-muted"}>{warnCount} WARN</span>
           <span className="text-ink-muted">{infoCount} INFO</span>
@@ -234,7 +234,7 @@ export function DashboardVisuals({
             </p>
           </div>
           {activeSec && (
-            <span className="rounded-[var(--radius-pill)] border border-brand/30 bg-brand-light px-2.5 py-0.5 font-mono text-[11px] font-bold text-accent-bright tabular-nums">
+            <span className="rounded-[var(--radius-pill)] border border-line bg-surface-elevated px-2.5 py-0.5 font-secondary text-[11px] font-bold text-ink tabular-nums">
               S{activeSec.section} · {activeSec.subtotal.toFixed(2)} {result.unitLabel}
             </span>
           )}
@@ -250,11 +250,11 @@ export function DashboardVisuals({
                 onMouseEnter={() => setHoveredSec(sec.section)}
                 onMouseLeave={() => setHoveredSec(null)}
                 onClick={() => onJumpToTab("sizing")}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-control)] py-0.5 text-left font-mono text-xs tabular-nums transition-colors hover:bg-surface-elevated/60"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-control)] py-0.5 text-left font-secondary text-xs tabular-nums transition-colors hover:bg-surface-elevated/60"
               >
                 <span
                   className={`w-10 shrink-0 font-bold ${
-                    sec.isControlling ? "text-accent-bright" : "text-ink-muted"
+                    sec.isControlling ? "text-ink" : "text-ink-muted"
                   }`}
                 >
                   S{sec.section}
@@ -266,9 +266,9 @@ export function DashboardVisuals({
                     style={{
                       width: `${Math.max(8, pct)}%`,
                       backgroundColor: sec.isControlling
-                        ? "var(--accent)"
+                        ? "var(--ink)"
                         : isHighlighted
-                          ? "var(--accent-bright)"
+                          ? "var(--ink-muted)"
                           : "var(--border-strong)",
                     }}
                   />
@@ -315,7 +315,7 @@ export function DashboardVisuals({
           <div className="relative h-14 w-full">
             <div className="absolute left-0 right-0 top-6 h-2 rounded-full bg-surface-elevated" />
             <div
-              className="absolute top-5 h-4 rounded-[3px] border-x-2 border-ink bg-brand-light/85"
+              className="absolute top-5 h-4 rounded-[3px] border-y border-line-strong border-x-2 border-x-ink bg-surface-elevated"
               style={{
                 left: `${vPct(cw.vMinBus)}%`,
                 width: `${Math.max(2, vPct(cw.vMaxBus) - vPct(cw.vMinBus))}%`,
@@ -323,7 +323,7 @@ export function DashboardVisuals({
             />
             {[
               { lbl: "Load EOD", v: cw.vLoadEod, c: cw.eodFail ? "var(--danger)" : "var(--pass-ink)", top: true },
-              { lbl: "Bank EOD", v: cw.vEodBank, c: "var(--accent-bright)", top: false },
+              { lbl: "Bank EOD", v: cw.vEodBank, c: "var(--ink)", top: false },
               { lbl: "Float", v: cw.vFloatBank, c: cw.floatExceedsMax ? "var(--amber)" : "var(--ink)", top: true },
               { lbl: "Boost", v: cw.vBoostBank, c: cw.boostExceedsMax ? "var(--danger)" : "var(--ink-muted)", top: false },
             ].map((mk) => (
@@ -333,20 +333,20 @@ export function DashboardVisuals({
                 style={{ left: `${Math.min(96, Math.max(4, vPct(mk.v)))}%`, top: mk.top ? "0px" : "22px" }}
               >
                 {mk.top && (
-                  <span className="whitespace-nowrap font-mono text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
+                  <span className="whitespace-nowrap font-secondary text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
                     {mk.lbl} {mk.v.toFixed(1)}
                   </span>
                 )}
                 <span className="h-3.5 w-2 rounded-[2px] border border-surface" style={{ backgroundColor: mk.c }} />
                 {!mk.top && (
-                  <span className="mt-0.5 whitespace-nowrap font-mono text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
+                  <span className="mt-0.5 whitespace-nowrap font-secondary text-[9.5px] font-bold tabular-nums" style={{ color: mk.c }}>
                     {mk.lbl} {mk.v.toFixed(1)}
                   </span>
                 )}
               </div>
             ))}
           </div>
-          <div className="mt-2 flex items-center justify-between font-mono text-[10.5px] font-semibold text-ink-muted tabular-nums">
+          <div className="mt-2 flex items-center justify-between font-secondary text-[10.5px] font-semibold text-ink-muted tabular-nums">
             <span><MathSym tex="V_{\mathrm{min}}" /> = {cw.vMinBus.toFixed(1)} V</span>
             <span><MathSym tex="V_{\mathrm{max}}" /> = {cw.vMaxBus.toFixed(1)} V</span>
           </div>
@@ -360,7 +360,7 @@ export function DashboardVisuals({
             {[
               { label: <>OEM <MathSym tex="0.2 \times C" /></>, key: "oem", val: result.charger.oem02C5.iDesignA, color: "var(--border-strong)" },
               { label: "IEEE 946", key: "ieee", val: result.charger.ieee946.iDesignA, color: "var(--pass-ink)" },
-              { label: "Selected Frame", key: "sel", val: result.charger.selectedFrameA, color: "var(--accent-bright)" },
+              { label: "Selected Frame", key: "sel", val: result.charger.selectedFrameA, color: "var(--ink)" },
             ].map((row) => (
               <div key={row.key} className="flex items-center gap-2.5">
                 <span className="w-24 shrink-0 font-display font-semibold text-ink-muted">{row.label}</span>
@@ -370,7 +370,7 @@ export function DashboardVisuals({
                     style={{ width: `${Math.max(6, (row.val / chgMax) * 100)}%`, backgroundColor: row.color }}
                   />
                 </div>
-                <span className="w-16 shrink-0 text-right font-mono font-bold text-ink">{row.val.toFixed(1)} A</span>
+                <span className="w-16 shrink-0 text-right font-secondary font-bold text-ink">{row.val.toFixed(1)} A</span>
               </div>
             ))}
           </div>
@@ -447,7 +447,7 @@ export function ExpandedBayLoadDashboard({ result }: { result: CalculationResult
               <tbody className="font-mono tabular-nums">
                 {result.periods.map((p) => (
                   <tr key={p.id}>
-                    <td className="font-bold text-accent-bright">{p.code}</td>
+                    <td className="font-bold text-ink">{p.code}</td>
                     <td className="text-right">{p.amps.toFixed(2)}</td>
                     <td className="text-right">{p.durationEffMin.toFixed(0)}</td>
                     <td className="text-right">{p.rawAh.toFixed(2)}</td>
@@ -494,7 +494,7 @@ export function ExpandedBayLoadDashboard({ result }: { result: CalculationResult
                 onClick={() => setSecFilter(s)}
                 className={`cursor-pointer rounded-[var(--radius-pill)] border px-3 py-1 font-display text-[11px] font-semibold capitalize transition-colors btn-press ${
                   secFilter === s
-                    ? "border-brand/35 bg-brand-light text-accent-bright"
+                    ? "border-border-strong bg-surface-elevated text-ink"
                     : "border-line bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
@@ -535,9 +535,9 @@ export function ExpandedBayLoadDashboard({ result }: { result: CalculationResult
                       <Fragment key={b.id}>
                         <tr
                           onClick={() => toggleBay(b.id)}
-                          className="cursor-pointer bg-surface-elevated/50 transition-colors hover:bg-brand-light/50"
+                          className="cursor-pointer bg-surface-elevated/50 transition-colors hover:bg-surface-elevated"
                         >
-                          <td className="font-mono font-bold text-accent-bright">
+                          <td className="font-secondary font-bold text-ink tabular-nums">
                             <span className="inline-flex items-center gap-1">
                               {isOpen ? (
                                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -579,10 +579,10 @@ export function ExpandedBayLoadDashboard({ result }: { result: CalculationResult
                                 const q = it.qtyPerBayByPeriod[p.id] ?? 0;
                                 const a = it.periodAmpsTotal[p.id] ?? 0;
                                 return (
-                                  <td key={p.id} className="text-right font-mono text-ink tabular-nums">
+                                  <td key={p.id} className="text-right font-secondary text-ink tabular-nums">
                                     {a.toFixed(2)}
                                     {q > 0 && q !== 1 && (
-                                      <span className="ml-1 text-[10px] text-accent-bright">({q}×)</span>
+                                      <span className="ml-1 text-[10px] text-ink-muted">({q}×)</span>
                                     )}
                                   </td>
                                 );
@@ -661,15 +661,15 @@ export function InteractiveAuditFlags({ flags }: { flags: CalculationResult["aud
         {visible.map((f) => (
           <div
             key={f.id}
-            className={`rounded-[var(--radius-control)] border border-l-[3px] px-3.5 py-2.5 font-secondary text-xs leading-relaxed ${
+            className={`rounded-[var(--radius-control)] border px-3.5 py-2.5 font-secondary text-xs leading-relaxed ${
               f.severity === "FAIL"
-                ? "border-fail-fg/45 border-l-fail-fg bg-fail-bg text-fail-fg"
+                ? "border-fail-fg/45 bg-fail-bg text-fail-fg"
                 : f.severity === "WARN"
-                  ? "border-warn-fg/45 border-l-warn-fg bg-warn-bg text-warn-fg"
-                  : "border-line border-l-brand bg-surface-elevated text-ink-muted"
+                  ? "border-warn-fg/45 bg-warn-bg text-warn-fg"
+                  : "border-line bg-surface-elevated text-ink-muted"
             }`}
           >
-            <strong className="mr-1.5 font-mono font-bold">[{f.code}]</strong>
+            <strong className="mr-1.5 font-secondary font-bold tabular-nums">[{f.code}]</strong>
             {f.message}
           </div>
         ))}
@@ -693,7 +693,7 @@ export function EngineeringDashboardView({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
       {/* Compact Dashboard Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line border-t-2 border-t-brand bg-surface p-5">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
         <div className="flex items-center gap-4">
           {project.meta.companyLogoDataUrl ? (
             <span className="inline-flex h-12 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-[#ffffff] px-2.5 py-1.5">
@@ -718,7 +718,7 @@ export function EngineeringDashboardView({
             </span>
           )}
           <div className="min-w-0">
-            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-accent-bright">
+            <div className="font-secondary text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted tabular-nums">
               Interactive Engineering Dashboard · {project.meta.documentNo} ({project.meta.revision})
             </div>
             <h1 className="mt-0.5 font-display text-lg font-bold tracking-[-0.025em] text-brand-title sm:text-xl">
@@ -796,7 +796,7 @@ export function EngineeringDashboardView({
                 <tbody className="font-mono tabular-nums">
                   {result.ktTable.map((row) => (
                     <tr key={row.durationMin}>
-                      <td className="text-right font-bold text-accent-bright">{row.durationMin.toFixed(1)}</td>
+                      <td className="text-right font-bold text-ink">{row.durationMin.toFixed(1)}</td>
                       <td className="text-right">{row.t1Min.toFixed(1)}</td>
                       <td className="text-right">{row.t2Min !== null ? row.t2Min.toFixed(1) : "—"}</td>
                       <td className="text-right">{row.i1Amps !== null ? row.i1Amps.toFixed(1) : "—"}</td>
@@ -835,8 +835,8 @@ export function EngineeringDashboardView({
                     <Fragment key={sec.section}>
                       {sec.rows.map((r) => (
                         <tr key={`s${sec.section}p${r.period}`}>
-                          <td className="text-center font-mono tabular-nums">S{r.section}</td>
-                          <td className="text-center font-mono font-semibold text-accent-bright">{r.periodCode}</td>
+                          <td className="text-center font-secondary tabular-nums">S{r.section}</td>
+                          <td className="text-center font-secondary font-semibold text-ink">{r.periodCode}</td>
                           <td className="font-secondary">{r.label}</td>
                           <td className="text-right font-mono tabular-nums">{r.aP.toFixed(2)}</td>
                           <td className="text-right font-mono tabular-nums">{r.deltaA >= 0 ? `+${r.deltaA.toFixed(2)}` : r.deltaA.toFixed(2)}</td>
@@ -876,13 +876,13 @@ export function EngineeringDashboardView({
               <table className="latex-table latex-table-compact text-xs">
                 <thead><tr><th className="text-left">Step</th><th className="text-left">Parameter</th><th className="text-right">Value</th></tr></thead>
                 <tbody>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 1</td><td className="font-secondary">Bus limits (<MathSym tex="V_{\min} / V_{\max}" />)</td><td className="text-right font-mono tabular-nums">{result.cellWindow.vMinBus.toFixed(2)} / {result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 2</td><td className="font-secondary">Installed series cells (<MathSym tex="N_{\mathrm{series}}" />)</td><td className="text-right font-mono font-bold tabular-nums">{result.cellWindow.nSeries} cells</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 3</td><td className="font-secondary">Loose spares / bank</td><td className="text-right font-mono tabular-nums">{result.cellWindow.nSparePerBank} cells</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 4</td><td className="font-secondary">Bank / Load EOD ({result.cellWindow.cableDropPct}% drop)</td><td className="text-right font-mono tabular-nums">{result.cellWindow.vEodBank} / {result.cellWindow.vLoadEod} V</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 5</td><td className="font-secondary">Float / Boost bank voltage</td><td className="text-right font-mono tabular-nums">{result.cellWindow.vFloatBank} / {result.cellWindow.vBoostBank} V</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 6</td><td className="font-secondary">Dropper diodes (0.70 V/stage)</td><td className="text-right font-mono tabular-nums">{result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
-                  <tr className="lt-controlling"><td className="font-display font-bold">Result</td><td className="font-display">Total order quantity ({result.cellWindow.nBanks} bank)</td><td className="text-right font-mono text-accent-bright tabular-nums">{result.cellWindow.nOrderTotal} cells</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 1</td><td className="font-secondary">Bus limits (<MathSym tex="V_{\min} / V_{\max}" />)</td><td className="text-right font-secondary tabular-nums">{result.cellWindow.vMinBus.toFixed(2)} / {result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 2</td><td className="font-secondary">Installed series cells (<MathSym tex="N_{\mathrm{series}}" />)</td><td className="text-right font-secondary font-bold tabular-nums">{result.cellWindow.nSeries} cells</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 3</td><td className="font-secondary">Loose spares / bank</td><td className="text-right font-secondary tabular-nums">{result.cellWindow.nSparePerBank} cells</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 4</td><td className="font-secondary">Bank / Load EOD ({result.cellWindow.cableDropPct}% drop)</td><td className="text-right font-secondary tabular-nums">{result.cellWindow.vEodBank} / {result.cellWindow.vLoadEod} V</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 5</td><td className="font-secondary">Float / Boost bank voltage</td><td className="text-right font-secondary tabular-nums">{result.cellWindow.vFloatBank} / {result.cellWindow.vBoostBank} V</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 6</td><td className="font-secondary">Dropper diodes (0.70 V/stage)</td><td className="text-right font-secondary tabular-nums">{result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
+                  <tr className="lt-controlling"><td className="font-display font-bold">Result</td><td className="font-display">Total order quantity ({result.cellWindow.nBanks} bank)</td><td className="text-right font-secondary text-ink tabular-nums">{result.cellWindow.nOrderTotal} cells</td></tr>
                 </tbody>
               </table>
             </div>
@@ -896,11 +896,11 @@ export function EngineeringDashboardView({
               <table className="latex-table latex-table-compact text-xs">
                 <thead><tr><th className="text-left">Step</th><th className="text-left">Parameter</th><th className="text-right">Value</th></tr></thead>
                 <tbody>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 1</td><td className="font-secondary">Continuous load (<MathSym tex="I_{\mathrm{cont}}" />)</td><td className="text-right font-mono tabular-nums">{result.charger.iContA.toFixed(2)} A</td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 2</td><td className="font-secondary">OEM <MathSym tex="0.2 \times C" /> design</td><td className="text-right font-mono tabular-nums">{result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>{result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 3</td><td className="font-secondary">IEEE 946 design (<MathSym tex={`K_{\\mathrm{eff}}=${result.charger.ieee946.kEff}`} />, {result.charger.ieee946.rechargeHours} h)</td><td className="text-right font-mono tabular-nums">{result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>{result.charger.ieee946.selectedFrameA} A</strong></td></tr>
-                  <tr><td className="font-mono font-bold text-accent-bright">Step 4</td><td className="font-secondary">Output ripple limit</td><td className="text-right font-mono tabular-nums">{result.charger.rippleLimitPct}</td></tr>
-                  <tr className="lt-controlling"><td className="font-display font-bold">Result</td><td className="font-display">{result.charger.governingMethod}</td><td className="text-right font-mono text-accent-bright tabular-nums">{result.charger.selectedFrameA} A DC</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 1</td><td className="font-secondary">Continuous load (<MathSym tex="I_{\mathrm{cont}}" />)</td><td className="text-right font-secondary tabular-nums">{result.charger.iContA.toFixed(2)} A</td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 2</td><td className="font-secondary">OEM <MathSym tex="0.2 \times C" /> design</td><td className="text-right font-secondary tabular-nums">{result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>{result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 3</td><td className="font-secondary">IEEE 946 design (<MathSym tex={`K_{\\mathrm{eff}}=${result.charger.ieee946.kEff}`} />, {result.charger.ieee946.rechargeHours} h)</td><td className="text-right font-secondary tabular-nums">{result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>{result.charger.ieee946.selectedFrameA} A</strong></td></tr>
+                  <tr><td className="font-secondary font-bold text-ink-muted">Step 4</td><td className="font-secondary">Output ripple limit</td><td className="text-right font-secondary tabular-nums">{result.charger.rippleLimitPct}</td></tr>
+                  <tr className="lt-controlling"><td className="font-display font-bold">Result</td><td className="font-display">{result.charger.governingMethod}</td><td className="text-right font-secondary text-ink tabular-nums">{result.charger.selectedFrameA} A DC</td></tr>
                 </tbody>
               </table>
             </div>
@@ -922,7 +922,7 @@ export function EngineeringDashboardView({
                     <tr><td><MathSym tex="R_b / R_2" /></td><td className="text-right">{result.dcShortCircuit.rBattOhm.toFixed(4)} / {result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
                     <tr><td><MathSym tex="T_1 / t_{\mathrm{peak}}" /></td><td className="text-right">{result.dcShortCircuit.t1Ms} / {result.dcShortCircuit.tPeakMs} ms</td></tr>
                     <tr><td><MathSym tex="I_b / I_c" /></td><td className="text-right">{result.dcShortCircuit.iBattScA} / {result.dcShortCircuit.iChargerScA} A</td></tr>
-                    <tr className="lt-controlling"><td><MathSym tex="I_{\mathrm{bf,total}}" /></td><td className="text-right text-accent-bright">{result.dcShortCircuit.iBfTotalA} A</td></tr>
+                    <tr className="lt-controlling"><td><MathSym tex="I_{\mathrm{bf,total}}" /></td><td className="text-right text-ink">{result.dcShortCircuit.iBfTotalA} A</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -944,7 +944,7 @@ export function EngineeringDashboardView({
                     <tr><td className="font-secondary">IEC 62485-2 Float / Boost</td><td className="text-right font-mono tabular-nums">{result.ventilation.qIecFloatM3h} / {result.ventilation.qIecBoostM3h} m³/h</td></tr>
                     <tr><td className="font-secondary">Net Louver Area</td><td className="text-right font-mono tabular-nums">≥ {result.ventilation.iecLouverFreeAreaCm2} cm²</td></tr>
                     <tr><td className="font-secondary">IEEE 1635 Exhaust</td><td className="text-right font-mono tabular-nums">{result.ventilation.qIeeeM3h} m³/h</td></tr>
-                    <tr className="lt-controlling"><td className="font-display">Governing ({result.ventilation.governingStd})</td><td className="text-right font-mono text-accent-bright tabular-nums">{result.ventilation.qGoverningM3h} m³/h</td></tr>
+                    <tr className="lt-controlling"><td className="font-display">Governing ({result.ventilation.governingStd})</td><td className="text-right font-secondary text-ink tabular-nums">{result.ventilation.qGoverningM3h} m³/h</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -967,7 +967,7 @@ export function EngineeringDashboardView({
                     <tr><td><MathSym tex="t_{\mathrm{clear}} / D" /></td><td className="text-right">{result.arcFlash.clearingTimeS} s / {result.arcFlash.workingDistanceCm} cm</td></tr>
                     <tr><td><MathSym tex="\mathrm{IE}_{\mathrm{open}}" /></td><td className="text-right">{result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
                     <tr><td className="font-secondary">AFB (open / box)</td><td className="text-right">{result.arcFlash.afbOpenCm} / {result.arcFlash.afbBoxCm} cm</td></tr>
-                    <tr className="lt-controlling"><td><MathSym tex="\mathrm{IE}_{\mathrm{box}}" /> (3×)</td><td className="text-right text-accent-bright">{result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
+                    <tr className="lt-controlling"><td><MathSym tex="\mathrm{IE}_{\mathrm{box}}" /> (3×)</td><td className="text-right text-ink">{result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
                   </tbody>
                 </table>
               </div>

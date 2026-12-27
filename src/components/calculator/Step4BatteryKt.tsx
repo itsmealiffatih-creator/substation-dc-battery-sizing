@@ -10,9 +10,9 @@ import { TemplateBadge } from "@/components/ui/StatusBadge";
 import { MathSym } from "@/components/ui/MathSym";
 
 const FIELD_CLS =
-  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink focus:border-accent-bright";
+  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink focus:border-ink";
 const NUM_CLS =
-  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-mono tabular-nums focus:border-accent-bright";
+  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary tabular-nums focus:border-ink";
 
 export function Step4BatteryKt({
   project,
@@ -179,7 +179,7 @@ export function Step4BatteryKt({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3.5">
         <div>
-          <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+          <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
             Step 04 of 06
           </p>
           <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
@@ -202,7 +202,7 @@ export function Step4BatteryKt({
       </div>
 
       {/* Verified Official SAFT & FIAMM OEM Datasheet Browser */}
-      <div className="rounded-[var(--radius-card)] border border-brand/30 bg-surface-elevated p-4 sm:p-5">
+      <div className="rounded-[var(--radius-card)] border border-line bg-surface-elevated p-4 sm:p-5">
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-ink">
             Official OEM Datasheet Library (Zero-Error Extracted)
@@ -481,7 +481,7 @@ export function Step4BatteryKt({
                         key={m.model}
                         className={
                           (bd.selectedModelName ?? "") === m.model
-                            ? "bg-brand-light/55"
+                            ? "bg-surface-elevated"
                             : "transition-colors hover:bg-surface-elevated/50"
                         }
                       >
@@ -500,7 +500,7 @@ export function Step4BatteryKt({
                             type="number"
                             value={m.ratedAh}
                             onChange={(e) => updateModel({ ratedAh: Math.max(1, Number(e.target.value) || m.ratedAh) })}
-                            className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 text-right font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                            className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 text-right font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                           />
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -510,7 +510,7 @@ export function Step4BatteryKt({
                             min={0}
                             value={m.rIntMohm}
                             onChange={(e) => updateModel({ rIntMohm: Math.max(0, Number(e.target.value) || 0) })}
-                            className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 text-right font-mono text-accent-bright tabular-nums focus:border-accent-bright focus:outline-none"
+                            className="w-20 rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2 py-0.5 text-right font-secondary text-ink tabular-nums focus:border-ink focus:outline-none"
                           />
                         </td>
                         <td className="px-3 py-2 text-right font-mono text-ink-muted tabular-nums">

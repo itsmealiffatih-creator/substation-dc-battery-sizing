@@ -132,26 +132,26 @@ function renderDutySvg(result: CalculationResult): string {
   stepD += ` L ${xs[periods.length]} ${yOf(0)}`;
   areaD += ` L ${xs[periods.length]} ${yOf(0)} Z`;
 
-  const sans = "'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif";
+  const sans = "'Open Sans', 'Google Sans', Arial, sans-serif";
   let grid = "";
   for (let v = 0; v <= yMax; v += yStep) {
     const y = yOf(v);
-    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${v === 0 ? "#111317" : "#111317"}" stroke-opacity="${v === 0 ? "1" : "0.18"}" stroke-width="${v === 0 ? 1.2 : 0.7}" />`;
-    grid += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="9.5" font-family="${sans}" fill="#111317">${v}</text>`;
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${v === 0 ? "#111317" : "#9ca3af"}" stroke-opacity="${v === 0 ? "1" : "0.55"}" stroke-width="${v === 0 ? 1.2 : 0.7}" />`;
+    grid += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="9.5" font-family="${sans}" fill="#374151">${v}</text>`;
   }
   let labels = "";
   let cum = 0;
-  labels += `<text x="${padL}" y="${padT + plotH + 16}" text-anchor="start" font-size="9.5" font-family="${sans}" fill="#111317">0</text>`;
+  labels += `<text x="${padL}" y="${padT + plotH + 16}" text-anchor="start" font-size="9.5" font-family="${sans}" fill="#374151">0</text>`;
   for (let i = 0; i < periods.length; i++) {
     const xm = xs[i] + ws[i] / 2;
     const yt = yOf(periods[i].amps);
     cum += periods[i].durationEffMin;
-    if (i > 0) labels += `<line x1="${xs[i]}" y1="${padT}" x2="${xs[i]}" y2="${padT + plotH}" stroke="#111317" stroke-opacity="0.25" stroke-dasharray="3 3" />`;
+    if (i > 0) labels += `<line x1="${xs[i]}" y1="${padT}" x2="${xs[i]}" y2="${padT + plotH}" stroke="#9ca3af" stroke-dasharray="3 3" />`;
     labels += `<text x="${xm}" y="${Math.max(padT + 10, yt - 6)}" text-anchor="middle" font-size="10" font-weight="700" font-family="${sans}" fill="#111317">${periods[i].amps.toFixed(2)} A</text>`;
-    labels += `<text x="${xm}" y="${Math.min(padT + plotH - 5, yt + 16)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="${sans}" fill="#0050c8">${esc(periods[i].code)} (${periods[i].durationEffMin} m)</text>`;
-    labels += `<text x="${xs[i + 1]}" y="${padT + plotH + 16}" text-anchor="${i === periods.length - 1 ? "end" : "middle"}" font-size="9.5" font-family="${sans}" fill="#111317">${cum.toFixed(0)} m</text>`;
+    labels += `<text x="${xm}" y="${Math.min(padT + plotH - 5, yt + 16)}" text-anchor="middle" font-size="9.5" font-weight="600" font-family="${sans}" fill="#374151">${esc(periods[i].code)} (${periods[i].durationEffMin} m)</text>`;
+    labels += `<text x="${xs[i + 1]}" y="${padT + plotH + 16}" text-anchor="${i === periods.length - 1 ? "end" : "middle"}" font-size="9.5" font-family="${sans}" fill="#374151">${cum.toFixed(0)} m</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border-top:1.5px solid #111317;border-bottom:1.5px solid #111317;background:#FFFFFF;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#111317" stroke-width="1.2" /><path d="${areaD}" fill="#eaf1fc" fill-opacity="0.72" /><path d="${stepD}" fill="none" stroke="#0050c8" stroke-width="2.2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#111317">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;border:0.75px solid #9ca3af;background:#FFFFFF;font-variant-numeric:lining-nums tabular-nums;">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#111317" stroke-width="1.2" /><path d="${areaD}" fill="#e5e7eb" fill-opacity="0.65" /><path d="${stepD}" fill="none" stroke="#111317" stroke-width="2" />${labels}<text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-family="${sans}" fill="#374151">Cumulative Time (compressed log-spaced axis for momentary spike legibility)</text></svg>`;
 }
 
 function mTex(tex: string): string {
@@ -236,12 +236,12 @@ function buildDossierHtml(
                   .map((p) => {
                     const q = it.qtyPerBayByPeriod[p.id] ?? 0;
                     const a = it.periodAmpsTotal[p.id] ?? 0;
-                    return `<td class="r num">${a.toFixed(2)}${q > 0 && q !== 1 ? ` <span class="brand">(${q}×)</span>` : ""}</td>`;
+                    return `<td class="r num">${a.toFixed(2)}${q > 0 && q !== 1 ? ` <span class="muted">(${q}×)</span>` : ""}</td>`;
                   })
                   .join("")}</tr>`
             )
             .join("");
-          const baySub = `<tr class="lt-bay"><td class="num brand b">${esc(b.code)}</td><td class="b" colspan="4">${esc(b.name)} (${b.items.length} item${b.items.length === 1 ? "" : "s"})</td><td class="c num b">${b.bayQty}</td>${result.periods
+          const baySub = `<tr class="lt-bay"><td class="num b">${esc(b.code)}</td><td class="b" colspan="4">${esc(b.name)} (${b.items.length} item${b.items.length === 1 ? "" : "s"})</td><td class="c num b">${b.bayQty}</td>${result.periods
             .map((p) => `<td class="r num b">${(b.subtotalByPeriod[p.id] ?? 0).toFixed(2)}</td>`)
             .join("")}</tr>`;
           return baySub + itemRows;
@@ -260,7 +260,7 @@ function buildDossierHtml(
   const ktRowsHtml = result.ktTable
     .map(
       (r) =>
-        `<tr><td class="r num brand b">${r.durationMin.toFixed(1)}</td><td class="r num">${r.t1Min.toFixed(1)}</td><td class="r num">${r.t2Min !== null ? r.t2Min.toFixed(1) : "—"}</td><td class="r num">${r.i1Amps !== null ? r.i1Amps.toFixed(1) : "—"}</td><td class="r num">${r.i2Amps !== null ? r.i2Amps.toFixed(1) : "—"}</td><td class="r num">${r.kt1 !== null ? r.kt1.toFixed(3) : "—"}</td><td class="r num">${r.kt2 !== null ? r.kt2.toFixed(3) : "—"}</td><td class="r num b">${r.factor.toFixed(r.kind === "cell_amps" ? 3 : 4)}</td></tr>`
+        `<tr><td class="r num b">${r.durationMin.toFixed(1)}</td><td class="r num">${r.t1Min.toFixed(1)}</td><td class="r num">${r.t2Min !== null ? r.t2Min.toFixed(1) : "—"}</td><td class="r num">${r.i1Amps !== null ? r.i1Amps.toFixed(1) : "—"}</td><td class="r num">${r.i2Amps !== null ? r.i2Amps.toFixed(1) : "—"}</td><td class="r num">${r.kt1 !== null ? r.kt1.toFixed(3) : "—"}</td><td class="r num">${r.kt2 !== null ? r.kt2.toFixed(3) : "—"}</td><td class="r num b">${r.factor.toFixed(r.kind === "cell_amps" ? 3 : 4)}</td></tr>`
     )
     .join("");
 
@@ -270,7 +270,7 @@ function buildDossierHtml(
         sec.rows
           .map(
             (r) =>
-              `<tr><td class="c num">S${r.section}</td><td class="c num brand b">${esc(r.periodCode)}</td><td>${esc(r.label)}</td><td class="r num">${r.aP.toFixed(2)}</td><td class="r num">${r.deltaA >= 0 ? "+" : ""}${r.deltaA.toFixed(2)}</td><td class="r num">${r.tPSMin.toFixed(1)}</td><td class="r num">${r.ratingFactor.toFixed(result.curveMode === "cell_amps" ? 3 : 4)}</td><td class="r num">${r.ttDivisor.toFixed(3)}</td><td class="r num">${r.contribution >= 0 ? "+" : ""}${r.contribution.toFixed(3)}</td></tr>`
+              `<tr><td class="c num">S${r.section}</td><td class="c num b">${esc(r.periodCode)}</td><td>${esc(r.label)}</td><td class="r num">${r.aP.toFixed(2)}</td><td class="r num">${r.deltaA >= 0 ? "+" : ""}${r.deltaA.toFixed(2)}</td><td class="r num">${r.tPSMin.toFixed(1)}</td><td class="r num">${r.ratingFactor.toFixed(result.curveMode === "cell_amps" ? 3 : 4)}</td><td class="r num">${r.ttDivisor.toFixed(3)}</td><td class="r num">${r.contribution >= 0 ? "+" : ""}${r.contribution.toFixed(3)}</td></tr>`
           )
           .join("") +
         `<tr class="${sec.isControlling ? "lt-controlling" : "lt-subtotal"}"><td colspan="8" class="r">Section ${sec.section} Subtotal (${mTex(`t = ${sec.endTimeMin.toFixed(1)}\\,\\mathrm{m}`)})${sec.isControlling ? " — CONTROLLING" : ""}</td><td class="r num b">${sec.subtotal.toFixed(3)}</td></tr>`
@@ -284,13 +284,13 @@ function buildDossierHtml(
           <table class="booktabs step-table">
             <thead><tr><th style="width:12%;">Step</th><th style="width:40%;">Calculation Parameter</th><th style="width:28%;">Formula / Basis</th><th class="r" style="width:20%;">Result</th></tr></thead>
             <tbody>
-              <tr><td class="b brand">Step 1</td><td>Open-circuit battery voltage (${mTex("V_{\\mathrm{oc,bank}}")})</td><td>${mTex("N_{\\mathrm{series}} \\times V_{\\mathrm{oc}}")}</td><td class="r num b">${result.dcShortCircuit.vOcBankV} V</td></tr>
-              <tr><td class="b brand">Step 2</td><td>Battery internal resistance (${mTex("R_b")})</td><td>Bank string resistance</td><td class="r num">${result.dcShortCircuit.rBattOhm.toFixed(4)} Ω</td></tr>
-              <tr><td class="b brand">Step 3</td><td>Interconnecting cable resistance (${mTex("R_2")})</td><td>Positive + negative loop</td><td class="r num">${result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
-              <tr><td class="b brand">Step 4</td><td>Time constant (${mTex("T_1")}) &amp; peak time (${mTex("t_{\\mathrm{peak}}")})</td><td>${mTex("t_{\\mathrm{peak}} = 5 \\cdot T_1")}</td><td class="r num">${result.dcShortCircuit.t1Ms} / ${result.dcShortCircuit.tPeakMs} ms</td></tr>
-              <tr><td class="b brand">Step 5</td><td>Battery fault contribution (${mTex("I_b")})</td><td>${mTex("V_{\\mathrm{oc,bank}} / (R_b + R_2)")}</td><td class="r num">${result.dcShortCircuit.iBattScA} A</td></tr>
-              <tr><td class="b brand">Step 6</td><td>Charger fault contribution (${mTex("I_c")})</td><td>Current-limit multiplier</td><td class="r num">${result.dcShortCircuit.iChargerScA} A</td></tr>
-              <tr class="lt-controlling"><td class="b brand">Result</td><td>Total bolted DC fault (${mTex("I_{\\mathrm{bf,total}}")})</td><td>${mTex("I_b + I_c")}</td><td class="r num b brand">${result.dcShortCircuit.iBfTotalA} A</td></tr>
+              <tr><td class="b">Step 1</td><td>Open-circuit battery voltage (${mTex("V_{\\mathrm{oc,bank}}")})</td><td>${mTex("N_{\\mathrm{series}} \\times V_{\\mathrm{oc}}")}</td><td class="r num b">${result.dcShortCircuit.vOcBankV} V</td></tr>
+              <tr><td class="b">Step 2</td><td>Battery internal resistance (${mTex("R_b")})</td><td>Bank string resistance</td><td class="r num">${result.dcShortCircuit.rBattOhm.toFixed(4)} Ω</td></tr>
+              <tr><td class="b">Step 3</td><td>Interconnecting cable resistance (${mTex("R_2")})</td><td>Positive + negative loop</td><td class="r num">${result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
+              <tr><td class="b">Step 4</td><td>Time constant (${mTex("T_1")}) &amp; peak time (${mTex("t_{\\mathrm{peak}}")})</td><td>${mTex("t_{\\mathrm{peak}} = 5 \\cdot T_1")}</td><td class="r num">${result.dcShortCircuit.t1Ms} / ${result.dcShortCircuit.tPeakMs} ms</td></tr>
+              <tr><td class="b">Step 5</td><td>Battery fault contribution (${mTex("I_b")})</td><td>${mTex("V_{\\mathrm{oc,bank}} / (R_b + R_2)")}</td><td class="r num">${result.dcShortCircuit.iBattScA} A</td></tr>
+              <tr><td class="b">Step 6</td><td>Charger fault contribution (${mTex("I_c")})</td><td>Current-limit multiplier</td><td class="r num">${result.dcShortCircuit.iChargerScA} A</td></tr>
+              <tr class="lt-controlling"><td class="b">Result</td><td>Total bolted DC fault (${mTex("I_{\\mathrm{bf,total}}")})</td><td>${mTex("I_b + I_c")}</td><td class="r num b">${result.dcShortCircuit.iBfTotalA} A</td></tr>
             </tbody>
           </table>
         </div>`
@@ -301,11 +301,11 @@ function buildDossierHtml(
           <table class="booktabs step-table">
             <thead><tr><th style="width:12%;">Step</th><th style="width:40%;">Calculation Parameter</th><th style="width:28%;">Basis</th><th class="r" style="width:20%;">Result</th></tr></thead>
             <tbody>
-              <tr><td class="b brand">Step 1</td><td>Total cells in battery room (${mTex("n_{\\mathrm{total}}")})</td><td>Connected cells in room</td><td class="r num b">${result.ventilation.nTotalCells} cells</td></tr>
-              <tr><td class="b brand">Step 2</td><td>IEC 62485-2 float / boost airflow</td><td>${mTex("I_{\\mathrm{gas}}")} dilution basis</td><td class="r num">${result.ventilation.qIecFloatM3h} / ${result.ventilation.qIecBoostM3h} m³/h</td></tr>
-              <tr><td class="b brand">Step 3</td><td>Natural-ventilation louver area (${mTex("A_{\\min}")})</td><td>${mTex("28 \\times Q_{\\mathrm{IEC,boost}}")}</td><td class="r num">≥ ${result.ventilation.iecLouverFreeAreaCm2} cm²</td></tr>
-              <tr><td class="b brand">Step 4</td><td>IEEE Std 1635 exhaust airflow (${mTex("Q_{\\mathrm{IEEE}}")})</td><td>${result.ventilation.h2LimitPct}% ${mTex("\\mathrm{H}_2")} limit</td><td class="r num">${result.ventilation.qIeeeM3h} m³/h</td></tr>
-              <tr class="lt-controlling"><td class="b brand">Result</td><td>Governing exhaust (${mTex("Q_{\\mathrm{gov}}")})</td><td>${esc(result.ventilation.governingStd)}</td><td class="r num b brand">${result.ventilation.qGoverningM3h} m³/h${result.ventilation.requiredAch !== null ? ` (${result.ventilation.requiredAch} ACH)` : ""}</td></tr>
+              <tr><td class="b">Step 1</td><td>Total cells in battery room (${mTex("n_{\\mathrm{total}}")})</td><td>Connected cells in room</td><td class="r num b">${result.ventilation.nTotalCells} cells</td></tr>
+              <tr><td class="b">Step 2</td><td>IEC 62485-2 float / boost airflow</td><td>${mTex("I_{\\mathrm{gas}}")} dilution basis</td><td class="r num">${result.ventilation.qIecFloatM3h} / ${result.ventilation.qIecBoostM3h} m³/h</td></tr>
+              <tr><td class="b">Step 3</td><td>Natural-ventilation louver area (${mTex("A_{\\min}")})</td><td>${mTex("28 \\times Q_{\\mathrm{IEC,boost}}")}</td><td class="r num">≥ ${result.ventilation.iecLouverFreeAreaCm2} cm²</td></tr>
+              <tr><td class="b">Step 4</td><td>IEEE Std 1635 exhaust airflow (${mTex("Q_{\\mathrm{IEEE}}")})</td><td>${result.ventilation.h2LimitPct}% ${mTex("\\mathrm{H}_2")} limit</td><td class="r num">${result.ventilation.qIeeeM3h} m³/h</td></tr>
+              <tr class="lt-controlling"><td class="b">Result</td><td>Governing exhaust (${mTex("Q_{\\mathrm{gov}}")})</td><td>${esc(result.ventilation.governingStd)}</td><td class="r num b">${result.ventilation.qGoverningM3h} m³/h${result.ventilation.requiredAch !== null ? ` (${result.ventilation.requiredAch} ACH)` : ""}</td></tr>
             </tbody>
           </table>
         </div>`
@@ -316,11 +316,11 @@ function buildDossierHtml(
           <table class="booktabs step-table">
             <thead><tr><th style="width:12%;">Step</th><th style="width:40%;">Calculation Parameter</th><th style="width:28%;">Basis</th><th class="r" style="width:20%;">Result</th></tr></thead>
             <tbody>
-              <tr><td class="b brand">Step 1</td><td>Maximum-power arcing current (${mTex("I_{\\mathrm{arc}}")})</td><td>${mTex("0.5 \\cdot I_{\\mathrm{bf,total}}")}</td><td class="r num b">${result.arcFlash.iArcA} A</td></tr>
-              <tr><td class="b brand">Step 2</td><td>Clearing time (${mTex("t_{\\mathrm{clear}}")}) &amp; distance (${mTex("D")})</td><td>Protective device input</td><td class="r num">${result.arcFlash.clearingTimeS} s / ${result.arcFlash.workingDistanceCm} cm</td></tr>
-              <tr><td class="b brand">Step 3</td><td>Open-air incident energy (${mTex("\\mathrm{IE}_{\\mathrm{open}}")})</td><td>Doan method</td><td class="r num">${result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
-              <tr><td class="b brand">Step 4</td><td>Arc-flash boundary (${mTex("D_{\\mathrm{AFB}}")})</td><td>Open / enclosed box</td><td class="r num">${result.arcFlash.afbOpenCm} / ${result.arcFlash.afbBoxCm} cm</td></tr>
-              <tr class="lt-controlling"><td class="b brand">Result</td><td>Enclosed-box incident energy (${mTex("\\mathrm{IE}_{\\mathrm{box}}")})</td><td>3× multiplier</td><td class="r num b brand">${result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
+              <tr><td class="b">Step 1</td><td>Maximum-power arcing current (${mTex("I_{\\mathrm{arc}}")})</td><td>${mTex("0.5 \\cdot I_{\\mathrm{bf,total}}")}</td><td class="r num b">${result.arcFlash.iArcA} A</td></tr>
+              <tr><td class="b">Step 2</td><td>Clearing time (${mTex("t_{\\mathrm{clear}}")}) &amp; distance (${mTex("D")})</td><td>Protective device input</td><td class="r num">${result.arcFlash.clearingTimeS} s / ${result.arcFlash.workingDistanceCm} cm</td></tr>
+              <tr><td class="b">Step 3</td><td>Open-air incident energy (${mTex("\\mathrm{IE}_{\\mathrm{open}}")})</td><td>Doan method</td><td class="r num">${result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
+              <tr><td class="b">Step 4</td><td>Arc-flash boundary (${mTex("D_{\\mathrm{AFB}}")})</td><td>Open / enclosed box</td><td class="r num">${result.arcFlash.afbOpenCm} / ${result.arcFlash.afbBoxCm} cm</td></tr>
+              <tr class="lt-controlling"><td class="b">Result</td><td>Enclosed-box incident energy (${mTex("\\mathrm{IE}_{\\mathrm{box}}")})</td><td>3× multiplier</td><td class="r num b">${result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
             </tbody>
           </table>
         </div>`
@@ -367,7 +367,7 @@ ${katexCss}
   margin: ${marginMm}mm;
   @top-left {
     content: "${hdrLeft}";
-    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
     font-size: 7.4pt;
     font-weight: 700;
     color: #111317;
@@ -378,10 +378,10 @@ ${katexCss}
   }
   @top-right {
     content: "${hdrRight}";
-    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
     font-size: 7.4pt;
     font-weight: 700;
-    color: #0050c8;
+    color: #374151;
     border-bottom: 3px double #111317;
     vertical-align: bottom;
     padding-bottom: 4px;
@@ -389,20 +389,20 @@ ${katexCss}
   }
   @bottom-left {
     content: "${ftrLeft}";
-    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
     font-size: 7.2pt;
-    color: #111317;
-    border-top: 0.75px solid #111317;
+    color: #374151;
+    border-top: 0.75px solid #9ca3af;
     vertical-align: top;
     padding-top: 4px;
   }
   @bottom-right {
     content: "Page " counter(page) " of " counter(pages);
-    font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
     font-size: 7.2pt;
     font-weight: 700;
-    color: #0050c8;
-    border-top: 0.75px solid #111317;
+    color: #111317;
+    border-top: 0.75px solid #9ca3af;
     vertical-align: top;
     padding-top: 4px;
   }
@@ -418,7 +418,7 @@ ${katexCss}
 
 * { box-sizing: border-box; }
 body {
-  font-family: 'Google Sans', 'Open Sans', 'Segoe UI', Arial, sans-serif;
+  font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   color: #111317;
   background: #FFFFFF;
@@ -427,13 +427,13 @@ body {
   font-size: 8.8pt;
   line-height: 1.48;
 }
-table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
-.brand { color: #0050c8; }
+table, .num { font-family: 'Open Sans', 'Google Sans', Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+.muted { color: #374151; }
 .b { font-weight: 700; }
 .r { text-align: right; }
 .c { text-align: center; }
 
-/* Strict Two-Color (Black & Blue) + Pure White Background Design */
+/* Publication-Grade Generic EPC Engineering Report Design */
 .cover-page {
   height: 242mm;
   display: flex;
@@ -441,30 +441,27 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
   justify-content: space-between;
   background: #FFFFFF;
 }
-.cover-top {
-  display: grid;
-  grid-template-columns: 96px 1fr 132px;
-  border: 1.5px solid #111317;
+.cover-top-table {
+  width: 100%;
+  border-collapse: collapse;
   background: #FFFFFF;
 }
-.cover-top > div {
+.cover-top-table td {
+  border: 0.75px solid #9ca3af;
   padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   text-align: center;
+  vertical-align: middle;
+  color: #111317;
+  background: #FFFFFF;
 }
-.cover-top .ct-mid {
-  border-left: 1.2px solid #111317;
-  border-right: 1.2px solid #111317;
+.cover-top-table .ct-mid {
   font-weight: 700;
   font-size: 10.5pt;
   line-height: 1.38;
   color: #111317;
 }
-.cover-top img { height: 40px; max-width: 78px; object-fit: contain; }
-.cover-top .ct-right { font-size: 7.4pt; font-weight: 700; color: #0050c8; line-height: 1.35; }
+.cover-top-table img { height: 40px; max-width: 78px; object-fit: contain; display: block; margin: 0 auto; }
+.cover-top-table .ct-right { font-size: 7.8pt; font-weight: 700; color: #111317; line-height: 1.35; }
 
 .cover-center {
   text-align: center;
@@ -481,25 +478,34 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
 .cover-center .doc-no {
   font-size: 13.5pt;
   font-weight: 700;
-  color: #0050c8;
+  color: #374151;
   margin: 0 0 22px;
 }
-.cover-meta-strip {
-  display: inline-grid;
-  grid-template-columns: repeat(4, auto);
-  border-top: 1.5px solid #111317;
-  border-bottom: 1.5px solid #111317;
+.cover-meta-table {
+  margin: 0 auto;
+  border-collapse: collapse;
   background: #FFFFFF;
   font-size: 8pt;
 }
-.cover-meta-strip > div {
-  padding: 7px 14px;
-  border-left: 0.75px solid #111317;
+.cover-meta-table th {
+  border: 0.75px solid #9ca3af;
+  background: #f3f4f6;
+  padding: 5px 14px;
+  font-size: 6.8pt;
+  text-transform: uppercase;
+  color: #111317;
+  font-weight: 700;
+  letter-spacing: .04em;
   text-align: center;
 }
-.cover-meta-strip > div:first-child { border-left: 0; }
-.cover-meta-strip span { display: block; font-size: 6.4pt; text-transform: uppercase; color: #0050c8; font-weight: 700; letter-spacing: .05em; }
-.cover-meta-strip strong { color: #111317; }
+.cover-meta-table td {
+  border: 0.75px solid #9ca3af;
+  background: #FFFFFF;
+  padding: 7px 14px;
+  text-align: center;
+  color: #111317;
+  font-weight: 700;
+}
 
 .cover-rev {
   width: 100%;
@@ -509,13 +515,13 @@ table, .num { font-family: 'Open Sans', 'Google Sans', 'Segoe UI', Arial, sans-s
   background: #FFFFFF;
 }
 .cover-rev td {
-  border: 1.2px solid #111317;
+  border: 0.75px solid #9ca3af;
   padding: 6px 8px;
   color: #111317;
   background: #FFFFFF;
 }
 .cover-rev .sig-row td { height: 36px; }
-.cover-rev .hdr-row td { background: #FFFFFF; font-weight: 700; }
+.cover-rev .hdr-row td { background: #f3f4f6; font-weight: 700; color: #111317; }
 
 /* Interior Headings */
 h2 {
@@ -529,9 +535,9 @@ h2 {
   color: #111317;
   break-after: avoid;
 }
-.sec-num { color: #0050c8; margin-right: 7px; }
+.sec-num { color: #111317; margin-right: 7px; }
 h3 {
-  font-size: 9.1pt;
+  font-size: 9.2pt;
   font-weight: 700;
   margin: 10px 0 4px;
   color: #111317;
@@ -540,13 +546,13 @@ h3 {
   justify-content: space-between;
   align-items: center;
 }
-p { margin: 0 0 6px; text-align: justify; color: #111317; }
-p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #111317; text-align: justify; }
+p { margin: 0 0 6px; text-align: justify; color: #111317; font-size: 8.8pt; line-height: 1.48; }
+p.narr { font-size: 8.8pt; line-height: 1.48; margin: 0 0 8px; color: #111317; text-align: justify; }
 
-/* Dedicated Page 2 Table of Contents (Pure White, Black & Blue) */
+/* Dedicated Page 2 Table of Contents */
 .toc-box {
-  border-top: 2px solid #111317;
-  border-bottom: 2px solid #111317;
+  border-top: 1.5px solid #111317;
+  border-bottom: 1.5px solid #111317;
   background: #FFFFFF;
   padding: 16px 12px;
   margin-top: 8px;
@@ -567,12 +573,12 @@ p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #111317; t
   text-decoration: none;
   color: #111317;
 }
-.toc-row .t-num { width: 34px; font-weight: 700; color: #0050c8; flex-shrink: 0; }
+.toc-row .t-num { width: 34px; font-weight: 700; color: #111317; flex-shrink: 0; }
 .toc-row .t-lbl { font-weight: 600; color: #111317; }
-.toc-row .t-dots { flex: 1; border-bottom: 1px dotted #111317; margin: 0 8px; }
-.toc-row .t-pg { width: 22px; text-align: right; font-weight: 700; color: #0050c8; flex-shrink: 0; font-variant-numeric: lining-nums tabular-nums; }
+.toc-row .t-dots { flex: 1; border-bottom: 1px dotted #9ca3af; margin: 0 8px; }
+.toc-row .t-pg { width: 22px; text-align: right; font-weight: 700; color: #111317; flex-shrink: 0; font-variant-numeric: lining-nums tabular-nums; }
 
-/* Method Cards (Pure White) */
+/* Method Cards (Classic Uniform Neutral Border) */
 .meth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -580,88 +586,77 @@ p.narr { font-size: 8.6pt; line-height: 1.48; margin: 0 0 8px; color: #111317; t
   margin: 4px 0 10px;
 }
 .meth-item {
-  border: 0.75px solid #111317;
-  border-left: 3px solid #0050c8;
+  border: 0.75px solid #9ca3af;
   background: #FFFFFF;
-  padding: 7px 10px;
-  font-size: 8.2pt;
-  line-height: 1.44;
+  padding: 8px 10px;
+  font-size: 8.8pt;
+  line-height: 1.48;
   text-align: justify;
   color: #111317;
 }
 
-/* Pure White Booktabs Engineering Tables (NO tinted fills, Black & Blue text only) */
+/* Full Cell-Bordered Engineering Tables (Horizontal & Vertical Cell Borders) */
 table.booktabs {
   width: 100%;
   border-collapse: collapse;
-  border-top: 1.5px solid #111317;
-  border-bottom: 1.5px solid #111317;
-  font-size: 7.7pt;
+  border: 0.75px solid #9ca3af;
+  font-size: 7.8pt;
   margin-bottom: 9px;
   background: #FFFFFF;
 }
-table.booktabs thead tr:last-child th {
-  border-bottom: 1px solid #111317;
-}
 table.booktabs th {
-  border-left: 0;
-  border-right: 0;
-  background: #FFFFFF;
+  border: 0.75px solid #9ca3af;
+  background: #f3f4f6;
   color: #111317;
-  font-size: 6.7pt;
+  font-size: 7pt;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 4.5px 5px;
+  letter-spacing: 0.03em;
+  padding: 4.5px 6px;
   text-align: left;
   vertical-align: bottom;
 }
+table.booktabs th.r { text-align: right; }
+table.booktabs th.c { text-align: center; }
 table.booktabs td {
-  border-left: 0;
-  border-right: 0;
-  border-bottom: 0.5px solid #111317;
-  padding: 3.6px 5px;
+  border: 0.75px solid #9ca3af;
+  padding: 4px 6px;
   vertical-align: top;
   color: #111317;
   background: #FFFFFF;
 }
-table.booktabs tbody tr:last-child td { border-bottom: 0; }
 table.booktabs tr { break-inside: avoid; }
 table.booktabs tr.lt-group td {
-  background: #FFFFFF;
-  border-top: 1px solid #111317;
-  border-bottom: 0.9px solid #111317;
+  background: #e5e7eb;
+  border: 0.75px solid #9ca3af;
   font-weight: 700;
-  color: #0050c8;
+  color: #111317;
 }
 table.booktabs tr.lt-bay td {
-  background: #FFFFFF;
-  border-top: 0.75px solid #111317;
-  border-bottom: 0.5px solid #111317;
+  background: #f9fafb;
+  border: 0.75px solid #9ca3af;
   font-weight: 700;
   color: #111317;
 }
 table.booktabs tr.lt-item td {
   background: #FFFFFF;
-  font-size: 6.9pt;
+  font-size: 7pt;
   color: #111317;
-  border-bottom: 0.35px solid #111317;
-  padding: 2.3px 4px;
+  border: 0.75px solid #9ca3af;
+  padding: 2.5px 5px;
 }
 table.booktabs tr.lt-subtotal td {
-  background: #FFFFFF;
-  border-top: 0.9px solid #111317;
-  border-bottom: 0.9px solid #111317;
+  background: #f3f4f6;
+  border: 0.75px solid #9ca3af;
   font-weight: 700;
   color: #111317;
 }
 table.booktabs tr.lt-controlling td,
 table.booktabs tr.lt-total td {
-  background: #FFFFFF;
-  border-top: 1.25px solid #111317;
-  border-bottom: 1.25px solid #111317;
+  background: #f3f4f6;
+  border: 0.75px solid #6b7280;
   font-weight: 700;
-  color: #0050c8;
+  color: #111317;
 }
 
 /* KaTeX global visibility, casing & readability protection in PDF */
@@ -677,53 +672,55 @@ table.booktabs tr.lt-total td {
 .katex { font-size: 1.08em; line-height: 1.25; color: #111317; }
 .inline-math .katex { font-size: 1.1em; line-height: 1.15; }
 .katex .frac-line, .katex .overline-line, .katex .underline-line, .katex .rule { border-color: currentColor !important; }
-.lt-controlling .katex, .lt-total .katex, .lt-group .katex, .brand .katex { color: #0050c8 !important; }
 
-/* Section V: Mathematical Formulation (Pure White Overlay) */
+/* Section V: Mathematical Formulation (Clean Horizontal-Rule Blocks, Body-Size Narrative) */
 .eq-sec {
-  border-left: 2.5px solid #0050c8;
-  padding-left: 10px;
-  margin-bottom: 12px;
+  border-top: 0.75px solid #cbd5e1;
+  padding-top: 10px;
+  margin-bottom: 14px;
   background: #FFFFFF;
   break-inside: avoid;
 }
-.eq-hdr { font-size: 9pt; font-weight: 700; color: #111317; margin-bottom: 3px; }
-.eq-num { color: #0050c8; margin-right: 4px; }
-.eq-exp { font-size: 8.2pt; line-height: 1.46; color: #111317; margin: 0 0 6px; text-align: justify; }
+.eq-list > .eq-sec:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.eq-hdr { font-size: 9.2pt; font-weight: 700; color: #111317; margin-bottom: 4px; }
+.eq-num { color: #111317; margin-right: 4px; }
+.eq-exp { font-size: 8.8pt; line-height: 1.48; color: #111317; margin: 0 0 6px; text-align: justify; }
 .eq-strip {
-  border-top: 0.75px solid #111317;
-  border-bottom: 0.75px solid #111317;
+  border-top: 0.75px solid #9ca3af;
+  border-bottom: 0.75px solid #9ca3af;
   background: #FFFFFF;
   padding: 6px 10px;
   margin-bottom: 6px;
 }
 .katex-display { margin: 4px 0 !important; font-size: 1.02em; }
-.where-lbl { font-size: 7.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0050c8; margin: 4px 0 2px; }
-table.var-table { font-size: 7.9pt; margin-bottom: 4px; background: #FFFFFF; }
-table.var-table th { font-size: 6.7pt; padding: 3px 5px; }
-table.var-table td { padding: 3px 5px; line-height: 1.4; color: #111317; }
+.where-lbl { font-size: 7.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #111317; margin: 4px 0 3px; }
+table.var-table { font-size: 8pt; margin-bottom: 4px; background: #FFFFFF; }
+table.var-table th { font-size: 6.9pt; padding: 3.5px 6px; }
+table.var-table td { padding: 3.5px 6px; line-height: 1.42; color: #111317; }
 table.var-table .sym-col { white-space: nowrap; color: #111317; }
-table.var-table .unit-col { white-space: nowrap; color: #0050c8; font-weight: 600; }
+table.var-table .unit-col { white-space: nowrap; color: #374151; font-weight: 600; }
 table.var-table .katex { font-size: 1.12em; }
 
-/* Pure White Badges & Flags (Black & Blue text only) */
-.badge { display: inline-block; padding: 1px 6px; font-size: 6.6pt; font-weight: 700; text-transform: uppercase; background: #FFFFFF; border: 0.9px solid #111317; color: #111317; }
-.badge-pass { border-color: #0050c8; color: #0050c8; }
-.badge-warn { border-color: #111317; color: #111317; }
-.badge-fail { border-color: #111317; color: #111317; }
+/* Subtle Semantic Status Pills (Strictly PASS/WARN/FAIL) */
+.badge { display: inline-block; padding: 1.5px 6px; font-size: 6.8pt; font-weight: 700; text-transform: uppercase; background: #f3f4f6; border: 0.75px solid #9ca3af; color: #111317; }
+.badge-pass { background: #e6f5eb; border-color: #166534; color: #166534; }
+.badge-warn { background: #fffbeb; border-color: #b45309; color: #92400e; }
+.badge-fail { background: #fef2f2; border-color: #b91c1c; color: #991b1b; }
 
 /* Section IX: Strictly Stacked Step-by-Step Tables */
 .step-block { break-inside: avoid; margin-bottom: 10px; background: #FFFFFF; }
-table.step-table { font-size: 7.5pt; margin-bottom: 4px; }
-table.step-table th { font-size: 6.5pt; padding: 3.5px 5px; }
-table.step-table td { padding: 3px 5px; }
+table.step-table { font-size: 7.6pt; margin-bottom: 4px; }
+table.step-table th { font-size: 6.8pt; padding: 3.5px 5px; }
+table.step-table td { padding: 3.5px 5px; }
 
 .summary-strip {
-  border-top: 1.5px solid #111317;
-  border-bottom: 1.5px solid #111317;
-  background: #FFFFFF;
-  padding: 6px 8px;
-  font-size: 7.8pt;
+  border: 0.75px solid #9ca3af;
+  background: #f9fafb;
+  padding: 6px 9px;
+  font-size: 7.9pt;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -731,41 +728,55 @@ table.step-table td { padding: 3px 5px; }
   margin-bottom: 8px;
   color: #111317;
 }
-.flag { padding: 4px 8px; font-size: 7.5pt; margin-bottom: 4px; border: 0.75px solid #111317; border-left: 3px solid #0050c8; background: #FFFFFF; color: #111317; line-height: 1.4; text-align: justify; break-inside: avoid; }
-.flag-WARN { background: #fff3de; border-color: #a15206; border-left-color: #b45309; color: #a15206; }
-.flag-FAIL { background: #fdecec; border-color: #b91c1c; border-left-color: #b91c1c; color: #b91c1c; }
-.disc { font-size: 7.2pt; color: #111317; margin-top: 8px; line-height: 1.42; font-style: italic; text-align: justify; }
-ul.clean-list { margin: 2px 0 8px; padding-left: 18px; font-size: 8.3pt; }
+.flag { padding: 5px 8px; font-size: 8pt; margin-bottom: 5px; border: 0.75px solid #9ca3af; background: #FFFFFF; color: #111317; line-height: 1.44; text-align: justify; break-inside: avoid; }
+.flag-WARN { background: #fffbeb; border-color: #d97706; color: #92400e; }
+.flag-FAIL { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+.disc { font-size: 7.4pt; color: #374151; margin-top: 8px; line-height: 1.44; font-style: italic; text-align: justify; }
+ul.clean-list { margin: 2px 0 8px; padding-left: 18px; font-size: 8.8pt; line-height: 1.48; }
 ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
 .pb { break-before: page; }
 .bay-table { font-size: 7pt; }
-.bay-table th { font-size: 6.2pt; padding: 3px 4px; }
+.bay-table th { font-size: 6.4pt; padding: 3.5px 4.5px; }
 </style>
 </head>
 <body>
   <!-- PAGE 1: COVER PAGE ONLY (NO TABLE OF CONTENTS) -->
   <div class="cover-page">
-    <div class="cover-top">
-      <div>${logoSrc ? `<img src="${logoSrc}" alt="" />` : ""}</div>
-      <div class="ct-mid">
-        <div>Detail Engineering Design (DED)</div>
-        <div>${esc(project.meta.projectName)}</div>
-        <div style="font-size:9pt;font-weight:700;color:#0050c8;">${esc(project.meta.substationVoltageKv || "Substation DC Auxiliary System")}</div>
-      </div>
-      <div class="ct-right">
-        <div>${esc(project.meta.companyName)}</div>
-      </div>
-    </div>
+    <table class="cover-top-table">
+      <tr>
+        <td style="width:96px;">${logoSrc ? `<img src="${logoSrc}" alt="" />` : ""}</td>
+        <td class="ct-mid">
+          <div>Detail Engineering Design (DED)</div>
+          <div>${esc(project.meta.projectName)}</div>
+          <div style="font-size:9pt;font-weight:600;color:#374151;">${esc(project.meta.substationVoltageKv || "Substation DC Auxiliary System")}</div>
+        </td>
+        <td class="ct-right" style="width:132px;">
+          <div>${esc(project.meta.companyName)}</div>
+        </td>
+      </tr>
+    </table>
 
     <div class="cover-center">
       <div class="doc-title">Stationary DC Battery &amp; Charger Sizing Calculation</div>
       <div class="doc-no">${esc(project.meta.documentNo)}</div>
-      <div class="cover-meta-strip">
-        <div><span>Standard</span><strong>${esc(result.standardLabel)}</strong></div>
-        <div><span>Nominal DC</span><strong>${project.criteria.nominalVoltageV} V DC</strong></div>
-        <div><span>Selected Bank</span><strong>${esc(result.selectedModelName)}</strong></div>
-        <div><span>Status</span><strong><span class="badge ${badgeCls(result.overallStatus)}">${result.overallStatus}</span></strong></div>
-      </div>
+      <table class="cover-meta-table">
+        <thead>
+          <tr>
+            <th>Standard</th>
+            <th>Nominal DC</th>
+            <th>Selected Bank</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>${esc(result.standardLabel)}</td>
+            <td class="num">${project.criteria.nominalVoltageV} V DC</td>
+            <td>${esc(result.selectedModelName)}</td>
+            <td><span class="badge ${badgeCls(result.overallStatus)}">${result.overallStatus}</span></td>
+          </tr>
+        </tbody>
+      </table>
       ${project.batteryData.isTemplateData ? `<div class="flag flag-WARN" style="max-width:460px;margin:20px auto 0;"><strong>TEMPLATE NOTICE:</strong> Starter battery/load data active. Verify against certified SAFT / FIAMM OEM datasheets prior to IFA/IFC issue.</div>` : ""}
     </div>
 
@@ -817,7 +828,7 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
     <h3>1.2. Calculation Methodology</h3>
     <p class="narr">The battery and charger sizing workflow progresses through four sequential engineering stages so load data, duty-cycle durations, and manufacturer curves remain traceable end to end:</p>
     <div class="meth-grid">
-      ${formal.methodologySteps.map((s, i) => `<div class="meth-item"><strong class="brand">Step ${i + 1}.</strong> ${esc(s)}</div>`).join("")}
+      ${formal.methodologySteps.map((s, i) => `<div class="meth-item"><strong>Step ${i + 1}.</strong> ${esc(s)}</div>`).join("")}
     </div>
 
     <h3>1.3. Fault &amp; Scenario Assumption</h3>
@@ -887,9 +898,9 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
   <table class="booktabs">
     <thead><tr><th>Summary Parameter</th><th class="r">Calculated / Supplied</th><th class="c">Unit</th><th class="c">Compliance</th></tr></thead>
     <tbody>
-      <tr><td>Minimum Required Battery Capacity (F. Capacity)</td><td class="r num b brand">${result.correctedRequiredSize.toFixed(2)}</td><td class="c">${esc(result.unitLabel)}</td><td class="c">—</td></tr>
-      <tr class="lt-controlling"><td>Supplied Battery Bank — ${esc(result.selectedModelName)} (G. Supplied Battery)</td><td class="r num b">${result.curveMode === "rt_amps_per_plate" ? result.selectedPosPlates : result.selectedAhTotal.toFixed(0)}</td><td class="c">${esc(result.unitLabel)}</td><td class="c"><span class="badge ${badgeCls(result.sizingStatus)}">${result.sizingStatus} (${result.utilizationPct.toFixed(1)}%)</span></td></tr>
-      <tr><td>Governing Battery Charger Rating (${esc(result.charger.governingMethod)})</td><td class="r num b">${result.charger.governingDesignA.toFixed(2)} → ${result.charger.selectedFrameA}</td><td class="c">A DC</td><td class="c">${esc(result.charger.redundancy)}</td></tr>
+      <tr><td>Minimum Required Battery Capacity (F. Capacity)</td><td class="r num b">${result.correctedRequiredSize.toFixed(2)}</td><td class="c muted">${esc(result.unitLabel)}</td><td class="c">—</td></tr>
+      <tr class="lt-controlling"><td>Supplied Battery Bank — ${esc(result.selectedModelName)} (G. Supplied Battery)</td><td class="r num b">${result.curveMode === "rt_amps_per_plate" ? result.selectedPosPlates : result.selectedAhTotal.toFixed(0)}</td><td class="c muted">${esc(result.unitLabel)}</td><td class="c"><span class="badge ${badgeCls(result.sizingStatus)}">${result.sizingStatus} (${result.utilizationPct.toFixed(1)}%)</span></td></tr>
+      <tr><td>Governing Battery Charger Rating (${esc(result.charger.governingMethod)})</td><td class="r num b">${result.charger.governingDesignA.toFixed(2)} → ${result.charger.selectedFrameA}</td><td class="c muted">A DC</td><td class="c">${esc(result.charger.redundancy)}</td></tr>
     </tbody>
   </table>
   </div>
@@ -898,7 +909,7 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
   <div class="pb"></div>
   <h2 id="sec-05"><span class="sec-num">V.</span>MATHEMATICAL FORMULATION</h2>
   <p class="narr">${esc(narr.sec05)}</p>
-  ${secMathHtml}
+  <div class="eq-list">${secMathHtml}</div>
 
   <!-- SECTION VI — BAY-BY-BAY DC LOAD LIST (EXPANDED) & DUTY-CYCLE DIAGRAM -->
   <div class="pb"></div>
@@ -935,7 +946,7 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
     <tbody>${matHtml}</tbody>
   </table>
   <div class="summary-strip">
-    <div class="num">Uncorrected ${result.uncorrectedSize.toFixed(2)} × ${mTex("T_f")} ${result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × ${mTex("K_d")} ${result.designMargin.toFixed(2)} × ${mTex("K_a")} ${result.agingFactor.toFixed(2)} = <strong class="brand">${result.correctedRequiredSize.toFixed(2)} ${esc(result.unitLabel)}</strong></div>
+    <div class="num">Uncorrected ${result.uncorrectedSize.toFixed(2)} × ${mTex("T_f")} ${result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × ${mTex("K_d")} ${result.designMargin.toFixed(2)} × ${mTex("K_a")} ${result.agingFactor.toFixed(2)} = <strong>${result.correctedRequiredSize.toFixed(2)} ${esc(result.unitLabel)}</strong></div>
     <div class="num">Selected: <strong>${result.curveMode === "rt_amps_per_plate" ? `${result.selectedPosPlates} pl` : `${result.selectedAhTotal.toFixed(0)} Ah`}</strong> (${result.utilizationPct.toFixed(1)}%) <span class="badge ${badgeCls(result.sizingStatus)}">${result.sizingStatus}</span></div>
   </div>
 
@@ -949,13 +960,13 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
     <table class="booktabs step-table">
       <thead><tr><th style="width:12%;">Step</th><th style="width:40%;">Calculation Parameter</th><th style="width:28%;">Formula / Basis</th><th class="r" style="width:20%;">Result</th></tr></thead>
       <tbody>
-        <tr><td class="b brand">Step 1</td><td>DC bus limits (${mTex("V_{\\min}")} / ${mTex("V_{\\max}")})</td><td>Allowable bus window</td><td class="r num">${result.cellWindow.vMinBus.toFixed(2)} / ${result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
-        <tr><td class="b brand">Step 2</td><td>Installed series cells (${mTex("N_{\\mathrm{series}}")})</td><td>${mTex("V_{\\min,batt} / V_{\\mathrm{EOD}}")}</td><td class="r num b">${result.cellWindow.nSeries} cells</td></tr>
-        <tr><td class="b brand">Step 3</td><td>Loose warehouse spares / bank</td><td>Per project standard</td><td class="r num">${result.cellWindow.nSparePerBank} cells</td></tr>
-        <tr><td class="b brand">Step 4</td><td>Bank / load EOD (${result.cellWindow.cableDropPct}% feeder drop)</td><td>${mTex("N_{\\mathrm{series}} \\cdot V_{\\mathrm{EOD}} - \\Delta V")}</td><td class="r num">${result.cellWindow.vEodBank} / ${result.cellWindow.vLoadEod} V</td></tr>
-        <tr><td class="b brand">Step 5</td><td>Bank float / boost voltage</td><td>${mTex("N_{\\mathrm{series}} \\cdot V_{\\mathrm{float/boost}}")}</td><td class="r num">${result.cellWindow.vFloatBank} / ${result.cellWindow.vBoostBank} V</td></tr>
-        <tr><td class="b brand">Step 6</td><td>Silicon dropper diodes (0.70 V/stage)</td><td>Hold float/boost ≤ ${mTex("V_{\\max}")}</td><td class="r num">${result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
-        <tr class="lt-controlling"><td class="b brand">Result</td><td>Total procurement quantity (${result.cellWindow.nBanks} bank)</td><td>${mTex("N_{\\mathrm{series}} + N_{\\mathrm{spare}}")}</td><td class="r num b brand">${result.cellWindow.nOrderTotal} cells</td></tr>
+        <tr><td class="b">Step 1</td><td>DC bus limits (${mTex("V_{\\min}")} / ${mTex("V_{\\max}")})</td><td>Allowable bus window</td><td class="r num">${result.cellWindow.vMinBus.toFixed(2)} / ${result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
+        <tr><td class="b">Step 2</td><td>Installed series cells (${mTex("N_{\\mathrm{series}}")})</td><td>${mTex("V_{\\min,batt} / V_{\\mathrm{EOD}}")}</td><td class="r num b">${result.cellWindow.nSeries} cells</td></tr>
+        <tr><td class="b">Step 3</td><td>Loose warehouse spares / bank</td><td>Per project standard</td><td class="r num">${result.cellWindow.nSparePerBank} cells</td></tr>
+        <tr><td class="b">Step 4</td><td>Bank / load EOD (${result.cellWindow.cableDropPct}% feeder drop)</td><td>${mTex("N_{\\mathrm{series}} \\cdot V_{\\mathrm{EOD}} - \\Delta V")}</td><td class="r num">${result.cellWindow.vEodBank} / ${result.cellWindow.vLoadEod} V</td></tr>
+        <tr><td class="b">Step 5</td><td>Bank float / boost voltage</td><td>${mTex("N_{\\mathrm{series}} \\cdot V_{\\mathrm{float/boost}}")}</td><td class="r num">${result.cellWindow.vFloatBank} / ${result.cellWindow.vBoostBank} V</td></tr>
+        <tr><td class="b">Step 6</td><td>Silicon dropper diodes (0.70 V/stage)</td><td>Hold float/boost ≤ ${mTex("V_{\\max}")}</td><td class="r num">${result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
+        <tr class="lt-controlling"><td class="b">Result</td><td>Total procurement quantity (${result.cellWindow.nBanks} bank)</td><td>${mTex("N_{\\mathrm{series}} + N_{\\mathrm{spare}}")}</td><td class="r num b">${result.cellWindow.nOrderTotal} cells</td></tr>
       </tbody>
     </table>
   </div>
@@ -965,11 +976,11 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
     <table class="booktabs step-table">
       <thead><tr><th style="width:12%;">Step</th><th style="width:40%;">Calculation Parameter</th><th style="width:28%;">Formula / Basis</th><th class="r" style="width:20%;">Result</th></tr></thead>
       <tbody>
-        <tr><td class="b brand">Step 1</td><td>Continuous station DC load (${mTex("I_{\\mathrm{cont}}")})</td><td>Autonomy steady burden</td><td class="r num">${result.charger.iContA.toFixed(2)} A</td></tr>
-        <tr><td class="b brand">Step 2</td><td>OEM ${mTex("0.2 \\times C")} design current</td><td>${mTex("I_{\\mathrm{cont}} + 0.2 C")} (+margin)</td><td class="r num">${result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>${result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
-        <tr><td class="b brand">Step 3</td><td>IEEE 946 design current</td><td>${mTex("K_{\\mathrm{eff}} \\cdot C / t_r + I_{\\mathrm{cont}}")}</td><td class="r num">${result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>${result.charger.ieee946.selectedFrameA} A</strong></td></tr>
-        <tr><td class="b brand">Step 4</td><td>Maximum DC output ripple limit</td><td>Standard rectifier spec</td><td class="r num">${esc(result.charger.rippleLimitPct)}</td></tr>
-        <tr class="lt-controlling"><td class="b brand">Result</td><td>Governing charger frame</td><td>${esc(result.charger.governingMethod)}</td><td class="r num b brand">${result.charger.selectedFrameA} A DC</td></tr>
+        <tr><td class="b">Step 1</td><td>Continuous station DC load (${mTex("I_{\\mathrm{cont}}")})</td><td>Autonomy steady burden</td><td class="r num">${result.charger.iContA.toFixed(2)} A</td></tr>
+        <tr><td class="b">Step 2</td><td>OEM ${mTex("0.2 \\times C")} design current</td><td>${mTex("I_{\\mathrm{cont}} + 0.2 C")} (+margin)</td><td class="r num">${result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>${result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
+        <tr><td class="b">Step 3</td><td>IEEE 946 design current</td><td>${mTex("K_{\\mathrm{eff}} \\cdot C / t_r + I_{\\mathrm{cont}}")}</td><td class="r num">${result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>${result.charger.ieee946.selectedFrameA} A</strong></td></tr>
+        <tr><td class="b">Step 4</td><td>Maximum DC output ripple limit</td><td>Standard rectifier spec</td><td class="r num">${esc(result.charger.rippleLimitPct)}</td></tr>
+        <tr class="lt-controlling"><td class="b">Result</td><td>Governing charger frame</td><td>${esc(result.charger.governingMethod)}</td><td class="r num b">${result.charger.selectedFrameA} A DC</td></tr>
       </tbody>
     </table>
   </div>
@@ -985,7 +996,7 @@ ul.clean-list li { margin-bottom: 3px; color: #111317; text-align: justify; }
   <div class="pb"></div>
   <h2 id="sec-10"><span class="sec-num">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF</h2>
   <p class="narr">${esc(narr.sec10)}</p>
-  ${result.auditFlags.map((f) => `<div class="flag flag-${f.severity}"><strong${f.severity === "INFO" ? ' class="brand"' : ""}>[${esc(f.code)}]</strong> ${esc(f.message)}</div>`).join("")}
+  ${result.auditFlags.map((f) => `<div class="flag flag-${f.severity}"><strong>[${esc(f.code)}]</strong> ${esc(f.message)}</div>`).join("")}
   <table class="cover-rev" style="margin-top:14px;">
     <tr class="sig-row">
       <td style="width:18%;"></td><td style="width:16%;"></td><td style="width:22%;"></td><td style="width:22%;"></td><td style="width:22%;"></td>

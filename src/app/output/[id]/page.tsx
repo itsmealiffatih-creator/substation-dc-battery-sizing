@@ -203,36 +203,50 @@ export default function OutputReportPage() {
     ["X.", "AUDIT LOG, VERIFICATION & ENGINEERING SIGN-OFF", secXPage],
   ] as const;
 
+  const pdfStatusPill = (status: string) => {
+    const cls =
+      status === "PASS"
+        ? "border-[#166534] bg-[#e6f5eb] text-[#166534]"
+        : status === "WARN"
+          ? "border-[#b45309] bg-[#fffbeb] text-[#92400e]"
+          : "border-[#b91c1c] bg-[#fef2f2] text-[#991b1b]";
+    return (
+      <span className={`inline-block border px-1.5 py-0.5 text-[9.5px] font-bold uppercase leading-none ${cls}`}>
+        {status}
+      </span>
+    );
+  };
+
   const revisionTable = (
-    <table className="w-full border-collapse text-center text-[11px] text-[#111317]">
+    <table className="w-full border-collapse font-sans text-center text-[11px] text-[#111317] tabular-nums">
       <tbody>
         <tr>
-          <td className="h-9 border border-[#111317]" style={{ width: "18%" }} />
-          <td className="h-9 border border-[#111317]" style={{ width: "16%" }} />
-          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
-          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
-          <td className="h-9 border border-[#111317]" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#9ca3af] bg-[#ffffff]" style={{ width: "18%" }} />
+          <td className="h-9 border border-[#9ca3af] bg-[#ffffff]" style={{ width: "16%" }} />
+          <td className="h-9 border border-[#9ca3af] bg-[#ffffff]" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#9ca3af] bg-[#ffffff]" style={{ width: "22%" }} />
+          <td className="h-9 border border-[#9ca3af] bg-[#ffffff]" style={{ width: "22%" }} />
         </tr>
         <tr>
-          <td className="border border-[#111317] px-2 py-2 font-bold">
+          <td className="border border-[#9ca3af] bg-[#ffffff] px-2 py-2 font-bold">
             {project.meta.revision}
-            <div className="text-[10px] font-normal italic">(Issued for {project.meta.purpose})</div>
+            <div className="text-[10px] font-normal italic text-[#374151]">(Issued for {project.meta.purpose})</div>
           </td>
-          <td className="border border-[#111317] px-2 py-2 tabular-nums">{project.meta.date}</td>
-          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
-          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
-          <td className="border border-[#111317] px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
+          <td className="border border-[#9ca3af] bg-[#ffffff] px-2 py-2 tabular-nums">{project.meta.date}</td>
+          <td className="border border-[#9ca3af] bg-[#ffffff] px-2 py-2 font-semibold">{project.meta.preparedBy || "—"}</td>
+          <td className="border border-[#9ca3af] bg-[#ffffff] px-2 py-2 font-semibold">{project.meta.checkedBy || "—"}</td>
+          <td className="border border-[#9ca3af] bg-[#ffffff] px-2 py-2 font-semibold">{project.meta.approvedBy || "—"}</td>
         </tr>
-        <tr className="font-bold">
-          <td rowSpan={2} className="border border-[#111317] px-2 py-1.5 align-middle">Revision</td>
-          <td rowSpan={2} className="border border-[#111317] px-2 py-1.5 align-middle">Date</td>
-          <td className="border border-[#111317] px-2 py-1">Prepared By</td>
-          <td className="border border-[#111317] px-2 py-1">Checked By</td>
-          <td className="border border-[#111317] px-2 py-1">Approved By</td>
+        <tr className="bg-[#f3f4f6] font-bold">
+          <td rowSpan={2} className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1.5 align-middle">Revision</td>
+          <td rowSpan={2} className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1.5 align-middle">Date</td>
+          <td className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1">Prepared By</td>
+          <td className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1">Checked By</td>
+          <td className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1">Approved By</td>
         </tr>
-        <tr className="font-bold">
-          <td colSpan={2} className="border border-[#111317] px-2 py-1">{project.meta.companyName}</td>
-          <td className="border border-[#111317] px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
+        <tr className="bg-[#f3f4f6] font-bold">
+          <td colSpan={2} className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1">{project.meta.companyName}</td>
+          <td className="border border-[#9ca3af] bg-[#f3f4f6] px-2 py-1">{project.meta.clientName || "Owner / Company"}</td>
         </tr>
       </tbody>
     </table>
@@ -259,7 +273,7 @@ export default function OutputReportPage() {
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted/70" aria-hidden="true" />
             <Link
               href={`/calculator/${project.id}`}
-              className="truncate font-mono transition-colors hover:text-accent-bright"
+              className="truncate font-sans tabular-nums transition-colors hover:text-accent-bright"
             >
               {project.meta.documentNo || project.meta.projectCode}
             </Link>
@@ -268,11 +282,11 @@ export default function OutputReportPage() {
           </nav>
 
           <p className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-accent-bright">
-            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums">RPT-01</span>
+            <span className="shrink-0 whitespace-nowrap font-sans tabular-nums">RPT-01</span>
             <span aria-hidden="true">·</span>
             <span>{result.standardLabel}</span>
             <span aria-hidden="true">·</span>
-            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums">{project.criteria.nominalVoltageV} V DC</span>
+            <span className="shrink-0 whitespace-nowrap font-sans tabular-nums">{project.criteria.nominalVoltageV} V DC</span>
           </p>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -380,7 +394,7 @@ export default function OutputReportPage() {
       {/* VIEW 1: STANDALONE INTERACTIVE ENGINEERING DASHBOARD (NO REPORT SECTIONS) */}
       {!isPdf && <EngineeringDashboardView project={project} result={result} />}
 
-      {/* VIEW 2: SEGREGATED MULTI-PAGE PRINTED PDF VIEW (STRICT BLACK/BLUE, WHITE BG, JUSTIFIED, 1 SECTION/PAGE) */}
+      {/* VIEW 2: SEGREGATED MULTI-PAGE PRINTED PDF VIEW (CLASSIC PUBLICATION-GRADE ENGINEERING REPORT) */}
       {isPdf && (
         <>
           <div className="px-4 sm:px-6 lg:px-8">
@@ -404,53 +418,74 @@ export default function OutputReportPage() {
               sheetLabel="Cover Page"
             >
               <div className="flex min-h-[242mm] flex-col justify-between">
-                <div className="grid grid-cols-[96px_1fr_132px] border-[1.5px] border-ink">
-                  <div className="flex items-center justify-center p-3">
-                    <img
-                      src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
-                      alt={project.meta.companyName}
-                      className="h-10 w-auto max-w-[78px] object-contain"
-                    />
-                  </div>
-                  <div className="flex flex-col items-center justify-center border-x border-ink p-3 text-center">
-                    <div className="text-xs font-bold">Detail Engineering Design (DED)</div>
-                    <div className="text-sm font-bold">{project.meta.projectName}</div>
-                    <div className="pdf-blue text-xs font-bold">
-                      {project.meta.substationVoltageKv || "Substation DC Auxiliary System"}
-                    </div>
-                  </div>
-                  <div className="pdf-blue flex items-center justify-center p-3 text-center text-[11px] font-bold">
-                    {project.meta.companyName}
-                  </div>
-                </div>
+                <table className="w-full border-collapse border border-[#9ca3af] bg-[#ffffff] text-[#111317]">
+                  <tbody>
+                    <tr>
+                      <td className="border border-[#9ca3af] p-3 text-center align-middle" style={{ width: "96px" }}>
+                        <img
+                          src={project.meta.companyLogoDataUrl || "/img/logo.svg"}
+                          alt={project.meta.companyName}
+                          className="mx-auto h-10 w-auto max-w-[78px] object-contain"
+                        />
+                      </td>
+                      <td className="border border-[#9ca3af] p-3 text-center align-middle">
+                        <div className="text-xs font-bold text-[#111317]">Detail Engineering Design (DED)</div>
+                        <div className="text-sm font-bold text-[#111317]">{project.meta.projectName}</div>
+                        <div className="text-xs font-semibold text-[#374151]">
+                          {project.meta.substationVoltageKv || "Substation DC Auxiliary System"}
+                        </div>
+                      </td>
+                      <td
+                        className="border border-[#9ca3af] p-3 text-center align-middle text-[11px] font-bold text-[#111317]"
+                        style={{ width: "132px" }}
+                      >
+                        {project.meta.companyName}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
 
                 <div className="px-4 py-10 text-center">
-                  <h1 className="text-[24px] font-bold leading-tight">
+                  <h1 className="text-[24px] font-bold leading-tight text-[#111317]">
                     Stationary DC Battery &amp; Charger Sizing Calculation
                   </h1>
-                  <div className="pdf-blue mt-3 text-lg font-bold">{project.meta.documentNo}</div>
-                  <div className="mt-6 inline-grid grid-cols-4 border-y-[1.5px] border-ink text-xs">
-                    <div className="px-4 py-2 text-center">
-                      <span className="pdf-blue block text-[9px] font-bold uppercase">Standard</span>
-                      <strong>{result.standardLabel}</strong>
-                    </div>
-                    <div className="border-l border-ink px-4 py-2 text-center">
-                      <span className="pdf-blue block text-[9px] font-bold uppercase">Nominal DC</span>
-                      <strong>{project.criteria.nominalVoltageV} V DC</strong>
-                    </div>
-                    <div className="border-l border-ink px-4 py-2 text-center">
-                      <span className="pdf-blue block text-[9px] font-bold uppercase">Selected Bank</span>
-                      <strong>{result.selectedModelName}</strong>
-                    </div>
-                    <div className="border-l border-ink px-4 py-2 text-center">
-                      <span className="pdf-blue block text-[9px] font-bold uppercase">Status</span>
-                      <strong className={result.overallStatus === "PASS" ? "pdf-blue" : ""}>
-                        {result.overallStatus}
-                      </strong>
-                    </div>
-                  </div>
+                  <div className="mt-3 text-lg font-bold text-[#374151]">{project.meta.documentNo}</div>
+                  <table className="mx-auto mt-6 w-full max-w-[500px] border-collapse border border-[#9ca3af] text-xs text-[#111317]">
+                    <thead>
+                      <tr>
+                        <th className="border border-[#9ca3af] bg-[#f3f4f6] px-3 py-1.5 text-center text-[9.5px] font-bold uppercase text-[#111317]">
+                          Standard
+                        </th>
+                        <th className="border border-[#9ca3af] bg-[#f3f4f6] px-3 py-1.5 text-center text-[9.5px] font-bold uppercase text-[#111317]">
+                          Nominal DC
+                        </th>
+                        <th className="border border-[#9ca3af] bg-[#f3f4f6] px-3 py-1.5 text-center text-[9.5px] font-bold uppercase text-[#111317]">
+                          Selected Bank
+                        </th>
+                        <th className="border border-[#9ca3af] bg-[#f3f4f6] px-3 py-1.5 text-center text-[9.5px] font-bold uppercase text-[#111317]">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="border border-[#9ca3af] bg-[#ffffff] px-3 py-2 text-center font-bold">
+                          {result.standardLabel}
+                        </td>
+                        <td className="border border-[#9ca3af] bg-[#ffffff] px-3 py-2 text-center font-bold tabular-nums">
+                          {project.criteria.nominalVoltageV} V DC
+                        </td>
+                        <td className="border border-[#9ca3af] bg-[#ffffff] px-3 py-2 text-center font-bold">
+                          {result.selectedModelName}
+                        </td>
+                        <td className="border border-[#9ca3af] bg-[#ffffff] px-3 py-2 text-center">
+                          {pdfStatusPill(result.overallStatus)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                   {project.batteryData.isTemplateData && (
-                    <div className="pdf-warn-box mx-auto mt-6 max-w-md px-3.5 py-2 text-left text-[11px]">
+                    <div className="mx-auto mt-6 max-w-md border border-[#d97706] bg-[#fffbeb] px-3.5 py-2 text-left text-[11px] leading-relaxed text-[#92400e]">
                       <strong>TEMPLATE NOTICE:</strong> Starter battery/load data active. Verify against certified SAFT / FIAMM OEM datasheets prior to IFA/IFC issue.
                     </div>
                   )}
@@ -470,17 +505,17 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Table of Contents"
             >
-              <div className="mt-2 border-y-2 border-ink px-3 py-6">
-                <div className="mb-5 text-center text-base font-bold tracking-[0.1em]">
+              <div className="mt-2 border-y border-[#111317] px-3 py-6">
+                <div className="mb-5 text-center text-base font-bold tracking-[0.1em] text-[#111317]">
                   TABLE OF CONTENTS
                 </div>
-                <ul className="space-y-3 text-xs">
+                <ul className="space-y-3 text-xs text-[#111317]">
                   {tocEntries.map(([num, lbl, pg]) => (
                     <li key={num} className="flex items-baseline">
-                      <span className="pdf-blue w-8 shrink-0 font-bold">{num}</span>
-                      <span className="font-semibold">{lbl}</span>
-                      <span className="mx-2 flex-1 border-b border-dotted border-ink" />
-                      <span className="pdf-blue w-6 shrink-0 text-right font-bold tabular-nums">{pg}</span>
+                      <span className="w-8 shrink-0 font-bold text-[#111317]">{num}</span>
+                      <span className="font-semibold text-[#111317]">{lbl}</span>
+                      <span className="mx-2 flex-1 border-b border-dotted border-[#9ca3af]" />
+                      <span className="w-6 shrink-0 text-right font-bold text-[#111317] tabular-nums">{pg}</span>
                     </li>
                   ))}
                 </ul>
@@ -497,31 +532,31 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section I · Introduction & Scope"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">I.</span>INTRODUCTION &amp; SCOPE
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">I.</span>INTRODUCTION &amp; SCOPE
               </h2>
-              <div className="space-y-5 text-[11.5px] leading-relaxed">
+              <div className="space-y-5 text-[11px] leading-relaxed text-[#111317]">
                 <div>
-                  <h3 className="mb-1.5 text-xs font-bold">1.1. Purpose &amp; Scope</h3>
+                  <h3 className="mb-1.5 text-xs font-bold text-[#111317]">1.1. Purpose &amp; Scope</h3>
                   <p className="mb-2">{formal.purposeParagraph}</p>
                   <p>{formal.verificationClause}</p>
                 </div>
                 <div>
-                  <h3 className="mb-1.5 text-xs font-bold">1.2. Calculation Methodology</h3>
+                  <h3 className="mb-1.5 text-xs font-bold text-[#111317]">1.2. Calculation Methodology</h3>
                   <p className="mb-3">
                     The battery and charger sizing workflow progresses through four sequential engineering stages so load data, duty-cycle durations, and manufacturer curves remain traceable end to end:
                   </p>
                   <div className="grid grid-cols-2 gap-2.5">
                     {formal.methodologySteps.map((s, i) => (
-                      <div key={i} className="border border-ink border-l-[3px] border-l-brand p-2.5 text-[11px] leading-snug">
-                        <strong className="pdf-blue mr-1">Step {i + 1}.</strong>
+                      <div key={i} className="border border-[#9ca3af] bg-[#ffffff] p-2.5 text-[11px] leading-relaxed text-[#111317]">
+                        <strong className="mr-1 font-bold text-[#111317]">Step {i + 1}.</strong>
                         {s}
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-1.5 text-xs font-bold">1.3. Fault &amp; Scenario Assumption</h3>
+                  <h3 className="mb-1.5 text-xs font-bold text-[#111317]">1.3. Fault &amp; Scenario Assumption</h3>
                   <p>{formal.scenarioAssumption}</p>
                 </div>
               </div>
@@ -537,10 +572,10 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section II · Definitions"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">II.</span>DEFINITIONS
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">II.</span>DEFINITIONS
               </h2>
-              <p className="mb-4 text-[11.5px] leading-relaxed">{narr.sec02}</p>
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">{narr.sec02}</p>
               <table className="latex-table text-left text-[11px]">
                 <thead>
                   <tr>
@@ -569,10 +604,10 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section III · Standards"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">III.</span>CODES, STANDARDS, AND SPECIFICATIONS
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">III.</span>CODES, STANDARDS, AND SPECIFICATIONS
               </h2>
-              <p className="mb-4 text-[11.5px] leading-relaxed">{narr.sec03}</p>
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">{narr.sec03}</p>
               <table className="latex-table text-left text-[11px]">
                 <thead>
                   <tr>
@@ -601,14 +636,14 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section IV · Design Criteria"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">IV.</span>TECHNICAL DATA &amp; DESIGN CRITERIA
+              <h2 className="mb-3 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">IV.</span>TECHNICAL DATA &amp; DESIGN CRITERIA
               </h2>
-              <p className="mb-4 text-[11px] leading-relaxed">{narr.sec04}</p>
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">{narr.sec04}</p>
 
-              <div className="space-y-4 text-[11px]">
+              <div className="space-y-4 text-[11px] leading-relaxed text-[#111317]">
                 <div>
-                  <h3 className="mb-1 text-xs font-bold">4.1. Governing Standards (A. Standard)</h3>
+                  <h3 className="mb-1 text-xs font-bold text-[#111317]">4.1. Governing Standards (A. Standard)</h3>
                   <ul className="list-disc space-y-1 pl-5">
                     <li><strong>{result.standardLabel}</strong> — {result.standard === "ieee1115" ? "Sizing Nickel-Cadmium Batteries for Stationary Applications" : "Sizing Lead-Acid Batteries for Stationary Applications"}</li>
                     <li><strong>IEEE Std 946</strong> — Design of DC Power Systems for Stationary Applications</li>
@@ -616,7 +651,7 @@ export default function OutputReportPage() {
                 </div>
 
                 <div>
-                  <h3 className="mb-1 text-xs font-bold">4.2. Network System Configuration (B. Network System Configuration)</h3>
+                  <h3 className="mb-1 text-xs font-bold text-[#111317]">4.2. Network System Configuration (B. Network System Configuration)</h3>
                   <ul className="list-disc space-y-0.5 pl-5">
                     {formal.networkConfigItems.map((it, i) => (
                       <li key={i}>{it}</li>
@@ -625,9 +660,9 @@ export default function OutputReportPage() {
                 </div>
 
                 <div>
-                  <h3 className="mb-1.5 text-xs font-bold">4.3. Design Criteria (C. Design Criteria)</h3>
+                  <h3 className="mb-1.5 text-xs font-bold text-[#111317]">4.3. Design Criteria (C. Design Criteria)</h3>
                   <table className="latex-table latex-table-compact text-[10.5px]">
-                    <thead><tr><th style={{ width: "36%" }}>Design Parameter</th><th>Adopted Engineering Basis</th></tr></thead>
+                    <thead><tr><th className="text-left" style={{ width: "36%" }}>Design Parameter</th><th className="text-left">Adopted Engineering Basis</th></tr></thead>
                     <tbody>
                       <tr><td className="font-bold">Type of Battery</td><td>{result.chemistryLabel}</td></tr>
                       <tr><td className="font-bold">Nominal System Voltage (<MathSym tex="V_n" />)</td><td>{project.criteria.nominalVoltageV} Volt DC</td></tr>
@@ -643,13 +678,13 @@ export default function OutputReportPage() {
                 </div>
 
                 <div>
-                  <h3 className="mb-1.5 text-xs font-bold">4.4. Capacity Summary &amp; Supplied Battery</h3>
+                  <h3 className="mb-1.5 text-xs font-bold text-[#111317]">4.4. Capacity Summary &amp; Supplied Battery</h3>
                   <table className="latex-table latex-table-compact text-[10.5px]">
-                    <thead><tr><th>Summary Parameter</th><th className="text-right">Value</th><th className="text-center">Unit</th><th className="text-center">Status</th></tr></thead>
+                    <thead><tr><th className="text-left">Summary Parameter</th><th className="text-right">Value</th><th className="text-center">Unit</th><th className="text-center">Status</th></tr></thead>
                     <tbody>
-                      <tr><td>Minimum Required Battery Capacity</td><td className="pdf-blue text-right font-bold">{result.correctedRequiredSize.toFixed(2)}</td><td className="text-center">{result.unitLabel}</td><td className="text-center">—</td></tr>
-                      <tr className="lt-controlling"><td>Supplied Bank — {result.selectedModelName}</td><td className="text-right">{result.curveMode === "rt_amps_per_plate" ? result.selectedPosPlates : result.selectedAhTotal.toFixed(0)}</td><td className="text-center">{result.unitLabel}</td><td className="text-center">{result.sizingStatus} ({result.utilizationPct.toFixed(1)}%)</td></tr>
-                      <tr><td>Governing Charger ({result.charger.governingMethod})</td><td className="text-right font-bold">{result.charger.governingDesignA.toFixed(2)} → {result.charger.selectedFrameA}</td><td className="text-center">A DC</td><td className="text-center">{result.charger.redundancy}</td></tr>
+                      <tr><td>Minimum Required Battery Capacity</td><td className="text-right font-bold text-[#111317]">{result.correctedRequiredSize.toFixed(2)}</td><td className="text-center text-[#374151]">{result.unitLabel}</td><td className="text-center">—</td></tr>
+                      <tr className="lt-controlling"><td>Supplied Bank — {result.selectedModelName}</td><td className="text-right">{result.curveMode === "rt_amps_per_plate" ? result.selectedPosPlates : result.selectedAhTotal.toFixed(0)}</td><td className="text-center text-[#374151]">{result.unitLabel}</td><td className="text-center">{pdfStatusPill(result.sizingStatus)} <span className="ml-1 text-[10px] font-normal text-[#374151]">({result.utilizationPct.toFixed(1)}%)</span></td></tr>
+                      <tr><td>Governing Charger ({result.charger.governingMethod})</td><td className="text-right font-bold">{result.charger.governingDesignA.toFixed(2)} → {result.charger.selectedFrameA}</td><td className="text-center text-[#374151]">A DC</td><td className="text-center">{result.charger.redundancy}</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -670,45 +705,45 @@ export default function OutputReportPage() {
               >
                 {cIdx === 0 && (
                   <>
-                    <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                      <span className="pdf-blue mr-2">V.</span>MATHEMATICAL FORMULATION
+                    <h2 className="mb-3 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                      <span className="mr-2">V.</span>MATHEMATICAL FORMULATION
                     </h2>
-                    <p className="mb-4 text-[11px] leading-relaxed">{narr.sec05}</p>
+                    <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">{narr.sec05}</p>
                   </>
                 )}
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {chunk.items.map((grp, localIdx) => {
                     const gNum = chunk.startIdx + localIdx + 1;
                     return (
-                      <div key={grp.number} className="border-l-[2.5px] border-l-brand pl-3">
-                        <h3 className="mb-1 text-xs font-bold">
-                          <span className="pdf-blue mr-1">5.{gNum}.</span>
+                      <div key={grp.number} className="border-t border-[#cbd5e1] pt-4 first:border-t-0 first:pt-0">
+                        <h3 className="mb-1.5 text-xs font-bold text-[#111317]">
+                          <span className="mr-1.5">5.{gNum}.</span>
                           {grp.title}
                         </h3>
                         <p
-                          className="mb-2 text-[10.5px] leading-snug"
+                          className="mb-2.5 text-[11px] leading-relaxed text-[#111317]"
                           dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(grp.explanation) }}
                         />
-                        <div className="mb-2.5 border-y border-ink px-3 py-2.5">
+                        <div className="mb-2.5 border-y border-[#9ca3af] bg-[#ffffff] px-3 py-2.5">
                           {grp.equations.map((tex, eIdx) => (
                             <div
                               key={eIdx}
-                              className="overflow-x-auto text-[13.5px]"
+                              className="overflow-x-auto text-[13.5px] text-[#111317]"
                               dangerouslySetInnerHTML={{
                                 __html: katex.renderToString(tex, { displayMode: true, throwOnError: false, strict: false }),
                               }}
                             />
                           ))}
                         </div>
-                        <div className="pdf-blue mb-1 text-[10px] font-bold uppercase">Where:</div>
+                        <div className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#111317]">Where:</div>
                         <table className="latex-table latex-table-compact text-[11px]">
-                          <thead><tr><th style={{ width: "20%" }}>Symbol</th><th>Variable Description</th><th className="text-right" style={{ width: "14%" }}>Unit</th></tr></thead>
+                          <thead><tr><th className="text-left" style={{ width: "20%" }}>Symbol</th><th className="text-left">Variable Description</th><th className="text-right" style={{ width: "14%" }}>Unit</th></tr></thead>
                           <tbody>
                             {grp.variables.map((v, vIdx) => (
                               <tr key={vIdx}>
                                 <td dangerouslySetInnerHTML={{ __html: katex.renderToString(v.symbol, { displayMode: false, throwOnError: false, strict: false }) }} />
                                 <td dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(v.description) }} />
-                                <td className="pdf-blue text-right font-semibold">{v.unit}</td>
+                                <td className="text-right font-semibold text-[#374151]">{v.unit}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -730,11 +765,11 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VI · Expanded DC Load List"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">VI.</span>BAY-BY-BAY DC LOAD LIST &amp; DUTY CYCLE
+              <h2 className="mb-3 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">VI.</span>BAY-BY-BAY DC LOAD LIST &amp; DUTY CYCLE
               </h2>
-              <p className="mb-3 text-[11px] leading-relaxed">{narr.sec06}</p>
-              <h3 className="mb-1.5 text-xs font-bold">6.1. Expanded Bay-by-Bay DC Load Summary</h3>
+              <p className="mb-3 text-[11px] leading-relaxed text-[#111317]">{narr.sec06}</p>
+              <h3 className="mb-1.5 text-xs font-bold text-[#111317]">6.1. Expanded Bay-by-Bay DC Load Summary</h3>
               <table className="latex-table latex-table-compact mb-5 text-[9.5px]">
                 <thead>
                   <tr>
@@ -760,8 +795,8 @@ export default function OutputReportPage() {
                         </tr>
                         {bays.map((b) => (
                           <Fragment key={b.id}>
-                            <tr className="font-bold">
-                              <td className="pdf-blue">{b.code}</td>
+                            <tr className="lt-bay font-bold">
+                              <td>{b.code}</td>
                               <td colSpan={4}>{b.name} ({b.items.length} items)</td>
                               <td className="text-center">{b.bayQty}</td>
                               {result.periods.map((p) => (
@@ -800,8 +835,8 @@ export default function OutputReportPage() {
                   </tr>
                 </tbody>
               </table>
-              <h3 className="mb-1.5 text-xs font-bold">6.2. Duty-Cycle Step Diagram</h3>
-              <p className="mb-2 text-[10.5px] leading-relaxed">{narr.sec06Chart}</p>
+              <h3 className="mb-1.5 text-xs font-bold text-[#111317]">6.2. Duty-Cycle Step Diagram</h3>
+              <p className="mb-2 text-[11px] leading-relaxed text-[#111317]">{narr.sec06Chart}</p>
               <DutyCycleSvgChart periods={result.periods} />
             </PdfPageSheet>
 
@@ -815,10 +850,10 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VII · OEM Curves & Kt"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">VII.</span>OEM BATTERY DATA &amp; CAPACITY RATING FACTOR (<MathSym tex="K_t" />)
               </h2>
-              <p className="mb-4 text-[11px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec07) }} />
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec07) }} />
               <table className="latex-table latex-table-compact text-[10.5px]">
                 <thead>
                   <tr>
@@ -835,7 +870,7 @@ export default function OutputReportPage() {
                 <tbody>
                   {result.ktTable.map((row) => (
                     <tr key={row.durationMin}>
-                      <td className="pdf-blue text-right font-bold">{row.durationMin.toFixed(1)}</td>
+                      <td className="text-right font-bold text-[#111317]">{row.durationMin.toFixed(1)}</td>
                       <td className="text-right">{row.t1Min.toFixed(1)}</td>
                       <td className="text-right">{row.t2Min !== null ? row.t2Min.toFixed(1) : "—"}</td>
                       <td className="text-right">{row.i1Amps !== null ? row.i1Amps.toFixed(1) : "—"}</td>
@@ -859,10 +894,10 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section VIII · Sizing Worksheet"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">VIII.</span>MULTI-SECTION {result.standardLabel.toUpperCase()} WORKSHEET &amp; SELECTION
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">VIII.</span>MULTI-SECTION {result.standardLabel.toUpperCase()} WORKSHEET &amp; SELECTION
               </h2>
-              <p className="mb-4 text-[11px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec08) }} />
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]" dangerouslySetInnerHTML={{ __html: formatProseSubscriptsHtml(narr.sec08) }} />
               <table className="latex-table latex-table-compact text-[10px]">
                 <thead>
                   <tr>
@@ -883,7 +918,7 @@ export default function OutputReportPage() {
                       {sec.rows.map((r) => (
                         <tr key={`s${sec.section}p${r.period}`}>
                           <td className="text-center">S{r.section}</td>
-                          <td className="pdf-blue text-center font-bold">{r.periodCode}</td>
+                          <td className="text-center font-bold text-[#111317]">{r.periodCode}</td>
                           <td>{r.label}</td>
                           <td className="text-right">{r.aP.toFixed(2)}</td>
                           <td className="text-right">{r.deltaA >= 0 ? `+${r.deltaA.toFixed(2)}` : r.deltaA.toFixed(2)}</td>
@@ -903,12 +938,15 @@ export default function OutputReportPage() {
                   ))}
                 </tbody>
               </table>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y-[1.5px] border-ink py-2 text-[11px] tabular-nums">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#9ca3af] bg-[#f9fafb] px-3 py-2 text-[11px] text-[#111317] tabular-nums">
                 <span>
-                  Uncorrected {result.uncorrectedSize.toFixed(2)} × <MathSym tex="T_f" /> {result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × <MathSym tex="K_d" /> {result.designMargin.toFixed(2)} × <MathSym tex="K_a" /> {result.agingFactor.toFixed(2)} = <strong className="pdf-blue">{result.correctedRequiredSize.toFixed(2)} {result.unitLabel}</strong>
+                  Uncorrected {result.uncorrectedSize.toFixed(2)} × <MathSym tex="T_f" /> {result.standard === "ieee485" ? result.tempFactorIeee485.toFixed(3) : "1.000"} × <MathSym tex="K_d" /> {result.designMargin.toFixed(2)} × <MathSym tex="K_a" /> {result.agingFactor.toFixed(2)} = <strong>{result.correctedRequiredSize.toFixed(2)} {result.unitLabel}</strong>
                 </span>
-                <span>
-                  Selected: <strong>{result.curveMode === "rt_amps_per_plate" ? `${result.selectedPosPlates} pl` : `${result.selectedAhTotal.toFixed(0)} Ah`}</strong> ({result.utilizationPct.toFixed(1)}%) — <strong className="pdf-blue">{result.sizingStatus}</strong>
+                <span className="inline-flex items-center gap-1.5">
+                  <span>
+                    Selected: <strong>{result.curveMode === "rt_amps_per_plate" ? `${result.selectedPosPlates} pl` : `${result.selectedAhTotal.toFixed(0)} Ah`}</strong> ({result.utilizationPct.toFixed(1)}%)
+                  </span>
+                  {pdfStatusPill(result.sizingStatus)}
                 </span>
               </div>
             </PdfPageSheet>
@@ -923,42 +961,42 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section IX · Cell, Charger & Safety"
             >
-              <h2 className="mb-3 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">IX.</span>CELL COUNT, VOLTAGE WINDOW, CHARGER &amp; SAFETY
+              <h2 className="mb-3 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">IX.</span>CELL COUNT, VOLTAGE WINDOW, CHARGER &amp; SAFETY
               </h2>
-              <p className="mb-4 text-[11px] leading-relaxed">
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">
                 Step-by-step IEEE Std 946 cell count, voltage window, charger sizing, and auxiliary safety verification results.
               </p>
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="mb-1 flex items-center justify-between text-xs font-bold">
+                  <h3 className="mb-1 flex items-center justify-between text-xs font-bold text-[#111317]">
                     <span>9.1. Cell Count &amp; Voltage Window (IEEE Std 946)</span>
-                    <span className="pdf-blue">{result.cellWindow.status}</span>
+                    {pdfStatusPill(result.cellWindow.status)}
                   </h3>
                   <table className="latex-table latex-table-compact text-[10px]">
-                    <thead><tr><th style={{ width: "12%" }}>Step</th><th style={{ width: "40%" }}>Calculation Parameter</th><th style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
+                    <thead><tr><th className="text-left" style={{ width: "12%" }}>Step</th><th className="text-left" style={{ width: "40%" }}>Calculation Parameter</th><th className="text-left" style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
                     <tbody>
-                      <tr><td className="pdf-blue font-bold">Step 1</td><td>DC bus limits (<MathSym tex="V_{\min} / V_{\max}" />)</td><td>Allowable bus window</td><td className="text-right">{result.cellWindow.vMinBus.toFixed(2)} / {result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 2</td><td>Installed series cells (<MathSym tex="N_{\mathrm{series}}" />)</td><td><MathSym tex="V_{\min,\mathrm{batt}} / V_{\mathrm{EOD}}" /></td><td className="text-right font-bold">{result.cellWindow.nSeries} cells</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 3</td><td>Loose warehouse spares / bank</td><td>Per project standard</td><td className="text-right">{result.cellWindow.nSparePerBank} cells</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 4</td><td>Bank / load EOD ({result.cellWindow.cableDropPct}% drop)</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{EOD}} - \Delta V" /></td><td className="text-right">{result.cellWindow.vEodBank} / {result.cellWindow.vLoadEod} V</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 5</td><td>Bank float / boost voltage</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{float/boost}}" /></td><td className="text-right">{result.cellWindow.vFloatBank} / {result.cellWindow.vBoostBank} V</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 6</td><td>Dropper diodes (0.70 V/stage)</td><td>Hold ≤ <MathSym tex="V_{\max}" /></td><td className="text-right">{result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
+                      <tr><td className="font-bold">Step 1</td><td>DC bus limits (<MathSym tex="V_{\min} / V_{\max}" />)</td><td>Allowable bus window</td><td className="text-right">{result.cellWindow.vMinBus.toFixed(2)} / {result.cellWindow.vMaxBus.toFixed(2)} V</td></tr>
+                      <tr><td className="font-bold">Step 2</td><td>Installed series cells (<MathSym tex="N_{\mathrm{series}}" />)</td><td><MathSym tex="V_{\min,\mathrm{batt}} / V_{\mathrm{EOD}}" /></td><td className="text-right font-bold">{result.cellWindow.nSeries} cells</td></tr>
+                      <tr><td className="font-bold">Step 3</td><td>Loose warehouse spares / bank</td><td>Per project standard</td><td className="text-right">{result.cellWindow.nSparePerBank} cells</td></tr>
+                      <tr><td className="font-bold">Step 4</td><td>Bank / load EOD ({result.cellWindow.cableDropPct}% drop)</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{EOD}} - \Delta V" /></td><td className="text-right">{result.cellWindow.vEodBank} / {result.cellWindow.vLoadEod} V</td></tr>
+                      <tr><td className="font-bold">Step 5</td><td>Bank float / boost voltage</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{float/boost}}" /></td><td className="text-right">{result.cellWindow.vFloatBank} / {result.cellWindow.vBoostBank} V</td></tr>
+                      <tr><td className="font-bold">Step 6</td><td>Dropper diodes (0.70 V/stage)</td><td>Hold ≤ <MathSym tex="V_{\max}" /></td><td className="text-right">{result.cellWindow.needDropperDiodes ? `~${result.cellWindow.dropperDiodesEst} stages (${result.cellWindow.dropperVReq} V)` : "None required"}</td></tr>
                       <tr className="lt-controlling"><td className="font-bold">Result</td><td>Total order quantity ({result.cellWindow.nBanks} bank)</td><td><MathSym tex="N_{\mathrm{series}} + N_{\mathrm{spare}}" /></td><td className="text-right">{result.cellWindow.nOrderTotal} cells</td></tr>
                     </tbody>
                   </table>
                 </div>
 
                 <div>
-                  <h3 className="mb-1 text-xs font-bold">9.2. Dual-Mode Battery Charger Sizing ({result.charger.redundancy})</h3>
+                  <h3 className="mb-1 text-xs font-bold text-[#111317]">9.2. Dual-Mode Battery Charger Sizing ({result.charger.redundancy})</h3>
                   <table className="latex-table latex-table-compact text-[10px]">
-                    <thead><tr><th style={{ width: "12%" }}>Step</th><th style={{ width: "40%" }}>Calculation Parameter</th><th style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
+                    <thead><tr><th className="text-left" style={{ width: "12%" }}>Step</th><th className="text-left" style={{ width: "40%" }}>Calculation Parameter</th><th className="text-left" style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
                     <tbody>
-                      <tr><td className="pdf-blue font-bold">Step 1</td><td>Continuous DC load (<MathSym tex="I_{\mathrm{cont}}" />)</td><td>Autonomy steady burden</td><td className="text-right">{result.charger.iContA.toFixed(2)} A</td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 2</td><td>OEM <MathSym tex="0.2 \times C" /> design</td><td><MathSym tex="I_{\mathrm{cont}} + 0.2C" /> (+margin)</td><td className="text-right">{result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>{result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 3</td><td>IEEE 946 design</td><td><MathSym tex="K_{\mathrm{eff}} \cdot C / t_r + I_{\mathrm{cont}}" /></td><td className="text-right">{result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>{result.charger.ieee946.selectedFrameA} A</strong></td></tr>
-                      <tr><td className="pdf-blue font-bold">Step 4</td><td>DC output ripple limit</td><td>Standard rectifier spec</td><td className="text-right">{result.charger.rippleLimitPct}</td></tr>
+                      <tr><td className="font-bold">Step 1</td><td>Continuous DC load (<MathSym tex="I_{\mathrm{cont}}" />)</td><td>Autonomy steady burden</td><td className="text-right">{result.charger.iContA.toFixed(2)} A</td></tr>
+                      <tr><td className="font-bold">Step 2</td><td>OEM <MathSym tex="0.2 \times C" /> design</td><td><MathSym tex="I_{\mathrm{cont}} + 0.2C" /> (+margin)</td><td className="text-right">{result.charger.oem02C5.iDesignA.toFixed(2)} A → <strong>{result.charger.oem02C5.selectedFrameA} A</strong></td></tr>
+                      <tr><td className="font-bold">Step 3</td><td>IEEE 946 design</td><td><MathSym tex="K_{\mathrm{eff}} \cdot C / t_r + I_{\mathrm{cont}}" /></td><td className="text-right">{result.charger.ieee946.iDesignA.toFixed(2)} A → <strong>{result.charger.ieee946.selectedFrameA} A</strong></td></tr>
+                      <tr><td className="font-bold">Step 4</td><td>DC output ripple limit</td><td>Standard rectifier spec</td><td className="text-right">{result.charger.rippleLimitPct}</td></tr>
                       <tr className="lt-controlling"><td className="font-bold">Result</td><td>Governing charger frame</td><td>{result.charger.governingMethod}</td><td className="text-right">{result.charger.selectedFrameA} A DC</td></tr>
                     </tbody>
                   </table>
@@ -966,17 +1004,17 @@ export default function OutputReportPage() {
 
                 {result.dcShortCircuit && (
                   <div>
-                    <h3 className="mb-1 flex items-center justify-between text-xs font-bold">
+                    <h3 className="mb-1 flex items-center justify-between text-xs font-bold text-[#111317]">
                       <span>9.3. DC Short-Circuit Current (IEEE Std 946)</span>
-                      <span className="pdf-blue">{result.dcShortCircuit.status}</span>
+                      {pdfStatusPill(result.dcShortCircuit.status)}
                     </h3>
                     <table className="latex-table latex-table-compact text-[10px]">
-                      <thead><tr><th style={{ width: "12%" }}>Step</th><th style={{ width: "40%" }}>Calculation Parameter</th><th style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
+                      <thead><tr><th className="text-left" style={{ width: "12%" }}>Step</th><th className="text-left" style={{ width: "40%" }}>Calculation Parameter</th><th className="text-left" style={{ width: "28%" }}>Formula / Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
                       <tbody>
-                        <tr><td className="pdf-blue font-bold">Step 1</td><td>Open-circuit voltage (<MathSym tex="V_{\mathrm{oc,bank}}" />)</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{oc}}" /></td><td className="text-right">{result.dcShortCircuit.vOcBankV} V</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 2</td><td>Battery / cable resistance (<MathSym tex="R_b / R_2" />)</td><td>String + loop</td><td className="text-right">{result.dcShortCircuit.rBattOhm.toFixed(4)} / {result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 3</td><td>Time constant (<MathSym tex="T_1 / t_{\mathrm{peak}}" />)</td><td><MathSym tex="5 \cdot T_1" /></td><td className="text-right">{result.dcShortCircuit.t1Ms} / {result.dcShortCircuit.tPeakMs} ms</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 4</td><td>Contributions (<MathSym tex="I_b / I_c" />)</td><td>Battery + charger</td><td className="text-right">{result.dcShortCircuit.iBattScA} / {result.dcShortCircuit.iChargerScA} A</td></tr>
+                        <tr><td className="font-bold">Step 1</td><td>Open-circuit voltage (<MathSym tex="V_{\mathrm{oc,bank}}" />)</td><td><MathSym tex="N_{\mathrm{series}} \cdot V_{\mathrm{oc}}" /></td><td className="text-right">{result.dcShortCircuit.vOcBankV} V</td></tr>
+                        <tr><td className="font-bold">Step 2</td><td>Battery / cable resistance (<MathSym tex="R_b / R_2" />)</td><td>String + loop</td><td className="text-right">{result.dcShortCircuit.rBattOhm.toFixed(4)} / {result.dcShortCircuit.rCableOhm.toFixed(4)} Ω</td></tr>
+                        <tr><td className="font-bold">Step 3</td><td>Time constant (<MathSym tex="T_1 / t_{\mathrm{peak}}" />)</td><td><MathSym tex="5 \cdot T_1" /></td><td className="text-right">{result.dcShortCircuit.t1Ms} / {result.dcShortCircuit.tPeakMs} ms</td></tr>
+                        <tr><td className="font-bold">Step 4</td><td>Contributions (<MathSym tex="I_b / I_c" />)</td><td>Battery + charger</td><td className="text-right">{result.dcShortCircuit.iBattScA} / {result.dcShortCircuit.iChargerScA} A</td></tr>
                         <tr className="lt-controlling"><td className="font-bold">Result</td><td>Total bolted fault (<MathSym tex="I_{\mathrm{bf,total}}" />)</td><td><MathSym tex="I_b + I_c" /></td><td className="text-right">{result.dcShortCircuit.iBfTotalA} A</td></tr>
                       </tbody>
                     </table>
@@ -986,14 +1024,14 @@ export default function OutputReportPage() {
                 {result.ups && <UpsReport result={result.ups} />}
                 {result.ventilation && (
                   <div>
-                    <h3 className="mb-1 text-xs font-bold">9.4. Battery Room <MathSym tex="\mathrm{H}_2" /> Ventilation (IEC 62485-2 / IEEE 1635)</h3>
+                    <h3 className="mb-1 text-xs font-bold text-[#111317]">9.4. Battery Room <MathSym tex="\mathrm{H}_2" /> Ventilation (IEC 62485-2 / IEEE 1635)</h3>
                     <table className="latex-table latex-table-compact text-[10px]">
-                      <thead><tr><th style={{ width: "12%" }}>Step</th><th style={{ width: "40%" }}>Calculation Parameter</th><th style={{ width: "28%" }}>Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
+                      <thead><tr><th className="text-left" style={{ width: "12%" }}>Step</th><th className="text-left" style={{ width: "40%" }}>Calculation Parameter</th><th className="text-left" style={{ width: "28%" }}>Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
                       <tbody>
-                        <tr><td className="pdf-blue font-bold">Step 1</td><td>Connected cells in room</td><td>Room bank count</td><td className="text-right">{result.ventilation.nTotalCells} cells</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 2</td><td>IEC float / boost airflow</td><td><MathSym tex="I_{\mathrm{gas}}" /> dilution</td><td className="text-right">{result.ventilation.qIecFloatM3h} / {result.ventilation.qIecBoostM3h} m³/h</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 3</td><td>Louver free area (<MathSym tex="A_{\min}" />)</td><td><MathSym tex="28 \cdot Q_{\mathrm{IEC,boost}}" /></td><td className="text-right">≥ {result.ventilation.iecLouverFreeAreaCm2} cm²</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 4</td><td>IEEE 1635 airflow (<MathSym tex="Q_{\mathrm{IEEE}}" />)</td><td>{result.ventilation.h2LimitPct}% limit</td><td className="text-right">{result.ventilation.qIeeeM3h} m³/h</td></tr>
+                        <tr><td className="font-bold">Step 1</td><td>Connected cells in room</td><td>Room bank count</td><td className="text-right">{result.ventilation.nTotalCells} cells</td></tr>
+                        <tr><td className="font-bold">Step 2</td><td>IEC float / boost airflow</td><td><MathSym tex="I_{\mathrm{gas}}" /> dilution</td><td className="text-right">{result.ventilation.qIecFloatM3h} / {result.ventilation.qIecBoostM3h} m³/h</td></tr>
+                        <tr><td className="font-bold">Step 3</td><td>Louver free area (<MathSym tex="A_{\min}" />)</td><td><MathSym tex="28 \cdot Q_{\mathrm{IEC,boost}}" /></td><td className="text-right">≥ {result.ventilation.iecLouverFreeAreaCm2} cm²</td></tr>
+                        <tr><td className="font-bold">Step 4</td><td>IEEE 1635 airflow (<MathSym tex="Q_{\mathrm{IEEE}}" />)</td><td>{result.ventilation.h2LimitPct}% limit</td><td className="text-right">{result.ventilation.qIeeeM3h} m³/h</td></tr>
                         <tr className="lt-controlling"><td className="font-bold">Result</td><td>Governing exhaust (<MathSym tex="Q_{\mathrm{gov}}" />)</td><td>{result.ventilation.governingStd}</td><td className="text-right">{result.ventilation.qGoverningM3h} m³/h</td></tr>
                       </tbody>
                     </table>
@@ -1002,17 +1040,17 @@ export default function OutputReportPage() {
 
                 {result.arcFlash && (
                   <div>
-                    <h3 className="mb-1 flex items-center justify-between text-xs font-bold">
+                    <h3 className="mb-1 flex items-center justify-between text-xs font-bold text-[#111317]">
                       <span>9.5. DC Arc-Flash Screening (NFPA 70E D.5)</span>
-                      <span className="pdf-blue">{result.arcFlash.status}</span>
+                      {pdfStatusPill(result.arcFlash.status)}
                     </h3>
                     <table className="latex-table latex-table-compact text-[10px]">
-                      <thead><tr><th style={{ width: "12%" }}>Step</th><th style={{ width: "40%" }}>Calculation Parameter</th><th style={{ width: "28%" }}>Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
+                      <thead><tr><th className="text-left" style={{ width: "12%" }}>Step</th><th className="text-left" style={{ width: "40%" }}>Calculation Parameter</th><th className="text-left" style={{ width: "28%" }}>Basis</th><th className="text-right" style={{ width: "20%" }}>Result</th></tr></thead>
                       <tbody>
-                        <tr><td className="pdf-blue font-bold">Step 1</td><td>Arcing current (<MathSym tex="I_{\mathrm{arc}}" />)</td><td><MathSym tex="0.5 \cdot I_{\mathrm{bf,total}}" /></td><td className="text-right">{result.arcFlash.iArcA} A</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 2</td><td>Time (<MathSym tex="t_{\mathrm{clear}}" />) / distance (<MathSym tex="D" />)</td><td>Protective device</td><td className="text-right">{result.arcFlash.clearingTimeS} s / {result.arcFlash.workingDistanceCm} cm</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 3</td><td>Open-air energy (<MathSym tex="\mathrm{IE}_{\mathrm{open}}" />)</td><td>Doan method</td><td className="text-right">{result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
-                        <tr><td className="pdf-blue font-bold">Step 4</td><td>Arc-flash boundary (open / box)</td><td>1.2 cal/cm² threshold</td><td className="text-right">{result.arcFlash.afbOpenCm} / {result.arcFlash.afbBoxCm} cm</td></tr>
+                        <tr><td className="font-bold">Step 1</td><td>Arcing current (<MathSym tex="I_{\mathrm{arc}}" />)</td><td><MathSym tex="0.5 \cdot I_{\mathrm{bf,total}}" /></td><td className="text-right">{result.arcFlash.iArcA} A</td></tr>
+                        <tr><td className="font-bold">Step 2</td><td>Time (<MathSym tex="t_{\mathrm{clear}}" />) / distance (<MathSym tex="D" />)</td><td>Protective device</td><td className="text-right">{result.arcFlash.clearingTimeS} s / {result.arcFlash.workingDistanceCm} cm</td></tr>
+                        <tr><td className="font-bold">Step 3</td><td>Open-air energy (<MathSym tex="\mathrm{IE}_{\mathrm{open}}" />)</td><td>Doan method</td><td className="text-right">{result.arcFlash.ieOpenCalCm2.toFixed(3)} cal/cm²</td></tr>
+                        <tr><td className="font-bold">Step 4</td><td>Arc-flash boundary (open / box)</td><td>1.2 cal/cm² threshold</td><td className="text-right">{result.arcFlash.afbOpenCm} / {result.arcFlash.afbBoxCm} cm</td></tr>
                         <tr className="lt-controlling"><td className="font-bold">Result</td><td>Enclosed-box energy (<MathSym tex="\mathrm{IE}_{\mathrm{box}}" />)</td><td>3× multiplier</td><td className="text-right">{result.arcFlash.ieBoxCalCm2.toFixed(3)} cal/cm²</td></tr>
                       </tbody>
                     </table>
@@ -1031,31 +1069,31 @@ export default function OutputReportPage() {
               footerLeft={pdfFtrLeft}
               sheetLabel="Section X · Audit Log & Sign-Off"
             >
-              <h2 className="mb-4 border-b-[1.5px] border-ink pb-1.5 text-[15px] font-bold uppercase">
-                <span className="pdf-blue mr-2">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF
+              <h2 className="mb-4 border-b-[1.5px] border-[#111317] pb-1.5 text-[15px] font-bold uppercase text-[#111317]">
+                <span className="mr-2">X.</span>AUDIT LOG, VERIFICATION &amp; ENGINEERING SIGN-OFF
               </h2>
-              <p className="mb-4 text-[11px] leading-relaxed">{narr.sec10}</p>
+              <p className="mb-4 text-[11px] leading-relaxed text-[#111317]">{narr.sec10}</p>
               <div className="mb-6 space-y-2">
                 {result.auditFlags.map((f) => (
                   <div
                     key={f.id}
-                    className={`px-3 py-2 text-[10.5px] ${
+                    className={`border px-3 py-2 text-[10.5px] leading-relaxed ${
                       f.severity === "FAIL"
-                        ? "pdf-fail-box"
+                        ? "border-[#dc2626] bg-[#fef2f2] text-[#991b1b]"
                         : f.severity === "WARN"
-                          ? "pdf-warn-box"
-                          : "border border-ink border-l-[3px] border-l-brand"
+                          ? "border-[#d97706] bg-[#fffbeb] text-[#92400e]"
+                          : "border-[#9ca3af] bg-[#ffffff] text-[#111317]"
                     }`}
                   >
                     <p className="m-0">
-                      <strong className={f.severity === "INFO" ? "pdf-blue mr-1.5" : "mr-1.5"}>[{f.code}]</strong>
+                      <strong className="mr-1.5">[{f.code}]</strong>
                       {f.message}
                     </p>
                   </div>
                 ))}
               </div>
               {revisionTable}
-              <p className="mt-5 text-[10px] italic leading-relaxed">
+              <p className="mt-5 text-[10px] italic leading-relaxed text-[#374151]">
                 Engineering calculation aid aligned to IEEE Std 1115-2014, IEEE Std 485-2020, IEEE Std 946, IEC 60623, IEC 60896, IEC 62485-2, IEEE Std 1635 / ASHRAE 21, and NFPA 70E Annex D.5. Does not replace licensed PE / LEW sign-off, certified project OEM datasheets, or formal commercial studies (ETAP / DIgSILENT PowerFactory / SKM).
               </p>
             </PdfPageSheet>

@@ -203,10 +203,10 @@ export default function ProjectsHomePage() {
             <div className="hidden lg:col-span-5 lg:block" aria-hidden="true">
               <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
                 <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  <span className="font-secondary text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
                     Auxiliary DC Topology
                   </span>
-                  <span className="rounded-[var(--radius-pill)] border border-brand/25 bg-brand-light px-2 py-0.5 font-mono text-[10px] font-bold text-accent-bright">
+                  <span className="rounded-[var(--radius-pill)] border border-line bg-surface-elevated px-2 py-0.5 font-secondary text-[10px] font-bold text-ink-muted">
                     2 × 100% Redundant
                   </span>
                 </div>
@@ -223,7 +223,7 @@ export default function ProjectsHomePage() {
                     x="26"
                     y="16"
                     fontSize="9.5"
-                    fontFamily="var(--font-mono, var(--ui-mono, monospace))"
+                    fontFamily="var(--font-body)"
                     fill="var(--ink-muted)"
                     stroke="none"
                   >
@@ -234,14 +234,14 @@ export default function ProjectsHomePage() {
                   <line x1="70" y1="24" x2="70" y2="42" strokeOpacity="0.45" />
                   <line x1="70" y1="78" x2="70" y2="112" strokeOpacity="0.55" />
                   {/* DC Bus */}
-                  <line x1="25" y1="112" x2="335" y2="112" stroke="var(--accent-bright)" strokeWidth="3" />
+                  <line x1="25" y1="112" x2="335" y2="112" stroke="var(--ink)" strokeWidth="2.75" />
                   <text
                     x="244"
                     y="102"
                     fontSize="9.5"
                     fontWeight="700"
-                    fontFamily="var(--font-mono, var(--ui-mono, monospace))"
-                    fill="var(--accent-bright)"
+                    fontFamily="var(--font-body)"
+                    fill="var(--ink)"
                     stroke="none"
                   >
                     110 VDC BUS
@@ -249,15 +249,15 @@ export default function ProjectsHomePage() {
                   {/* Battery Bank */}
                   <line x1="160" y1="112" x2="160" y2="136" strokeOpacity="0.55" />
                   <line x1="142" y1="136" x2="178" y2="136" strokeWidth="2.2" strokeOpacity="0.7" />
-                  <line x1="150" y1="146" x2="170" y2="146" stroke="var(--accent-bright)" strokeWidth="3.5" />
+                  <line x1="150" y1="146" x2="170" y2="146" stroke="var(--ink)" strokeWidth="3.5" />
                   <line x1="142" y1="156" x2="178" y2="156" strokeWidth="2.2" strokeOpacity="0.7" />
-                  <line x1="150" y1="166" x2="170" y2="166" stroke="var(--accent-bright)" strokeWidth="3.5" />
+                  <line x1="150" y1="166" x2="170" y2="166" stroke="var(--ink)" strokeWidth="3.5" />
                   <line x1="160" y1="166" x2="160" y2="180" strokeOpacity="0.55" />
                   <text
                     x="186"
                     y="154"
                     fontSize="9.5"
-                    fontFamily="var(--font-mono, var(--ui-mono, monospace))"
+                    fontFamily="var(--font-body)"
                     fill="var(--ink-muted)"
                     stroke="none"
                   >
@@ -272,7 +272,7 @@ export default function ProjectsHomePage() {
                     x="248"
                     y="182"
                     fontSize="9"
-                    fontFamily="var(--font-mono, var(--ui-mono, monospace))"
+                    fontFamily="var(--font-body)"
                     fill="var(--ink-muted)"
                     stroke="none"
                   >
@@ -297,7 +297,7 @@ export default function ProjectsHomePage() {
                   <dt className="font-display text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                     {item.label}
                   </dt>
-                  <dd className="mt-1 font-mono text-[13px] font-bold text-ink tabular-nums">
+                  <dd className="mt-1 font-secondary text-[13px] font-bold text-ink tabular-nums">
                     {item.value}
                   </dd>
                 </div>
@@ -351,7 +351,7 @@ export default function ProjectsHomePage() {
                 onClick={() => setFilter(chip.id)}
                 className={`cursor-pointer rounded-[var(--radius-pill)] border px-3 py-1.5 font-display text-xs font-semibold transition-colors btn-press ${
                   filter === chip.id
-                    ? "border-brand/35 bg-brand-light text-accent-bright"
+                    ? "border-border-strong bg-surface-elevated text-ink"
                     : "border-line bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
@@ -446,7 +446,7 @@ export default function ProjectsHomePage() {
                           <Link
                             href={`/output/${project.id}`}
                             title="View Calculation Output"
-                            className="inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-brand/30 bg-brand-light px-2.5 py-1.5 font-display text-xs font-semibold text-accent-bright transition-colors hover:bg-brand hover:text-on-brand btn-press"
+                            className="inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-line bg-surface-elevated px-2.5 py-1.5 font-display text-xs font-semibold text-ink transition-colors hover:border-border-strong hover:bg-surface btn-press"
                           >
                             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Output</span>

@@ -130,7 +130,7 @@ export function SiteHeader() {
           backdropFilter: "blur(var(--header-blur, 16px)) saturate(150%)",
           WebkitBackdropFilter: "blur(var(--header-blur, 16px)) saturate(150%)",
         }}
-        className="no-print sticky top-0 z-50 border-b border-b-brand/15 shadow-[0_1px_0_0_rgba(0,80,200,0.06),0_8px_24px_-18px_rgba(6,24,59,0.2)] transition-colors"
+        className="no-print sticky top-0 z-50 border-b border-line shadow-[0_1px_0_0_rgba(15,23,42,0.04),0_8px_24px_-18px_rgba(6,24,59,0.14)] transition-colors"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
@@ -167,7 +167,7 @@ export function SiteHeader() {
                     width: `${indicator.width}px`,
                     opacity: indicator.opacity,
                   }}
-                  className={`pointer-events-none absolute left-0 z-0 inset-y-0.5 bg-accent-soft ring-1 ring-brand/20 rounded-[var(--nav-radius,10px)] ${
+                  className={`pointer-events-none absolute left-0 z-0 inset-y-0.5 bg-surface-elevated ring-1 ring-line rounded-[var(--nav-radius,10px)] ${
                     animateIndicator
                       ? "transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       : ""

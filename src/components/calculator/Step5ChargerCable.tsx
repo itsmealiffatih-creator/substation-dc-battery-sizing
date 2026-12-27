@@ -2,9 +2,9 @@ import type { BatteryProject, ChargerBasis, ChargerMode } from "@/lib/engine/typ
 import { MathSym } from "@/components/ui/MathSym";
 
 const FIELD_CLS =
-  "eng-input rounded-[var(--radius-control)] border-border-strong bg-surface font-secondary text-ink focus:border-accent-bright";
+  "eng-input rounded-[var(--radius-control)] border-border-strong bg-surface font-secondary text-ink focus:border-ink";
 const NUM_CLS =
-  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-surface font-mono tabular-nums focus:border-accent-bright";
+  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-surface font-secondary tabular-nums focus:border-ink";
 
 export function Step5ChargerCable({
   project,
@@ -20,7 +20,7 @@ export function Step5ChargerCable({
   return (
     <div className="space-y-6">
       <div className="border-b border-line pb-3.5">
-        <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
           Step 05 of 06
         </p>
         <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">

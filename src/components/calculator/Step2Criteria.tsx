@@ -4,9 +4,9 @@ import type { BatteryProject, ChemistryId, InterpolationMode, StandardId, System
 import { MathSym } from "@/components/ui/MathSym";
 
 const FIELD_CLS =
-  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink focus:border-accent-bright";
+  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink focus:border-ink";
 const NUM_CLS =
-  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-mono tabular-nums focus:border-accent-bright";
+  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary tabular-nums focus:border-ink";
 
 export function Step2Criteria({
   project,
@@ -53,7 +53,7 @@ export function Step2Criteria({
   return (
     <div className="space-y-6">
       <div className="border-b border-line pb-3.5">
-        <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
           Step 02 of 06
         </p>
         <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
@@ -101,15 +101,11 @@ export function Step2Criteria({
                 onClick={() => handleStandardSwitch(opt.id)}
                 className={`cursor-pointer rounded-[var(--radius-card)] border p-4 text-left transition-colors btn-press ${
                   active
-                    ? "border-brand bg-brand-light"
+                    ? "border-ink bg-surface-elevated"
                     : "border-line bg-surface hover:border-border-strong hover:bg-surface-elevated"
                 }`}
               >
-                <div
-                  className={`font-display text-sm font-bold ${
-                    active ? "text-accent-bright" : "text-ink"
-                  }`}
-                >
+                <div className="font-display text-sm font-bold text-ink">
                   {opt.title}
                 </div>
                 <div className="mt-1 font-secondary text-xs text-ink-muted">{opt.sub}</div>
@@ -151,9 +147,9 @@ export function Step2Criteria({
                 key={v}
                 type="button"
                 onClick={() => setCrit({ nominalVoltageV: v })}
-                className={`cursor-pointer rounded-[var(--radius-control)] border px-2.5 py-2 font-mono text-xs font-semibold tabular-nums transition-colors btn-press ${
+                className={`cursor-pointer rounded-[var(--radius-control)] border px-2.5 py-2 font-secondary text-xs font-semibold tabular-nums transition-colors btn-press ${
                   c.nominalVoltageV === v
-                    ? "border-brand bg-brand-light text-accent-bright"
+                    ? "border-ink bg-surface-elevated text-ink"
                     : "border-line bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >

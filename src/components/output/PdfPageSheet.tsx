@@ -119,7 +119,7 @@ export function PdfPageToolbar({
             aria-label="PDF preview zoom"
             value={String(config.zoom)}
             onChange={(e) => onChange({ ...config, zoom: Number(e.target.value) })}
-            className="rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2.5 py-1.5 font-mono text-xs font-semibold text-ink tabular-nums focus:border-accent-bright focus:outline-none"
+            className="rounded-[var(--radius-control)] border border-border-strong bg-canvas px-2.5 py-1.5 font-sans text-xs font-semibold text-ink tabular-nums focus:border-accent-bright focus:outline-none"
           >
             <option value="0.75">75%</option>
             <option value="0.85">85%</option>
@@ -128,7 +128,7 @@ export function PdfPageToolbar({
         </label>
       </div>
 
-      <div className="flex items-center gap-2 font-mono text-[11px] text-ink-muted tabular-nums">
+      <div className="flex items-center gap-2 font-sans text-[11px] text-ink-muted tabular-nums">
         <span className="rounded-[var(--radius-pill)] border border-line bg-surface-elevated px-2.5 py-0.5 font-semibold text-ink">
           {totalPages} {totalPages === 1 ? "page" : "pages"}
         </span>
@@ -141,19 +141,127 @@ export function PdfPageToolbar({
 }
 
 /**
- * Dynamic @page stylesheet injected while in Printed PDF View so browser Print matches
- * the user-selected paper size, orientation, and margin preset.
+ * Dynamic @page and classic publication-grade .pdf-strict stylesheet injected while in
+ * Printed PDF View: enforces uniform Open Sans typography (zero monospace), full cell-bordered
+ * engineering tables (0.75px #9ca3af gridlines + #f3f4f6 headers), and neutral dark headings
+ * without colored left accent bars across all report sections including child components.
  */
 export function PdfDynamicPrintStyle({ config }: { config: PdfPageConfig }) {
   const marginMm = PDF_MARGIN_MM[config.margin].mm;
-  const css = `@media print { @page { size: ${config.size} ${config.orientation}; margin: ${marginMm}mm; } }`;
+  const css = `
+.pdf-strict {
+  font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pdf-strict h1,
+.pdf-strict h2,
+.pdf-strict h3,
+.pdf-strict h4,
+.pdf-strict .tabular-nums,
+.pdf-strict .font-mono,
+.pdf-strict .sec-num {
+  font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pdf-strict .pdf-blue,
+.pdf-strict .sec-num {
+  color: #111317;
+}
+.pdf-strict table.latex-table,
+.pdf-strict table.pdf-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 0.75px solid #9ca3af;
+  background-color: #ffffff;
+  font-family: 'Open Sans', 'Google Sans', Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pdf-strict table.latex-table th,
+.pdf-strict table.pdf-grid-table th {
+  border: 0.75px solid #9ca3af;
+  background-color: #f3f4f6;
+  color: #111317;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 4.5px 6px;
+  vertical-align: bottom;
+}
+.pdf-strict table.latex-table td,
+.pdf-strict table.pdf-grid-table td {
+  border: 0.75px solid #9ca3af;
+  background-color: #ffffff;
+  color: #111317;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+.pdf-strict table.latex-table tbody tr:last-child td,
+.pdf-strict table.pdf-grid-table tbody tr:last-child td {
+  border-bottom: 0.75px solid #9ca3af;
+}
+.pdf-strict table.latex-table tr.lt-group td,
+.pdf-strict table.pdf-grid-table tr.lt-group td {
+  background-color: #e5e7eb;
+  border: 0.75px solid #9ca3af;
+  font-weight: 700;
+  color: #111317;
+}
+.pdf-strict table.latex-table tr.lt-bay td,
+.pdf-strict table.pdf-grid-table tr.lt-bay td {
+  background-color: #f9fafb;
+  border: 0.75px solid #9ca3af;
+  font-weight: 700;
+  color: #111317;
+}
+.pdf-strict table.latex-table tr.lt-subtotal td,
+.pdf-strict table.pdf-grid-table tr.lt-subtotal td {
+  background-color: #f3f4f6;
+  border: 0.75px solid #9ca3af;
+  font-weight: 700;
+  color: #111317;
+}
+.pdf-strict table.latex-table tr.lt-controlling td,
+.pdf-strict table.latex-table tr.lt-total td,
+.pdf-strict table.pdf-grid-table tr.lt-controlling td,
+.pdf-strict table.pdf-grid-table tr.lt-total td {
+  background-color: #f3f4f6;
+  border: 0.75px solid #6b7280;
+  font-weight: 700;
+  color: #111317;
+}
+.pdf-strict table.latex-table td.text-accent-bright,
+.pdf-strict table.latex-table td .text-accent-bright {
+  color: #111317;
+}
+.pdf-strict table.latex-table.latex-table-compact th,
+.pdf-strict table.pdf-grid-table.latex-table-compact th {
+  padding: 3.5px 5px;
+}
+.pdf-strict table.latex-table.latex-table-compact td,
+.pdf-strict table.pdf-grid-table.latex-table-compact td {
+  padding: 3px 5px;
+}
+.pdf-strict .pdf-warn-box {
+  background-color: #fffbeb;
+  border: 0.75px solid #d97706;
+  color: #92400e;
+}
+.pdf-strict .pdf-fail-box {
+  background-color: #fef2f2;
+  border: 0.75px solid #dc2626;
+  color: #991b1b;
+}
+@media print {
+  @page { size: ${config.size} ${config.orientation}; margin: ${marginMm}mm; }
+}
+`;
   return <style>{css}</style>;
 }
 
 /**
  * Renders one segregated physical paper sheet (default A4: 210 x 297 mm) with optional
  * running EPC double-rule header and single-rule footer displaying Page X of Y.
- * Always locked to crisp light-mode engineering paper (#ffffff bg, #111317 ink, #0050c8 blue).
+ * Always locked to crisp light-mode engineering paper (#ffffff bg, #111317 ink).
  */
 export function PdfPageSheet({
   pageNumber,
@@ -184,7 +292,7 @@ export function PdfPageSheet({
     <div className="mx-auto flex w-full flex-col items-center print:block">
       {/* Subtle desk label above each segregated page */}
       <div
-        className="no-print mb-1.5 flex w-full items-center justify-between px-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-muted tabular-nums"
+        className="no-print mb-1.5 flex w-full items-center justify-between px-0.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-muted tabular-nums"
         style={{ maxWidth: `calc(${widthMm}mm * ${config.zoom})` }}
       >
         <span>
@@ -211,9 +319,9 @@ export function PdfPageSheet({
       >
         {/* Running Header (skipped on cover sheet; uses div so @media print header rule never hides it) */}
         {!isCover && (
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-[#111317] pb-1.5 font-display text-[9.5px] font-bold uppercase tracking-[0.03em]">
+          <div className="mb-5 flex items-baseline justify-between gap-4 border-b-[3px] border-double border-[#111317] pb-1.5 font-sans text-[9.5px] font-bold uppercase tracking-[0.03em]">
             <span className="truncate text-[#111317]">{headerLeft}</span>
-            <span className="pdf-blue shrink-0 text-[#0050c8]">{headerRight}</span>
+            <span className="shrink-0 text-[#374151]">{headerRight}</span>
           </div>
         )}
 
@@ -222,9 +330,9 @@ export function PdfPageSheet({
 
         {/* Running Footer (skipped on cover sheet; uses div so @media print footer rule never hides it) */}
         {!isCover && (
-          <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-[#c2cbd8] pt-1.5 font-secondary text-[9.5px] text-[#4a5565]">
+          <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-[#9ca3af] pt-1.5 font-sans text-[9.5px] text-[#374151]">
             <span className="truncate">{footerLeft}</span>
-            <span className="shrink-0 font-mono font-bold text-[#111317] tabular-nums">
+            <span className="shrink-0 font-sans font-bold text-[#111317] tabular-nums">
               Page {pageNumber} of {totalPages}
             </span>
           </div>

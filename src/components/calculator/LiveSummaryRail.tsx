@@ -37,7 +37,7 @@ export function LiveSummaryRail({
       className="rounded-[var(--radius-card)] border border-line bg-surface p-5 lg:sticky lg:top-24"
     >
       <div className="mb-3.5 flex items-center justify-between border-b border-line pb-3">
-        <span className="font-display text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <span className="font-display text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted">
           Live Summary
         </span>
         <StatusBadge status={result.overallStatus} />
@@ -59,7 +59,7 @@ export function LiveSummaryRail({
       <dl className="space-y-2 border-b border-line py-3.5 text-xs">
         <div className="flex items-baseline justify-between gap-2">
           <dt className="font-secondary text-ink-muted">Controlling Sec</dt>
-          <dd className="font-mono font-bold text-accent-bright tabular-nums">
+          <dd className="font-secondary font-bold text-ink tabular-nums">
             S{result.controllingSection}
           </dd>
         </div>
@@ -67,7 +67,7 @@ export function LiveSummaryRail({
           <dt className="font-secondary text-ink-muted">
             <MathSym tex="F_{\mathrm{max}}" /> (uncorr)
           </dt>
-          <dd className="font-mono font-semibold text-ink tabular-nums">
+          <dd className="font-secondary font-semibold text-ink tabular-nums">
             {result.maxSectionSubtotal.toFixed(2)} {result.unitLabel}
           </dd>
         </div>
@@ -75,7 +75,7 @@ export function LiveSummaryRail({
           <dt className="font-display text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
             Required ({result.standard === "ieee1115" ? "IEEE 1115" : "IEEE 485"})
           </dt>
-          <dd className="mt-1 font-mono text-xl font-bold leading-none tracking-[-0.02em] text-accent-bright tabular-nums">
+          <dd className="mt-1 font-display text-xl font-bold leading-none tracking-[-0.02em] text-ink tabular-nums">
             {result.curveMode === "rt_amps_per_plate"
               ? `${result.posPlatesRequired?.toFixed(2)} pl`
               : `${result.qRequiredAh.toFixed(2)} Ah`}

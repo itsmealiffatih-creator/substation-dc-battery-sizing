@@ -117,8 +117,8 @@ export function ReportSection({
       }`}
     >
       {isPdf ? (
-        <h2 className="mb-3.5 border-b-[1.5px] border-[#111317] pb-1.5 font-display text-[15px] font-bold uppercase tracking-tight text-[#111317]">
-          <span className="sec-num">{numeral}</span>
+        <h2 className="mb-3.5 border-b-[1.5px] border-[#111317] pb-1.5 font-sans text-[15px] font-bold uppercase tracking-tight text-[#111317]">
+          <span className="mr-2 font-bold text-[#111317]">{numeral}</span>
           {title}
         </h2>
       ) : (
@@ -130,7 +130,7 @@ export function ReportSection({
             className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left font-display text-xl font-bold uppercase tracking-tight text-ink transition-colors hover:text-accent-bright btn-press"
           >
             <span>
-              <span className="sec-num">{numeral}</span>
+              <span className="mr-2 font-sans font-bold text-ink tabular-nums">{numeral}</span>
               {title}
             </span>
             <span className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface-elevated text-ink-muted transition-colors group-hover:border-brand/40 group-hover:bg-brand-light group-hover:text-accent-bright">
@@ -162,13 +162,13 @@ export function ReportSubsection({
   const open = isSubOpen(id);
 
   const wrapperCls = accentLeft
-    ? `print-break-avoid border-l-[3px] border-l-brand bg-surface pl-5 ${isPdf ? "py-1" : "py-1.5"} ${className}`
+    ? `print-break-avoid border-t border-line pt-4 first:border-t-0 first:pt-0 ${isPdf ? "border-[#cbd5e1] py-2" : "py-2"} ${className}`
     : `print-break-avoid ${className}`;
 
   return (
     <div className={wrapperCls}>
       {isPdf ? (
-        <h3 className="mb-2 font-display text-[13px] font-bold text-[#111317]">{title}</h3>
+        <h3 className="mb-2 font-sans text-[12px] font-bold text-[#111317]">{title}</h3>
       ) : (
         <h3 className="font-display text-base font-bold text-ink">
           <button

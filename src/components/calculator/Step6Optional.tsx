@@ -3,7 +3,7 @@ import type { BatteryProject } from "@/lib/engine/types";
 import { MathSym } from "@/components/ui/MathSym";
 
 const NUM_CLS =
-  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-mono tabular-nums focus:border-accent-bright";
+  "eng-input eng-input-num rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary tabular-nums focus:border-ink";
 
 export function Step6Optional({
   project,
@@ -20,7 +20,7 @@ export function Step6Optional({
   return (
     <div className="space-y-5">
       <div className="border-b border-line pb-3.5">
-        <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
           Step 06 of 06
         </p>
         <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
@@ -35,7 +35,7 @@ export function Step6Optional({
       {/* IEEE 1184 AC UPS & Inverter Sizing */}
       <fieldset
         className={`rounded-[var(--radius-card)] border bg-surface p-4 transition-colors sm:p-5 ${
-          ups.enabled ? "border-brand/30" : "border-line hover:border-border-strong"
+          ups.enabled ? "border-border-strong" : "border-line hover:border-border-strong"
         }`}
       >
         <label className="flex cursor-pointer items-center justify-between gap-3">
@@ -90,7 +90,7 @@ export function Step6Optional({
       {/* IEEE 946 DC Short-Circuit */}
       <div
         className={`rounded-[var(--radius-card)] border bg-surface p-4 transition-colors sm:p-5 ${
-          om.dcShortCircuit.enabled ? "border-brand/30" : "border-line hover:border-border-strong"
+          om.dcShortCircuit.enabled ? "border-border-strong" : "border-line hover:border-border-strong"
         }`}
       >
         <label className="flex cursor-pointer items-center justify-between gap-3">
@@ -172,7 +172,7 @@ export function Step6Optional({
       {/* H2 Ventilation */}
       <div
         className={`rounded-[var(--radius-card)] border bg-surface p-4 transition-colors sm:p-5 ${
-          om.h2Ventilation.enabled ? "border-brand/30" : "border-line hover:border-border-strong"
+          om.h2Ventilation.enabled ? "border-border-strong" : "border-line hover:border-border-strong"
         }`}
       >
         <label className="flex cursor-pointer items-center justify-between gap-3">
@@ -234,7 +234,7 @@ export function Step6Optional({
       {/* NFPA 70E D.5 DC Arc Flash */}
       <div
         className={`rounded-[var(--radius-card)] border bg-surface p-4 transition-colors sm:p-5 ${
-          om.dcArcFlash.enabled ? "border-brand/30" : "border-line hover:border-border-strong"
+          om.dcArcFlash.enabled ? "border-border-strong" : "border-line hover:border-border-strong"
         }`}
       >
         <label className="flex cursor-pointer items-center justify-between gap-3">

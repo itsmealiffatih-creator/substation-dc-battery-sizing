@@ -1,7 +1,7 @@
 import type { BatteryProject, ProjectPurpose } from "@/lib/engine/types";
 
 const FIELD_CLS =
-  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink placeholder:text-ink-muted focus:border-accent-bright";
+  "eng-input rounded-[var(--radius-control)] border-border-strong bg-canvas font-secondary text-ink placeholder:text-ink-muted focus:border-ink";
 
 export function Step1Project({
   project,
@@ -31,7 +31,7 @@ export function Step1Project({
   return (
     <div className="space-y-6">
       <div className="border-b border-line pb-3.5">
-        <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-accent-bright">
+        <p className="mb-1 font-secondary text-[11px] font-bold uppercase tracking-[0.09em] text-ink-muted tabular-nums">
           Step 01 of 06
         </p>
         <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
@@ -193,7 +193,7 @@ export function Step1Project({
             type="file"
             accept="image/png,image/svg+xml,image/jpeg"
             onChange={handleLogoUpload}
-            className="font-secondary text-xs text-ink-muted file:mr-2.5 file:cursor-pointer file:rounded-[var(--radius-control)] file:border file:border-border-strong file:bg-surface file:px-3 file:py-1.5 file:font-display file:text-xs file:font-semibold file:text-ink hover:file:border-brand"
+            className="font-secondary text-xs text-ink-muted file:mr-2.5 file:cursor-pointer file:rounded-[var(--radius-control)] file:border file:border-border-strong file:bg-surface file:px-3 file:py-1.5 file:font-display file:text-xs file:font-semibold file:text-ink hover:file:border-ink"
           />
           {m.companyLogoDataUrl && (
             <>

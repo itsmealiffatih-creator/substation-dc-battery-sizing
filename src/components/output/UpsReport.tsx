@@ -25,8 +25,8 @@ export function UpsReport({ result }: { result: UpsResult }) {
                   <MathSym tex={tex} />
                 </td>
                 <td
-                  className={`text-right font-mono font-semibold tabular-nums ${
-                    isControlling ? "text-accent-bright" : ""
+                  className={`text-right font-secondary font-semibold tabular-nums ${
+                    isControlling ? "text-ink" : ""
                   }`}
                 >
                   {result[key].toFixed(2)} {unit}
@@ -36,7 +36,7 @@ export function UpsReport({ result }: { result: UpsResult }) {
           })}
         </tbody>
       </table>
-      <p className="mt-2.5 font-secondary text-xs leading-relaxed text-ink-muted print:mt-1.5 print:text-[10px] print:text-[#111317] [.pdf-strict_&]:mt-1.5 [.pdf-strict_&]:text-[10px] [.pdf-strict_&]:text-[#111317]">
+      <p className="mt-2.5 font-secondary text-xs leading-relaxed text-ink-muted print:mt-1.5 print:text-[#111317] [.pdf-strict_&]:mt-1.5 [.pdf-strict_&]:text-[#111317]">
         {upsBasis}
       </p>
     </section>
