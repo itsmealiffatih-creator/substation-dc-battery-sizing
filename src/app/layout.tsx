@@ -12,10 +12,21 @@ export const metadata: Metadata = {
   },
 };
 
+// Resolve before first paint. Read-only bootstrap also works with blocked storage.
+const initializeTheme = `(() => {
+  let mode;
+  try { mode = localStorage.getItem("alif_v3_mode"); } catch {}
+  const saved = mode === "light" || mode === "dark";
+  const root = document.documentElement;
+  root.dataset.mode = saved ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  root.dataset.modeSource = saved ? "saved" : "system";
+})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col bg-white text-[#111827] antialiased selection:bg-[#015EEA] selection:text-white">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
+      <body className="flex min-h-screen flex-col bg-canvas text-ink antialiased selection:bg-brand selection:text-on-brand">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
