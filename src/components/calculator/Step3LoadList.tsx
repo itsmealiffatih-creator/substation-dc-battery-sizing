@@ -149,12 +149,12 @@ export function Step3LoadList({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h2 className="text-lg font-bold text-[#111827]">
+          <h2 className="text-lg font-bold text-ink">
             <span className="sec-num">3</span>Bay-by-Bay DC Load List &amp; Duty Cycle
           </h2>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-ink-muted">
             Every item computes <code>I = P / V</code> dynamically. Bay Qty multiplies{" "}
             <strong>all</strong> duty periods uniformly (Defect D3 guard).
           </p>
@@ -163,29 +163,29 @@ export function Step3LoadList({
       </div>
 
       {/* Duty-Cycle Periods Manager */}
-      <div className="rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+      <div className="rounded-(--radius-card) border border-line bg-surface-elevated p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-[0.05em] text-[#4B5563]">
+          <h3 className="text-xs font-bold uppercase tracking-[0.05em] text-ink-muted">
             Chronological Duty-Cycle Periods ({periods.length} of 10 max)
           </h3>
           <button
             type="button"
             onClick={addPeriod}
             disabled={periods.length >= 10}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#015EEA] bg-white px-2.5 py-1 text-xs font-semibold text-[#015EEA] disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-brand bg-surface px-2.5 py-1 text-xs font-semibold text-brand-bright disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" /> Add Period
           </button>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {periods.map((p) => (
-            <div key={p.id} className="rounded-[6px] border border-[#E5E7EB] bg-white p-2.5">
+            <div key={p.id} className="rounded-(--radius-card) border border-line bg-surface p-2.5">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-[#015EEA]">{p.code}</span>
+                <span className="font-mono text-xs font-bold text-brand-bright">{p.code}</span>
                 <select
                   value={p.category}
                   onChange={(e) => updatePeriod(p.id, { category: e.target.value as PeriodCategory })}
-                  className="rounded border border-[#D1D5DB] px-1.5 py-0.5 text-[11px]"
+                  className="rounded border border-line-strong bg-surface px-1.5 py-0.5 text-[11px] text-ink"
                 >
                   <option value="momentary">Momentary</option>
                   <option value="non_continuous">Non-continuous</option>
@@ -196,7 +196,7 @@ export function Step3LoadList({
                     type="button"
                     onClick={() => removePeriod(p.id)}
                     aria-label={`Remove ${p.code}`}
-                    className="cursor-pointer text-[#6B7280] hover:text-[#991B1B]"
+                    className="cursor-pointer text-ink-muted hover:text-fail-fg"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -208,7 +208,7 @@ export function Step3LoadList({
                 onChange={(e) => updatePeriod(p.id, { label: e.target.value })}
                 className="eng-input mb-1.5 py-1 text-xs"
               />
-              <label className="flex items-center justify-between gap-2 text-xs text-[#4B5563]">
+              <label className="flex items-center justify-between gap-2 text-xs text-ink-muted">
                 <span className="whitespace-nowrap">Duration (min)</span>
                 <input
                   type="number"
@@ -224,8 +224,8 @@ export function Step3LoadList({
         </div>
 
         {/* Optional Random Load */}
-        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] pt-3 text-xs">
-          <label className="flex cursor-pointer items-center gap-2 font-semibold text-[#111827]">
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 font-semibold text-ink">
             <input
               type="checkbox"
               checked={Boolean(project.randomLoad?.enabled)}
@@ -264,7 +264,7 @@ export function Step3LoadList({
                 aria-label="Random load current (A)"
                 className="eng-input eng-input-num w-20 py-1 text-xs"
               />
-              <span className="font-mono text-[#4B5563]">A</span>
+              <span className="font-mono text-ink-muted">A</span>
               <input
                 type="number"
                 min={0.5}
@@ -279,7 +279,7 @@ export function Step3LoadList({
                 aria-label="Random load duration (min)"
                 className="eng-input eng-input-num w-20 py-1 text-xs"
               />
-              <span className="font-mono text-[#4B5563]">min</span>
+              <span className="font-mono text-ink-muted">min</span>
             </>
           )}
         </div>
@@ -290,7 +290,7 @@ export function Step3LoadList({
         <button
           type="button"
           onClick={() => setPresetOpen((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#015EEA] bg-[#E6F0FD] px-3 py-1.5 text-xs font-semibold text-[#015EEA]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-card) border border-brand bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand-bright"
         >
           <Plus className="h-3.5 w-3.5" /> Add Substation Bay Preset
         </button>
@@ -300,14 +300,14 @@ export function Step3LoadList({
             setPasteTargetBayId(project.bayGroups[0]?.id ?? "");
             setPasteOpen((v) => !v);
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-card) border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted"
         >
           <ClipboardPaste className="h-3.5 w-3.5" /> Paste TSV / CSV Rows
         </button>
       </div>
 
       {presetOpen && (
-        <div className="grid grid-cols-1 gap-2 rounded-[6px] border border-[#015EEA] bg-[#F9FAFB] p-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 rounded-(--radius-card) border border-brand bg-surface-elevated p-3 sm:grid-cols-2 lg:grid-cols-3">
           {BAY_PRESETS.map((bp) => (
             <button
               key={bp.key}
@@ -321,11 +321,11 @@ export function Step3LoadList({
                 onChange({ ...project, bayGroups: [...project.bayGroups, bay] });
                 setPresetOpen(false);
               }}
-              className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-2 text-left text-xs hover:border-[#015EEA] hover:bg-[#E6F0FD]"
+              className="cursor-pointer rounded-[4px] border border-line-strong bg-surface px-3 py-2 text-left text-xs hover:border-brand hover:bg-brand-light"
             >
-              <span className="font-mono font-semibold text-[#015EEA]">{bp.code}</span>{" "}
-              <span className="font-semibold text-[#111827]">{bp.name}</span>
-              <span className="mt-0.5 block text-[11px] text-[#6B7280]">
+              <span className="font-mono font-semibold text-brand-bright">{bp.code}</span>{" "}
+              <span className="font-semibold text-ink">{bp.name}</span>
+              <span className="mt-0.5 block text-[11px] text-ink-muted">
                 {bp.section} · default {bp.defaultBayQty} bay(s)
               </span>
             </button>
@@ -334,15 +334,15 @@ export function Step3LoadList({
       )}
 
       {pasteOpen && (
-        <div className="space-y-2 rounded-[6px] border border-[#D1D5DB] bg-[#F9FAFB] p-3">
+        <div className="space-y-2 rounded-(--radius-card) border border-line-strong bg-surface-elevated p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[#111827]">
+            <span className="font-semibold text-ink">
               Format: <code>Description, Watts, Voltage, {periods.map((p) => `Qty_${p.code}`).join(", ")}</code>
             </span>
             <select
               value={pasteTargetBayId}
               onChange={(e) => setPasteTargetBayId(e.target.value)}
-              className="rounded border border-[#D1D5DB] bg-white px-2 py-1 text-xs"
+              className="rounded border border-line-strong bg-surface px-2 py-1 text-xs text-ink"
             >
               {project.bayGroups.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -362,14 +362,14 @@ export function Step3LoadList({
             <button
               type="button"
               onClick={handleBulkPaste}
-              className="cursor-pointer rounded-[4px] bg-[#015EEA] px-3 py-1.5 text-xs font-semibold text-white"
+              className="cursor-pointer rounded-[4px] bg-brand px-3 py-1.5 text-xs font-semibold text-on-brand"
             >
               Append Rows
             </button>
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151]"
+              className="cursor-pointer rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted"
             >
               Cancel
             </button>
@@ -382,39 +382,39 @@ export function Step3LoadList({
         const bays = project.bayGroups.filter((b) => b.section === key);
         return (
           <div key={key} className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-1.5">
-              <h3 className="text-sm font-bold text-[#111827]">{title}</h3>
+            <div className="flex items-center justify-between border-b border-line pb-1.5">
+              <h3 className="text-sm font-bold text-ink">{title}</h3>
               <button
                 type="button"
                 onClick={() => addCustomBay(key)}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#015EEA] hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand-bright hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Custom Bay
               </button>
             </div>
 
             {bays.length === 0 ? (
-              <p className="text-xs italic text-[#6B7280]">No bays in this section.</p>
+              <p className="text-xs italic text-ink-muted">No bays in this section.</p>
             ) : (
               bays.map((bay) => (
-                <div key={bay.id} className="overflow-hidden border-y border-[#111827]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2">
+                <div key={bay.id} className="overflow-hidden border-y border-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-elevated px-3 py-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
                         value={bay.code}
                         onChange={(e) => updateBay(bay.id, (b) => ({ ...b, code: e.target.value }))}
                         aria-label="Bay code"
-                        className="w-16 rounded border border-[#D1D5DB] bg-white px-1.5 py-0.5 text-xs font-semibold text-[#015EEA]"
+                        className="w-16 rounded border border-line-strong bg-surface px-1.5 py-0.5 text-xs font-semibold text-brand-bright"
                       />
                       <input
                         type="text"
                         value={bay.name}
                         onChange={(e) => updateBay(bay.id, (b) => ({ ...b, name: e.target.value }))}
                         aria-label="Bay name"
-                        className="w-60 rounded border border-[#D1D5DB] bg-white px-2 py-0.5 text-xs font-semibold text-[#111827]"
+                        className="w-60 rounded border border-line-strong bg-surface px-2 py-0.5 text-xs font-semibold text-ink"
                       />
-                      <label className="flex items-center gap-1.5 text-xs text-[#4B5563]">
+                      <label className="flex items-center gap-1.5 text-xs text-ink-muted">
                         <span>Bays:</span>
                         <input
                           type="number"
@@ -426,7 +426,7 @@ export function Step3LoadList({
                               bayQty: Math.max(1, Math.round(Number(e.target.value) || 1)),
                             }))
                           }
-                          className="w-14 rounded border border-[#D1D5DB] bg-white px-1.5 py-0.5 text-right text-xs font-semibold tabular-nums text-[#003399]"
+                          className="w-14 rounded border border-line-strong bg-surface px-1.5 py-0.5 text-right text-xs font-semibold tabular-nums text-brand-bright"
                         />
                       </label>
                     </div>
@@ -434,7 +434,7 @@ export function Step3LoadList({
                       <button
                         type="button"
                         onClick={() => addItemToBay(bay.id)}
-                        className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#374151] hover:border-[#015EEA] hover:text-[#015EEA]"
+                        className="cursor-pointer rounded-[4px] border border-line-strong bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-muted hover:border-brand hover:text-brand-bright"
                       >
                         + Row
                       </button>
@@ -442,7 +442,7 @@ export function Step3LoadList({
                         type="button"
                         onClick={() => removeBay(bay.id)}
                         aria-label={`Remove ${bay.name}`}
-                        className="cursor-pointer rounded-[4px] p-1 text-[#6B7280] hover:bg-[#FEE2E2] hover:text-[#991B1B]"
+                        className="cursor-pointer rounded-[4px] p-1 text-ink-muted hover:bg-fail-bg hover:text-fail-fg"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -478,13 +478,13 @@ export function Step3LoadList({
                               items: b.items.map((x) => (x.id === item.id ? { ...x, ...patch } : x)),
                             }));
                           return (
-                            <tr key={item.id} className="hover:bg-[#F9FAFB]">
+                            <tr key={item.id} className="hover:bg-surface-elevated">
                               <td className="px-2 py-1.5">
                                 <input
                                   type="text"
                                   value={item.description}
                                   onChange={(e) => updateItem({ description: e.target.value })}
-                                  className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-[#D1D5DB] focus:border-[#015EEA] focus:bg-white"
+                                  className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-ink hover:border-line-strong focus:border-brand focus:bg-surface"
                                 />
                               </td>
                               <td className="px-1.5 py-1.5 text-center">
@@ -495,7 +495,7 @@ export function Step3LoadList({
                                       inputMode: item.inputMode === "watts" ? "amps" : "watts",
                                     })
                                   }
-                                  className="cursor-pointer rounded border border-[#D1D5DB] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#374151]"
+                                  className="cursor-pointer rounded border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted"
                                 >
                                   {item.inputMode === "watts" ? "W" : "A"}
                                 </button>
@@ -508,7 +508,7 @@ export function Step3LoadList({
                                     step={1}
                                     value={item.unitWatts}
                                     onChange={(e) => updateItem({ unitWatts: Number(e.target.value) || 0 })}
-                                    className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right font-mono tabular-nums text-[#003399]"
+                                    className="w-20 rounded border border-line bg-surface px-1.5 py-0.5 text-right font-mono tabular-nums text-brand-bright"
                                   />
                                 ) : (
                                   <input
@@ -517,7 +517,7 @@ export function Step3LoadList({
                                     step={0.01}
                                     value={item.directAmps}
                                     onChange={(e) => updateItem({ directAmps: Number(e.target.value) || 0 })}
-                                    className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right font-mono tabular-nums text-[#003399]"
+                                    className="w-20 rounded border border-line bg-surface px-1.5 py-0.5 text-right font-mono tabular-nums text-brand-bright"
                                   />
                                 )}
                               </td>
@@ -527,10 +527,10 @@ export function Step3LoadList({
                                   min={1}
                                   value={item.voltageV}
                                   onChange={(e) => updateItem({ voltageV: Math.max(1, Number(e.target.value) || vn) })}
-                                  className="w-16 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right font-mono tabular-nums text-[#003399]"
+                                  className="w-16 rounded border border-line bg-surface px-1.5 py-0.5 text-right font-mono tabular-nums text-brand-bright"
                                 />
                               </td>
-                              <td className="px-2 py-1.5 text-right font-mono font-semibold tabular-nums text-[#111827]">
+                              <td className="px-2 py-1.5 text-right font-mono font-semibold tabular-nums text-ink">
                                 {unitI.toFixed(2)}
                               </td>
                               {periods.map((p) => (
@@ -548,7 +548,7 @@ export function Step3LoadList({
                                         },
                                       })
                                     }
-                                    className="w-12 rounded border border-[#E5E7EB] px-1 py-0.5 text-center font-mono tabular-nums text-[#003399]"
+                                    className="w-12 rounded border border-line bg-surface px-1 py-0.5 text-center font-mono tabular-nums text-brand-bright"
                                   />
                                 </td>
                               ))}
@@ -562,7 +562,7 @@ export function Step3LoadList({
                                     }))
                                   }
                                   aria-label={`Delete ${item.description}`}
-                                  className="cursor-pointer text-[#9CA3AF] hover:text-[#991B1B]"
+                                  className="cursor-pointer text-ink-muted hover:text-fail-fg"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>

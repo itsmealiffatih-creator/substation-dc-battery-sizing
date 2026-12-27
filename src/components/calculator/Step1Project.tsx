@@ -27,18 +27,18 @@ export function Step1Project({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E7EB] pb-3">
-        <h2 className="text-lg font-bold text-[#111827]">
+      <div className="border-b border-line pb-3">
+        <h2 className="text-lg font-bold text-ink">
           <span className="sec-num">1</span>Project &amp; EPC Document Control Title Block
         </h2>
-        <p className="mt-1 text-xs text-[#6B7280]">
+        <p className="mt-1 text-xs text-ink-muted">
           Populates the header across Page 3 Web Output, Excel Tab 01 Cover, and A4 PDF Dossier.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Project Name *</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Project Name *</span>
           <input
             type="text"
             value={m.projectName}
@@ -47,7 +47,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Company / Engineer Brand (Consultant)</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Company / Engineer Brand (Consultant)</span>
           <input
             type="text"
             value={m.companyName}
@@ -56,7 +56,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Owner / Client Name</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Owner / Client Name</span>
           <input
             type="text"
             value={m.clientName ?? ""}
@@ -66,7 +66,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Contractor Name</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Contractor Name</span>
           <input
             type="text"
             value={m.contractorName ?? ""}
@@ -76,7 +76,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Substation Voltage Level</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Substation Voltage Level</span>
           <input
             type="text"
             value={m.substationVoltageKv}
@@ -86,7 +86,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Document No.</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Document No.</span>
           <input
             type="text"
             value={m.documentNo}
@@ -96,7 +96,7 @@ export function Step1Project({
         </label>
         <div className="grid grid-cols-3 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Code</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Code</span>
             <input
               type="text"
               value={m.projectCode}
@@ -105,7 +105,7 @@ export function Step1Project({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Revision</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Revision</span>
             <input
               type="text"
               value={m.revision}
@@ -114,7 +114,7 @@ export function Step1Project({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Purpose</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Purpose</span>
             <select
               value={m.purpose}
               onChange={(e) => setMeta({ purpose: e.target.value as ProjectPurpose })}
@@ -127,7 +127,7 @@ export function Step1Project({
           </label>
         </div>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Prepared By</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Prepared By</span>
           <input
             type="text"
             value={m.preparedBy}
@@ -136,7 +136,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Checked By</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Checked By</span>
           <input
             type="text"
             value={m.checkedBy}
@@ -145,7 +145,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Approved By</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Approved By</span>
           <input
             type="text"
             value={m.approvedBy}
@@ -154,7 +154,7 @@ export function Step1Project({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Issue Date</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Issue Date</span>
           <input
             type="date"
             value={m.date}
@@ -164,19 +164,24 @@ export function Step1Project({
         </label>
       </div>
 
-      <div className="rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-        <span className="mb-2 block text-xs font-semibold text-[#374151]">
+      <div className="rounded-(--radius-card) border border-line bg-surface-elevated p-4">
+        <span className="mb-2 block text-xs font-semibold text-ink-muted">
           Optional EPC / Client Logo (PNG/SVG ≤ 500 KB — falls back to portfolio brand mark)
         </span>
         <div className="flex flex-wrap items-center gap-3">
-          <input type="file" accept="image/png,image/svg+xml,image/jpeg" onChange={handleLogoUpload} className="text-xs" />
+          <input
+            type="file"
+            accept="image/png,image/svg+xml,image/jpeg"
+            onChange={handleLogoUpload}
+            className="text-xs text-ink-muted file:mr-2.5 file:cursor-pointer file:rounded-[4px] file:border file:border-line-strong file:bg-surface file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-elevated"
+          />
           {m.companyLogoDataUrl && (
             <>
               <img src={m.companyLogoDataUrl} alt="Uploaded logo preview" className="h-9 max-w-[140px] object-contain" />
               <button
                 type="button"
                 onClick={() => setMeta({ companyLogoDataUrl: undefined })}
-                className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-2.5 py-1 text-xs font-semibold text-[#374151]"
+                className="cursor-pointer rounded-[4px] border border-line-strong bg-surface px-2.5 py-1 text-xs font-semibold text-ink-muted"
               >
                 Remove
               </button>
@@ -186,7 +191,7 @@ export function Step1Project({
       </div>
 
       <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-[#374151]">
+        <span className="mb-1 block text-xs font-semibold text-ink-muted">
           I. Introduction &amp; Scope Statement (Appears in Section I of Report, PDF &amp; Excel)
         </span>
         <textarea
@@ -199,7 +204,7 @@ export function Step1Project({
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-[#374151]">
+        <span className="mb-1 block text-xs font-semibold text-ink-muted">
           Network System Configuration — Feeder / Bay List (one per line, mirrors Specification 230 Section B)
         </span>
         <textarea
@@ -219,7 +224,7 @@ export function Step1Project({
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-[#374151]">Fault &amp; Scenario Assumption Notes</span>
+        <span className="mb-1 block text-xs font-semibold text-ink-muted">Fault &amp; Scenario Assumption Notes</span>
         <textarea
           rows={3}
           value={m.scenarioNotes}
@@ -229,7 +234,7 @@ export function Step1Project({
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-[#374151]">
+        <span className="mb-1 block text-xs font-semibold text-ink-muted">
           Reference Documents &amp; Standards (one per line)
         </span>
         <textarea

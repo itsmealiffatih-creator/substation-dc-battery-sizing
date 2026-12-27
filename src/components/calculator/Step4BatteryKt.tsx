@@ -172,12 +172,12 @@ export function Step4BatteryKt({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h2 className="text-lg font-bold text-[#111827]">
+          <h2 className="text-lg font-bold text-ink">
             <span className="sec-num">4</span>OEM Battery Data &amp; <MathSym tex="K_t" /> Setup (SAFT Ni-Cd &amp; FIAMM Lead-Acid)
           </h2>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-ink-muted">
             Select directly from verified official SAFT ({saftCount} curves) &amp; FIAMM ({fiammCount} curves) OEM PDF
             datasheets, or enter custom <MathSym tex="K_t" /> / <MathSym tex="R_T" /> tables. Installed series cells are strictly separated from loose warehouse spares.
           </p>
@@ -185,28 +185,28 @@ export function Step4BatteryKt({
         {bd.isTemplateData ? (
           <TemplateBadge />
         ) : (
-          <span className="inline-flex items-center rounded-[4px] border border-[#BBF7D0] bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#166534]">
+          <span className="inline-flex items-center rounded-[4px] border border-pass-fg bg-pass-bg px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-pass-fg">
             VERIFIED OEM DATASHEET
           </span>
         )}
       </div>
 
       {/* Verified Official SAFT & FIAMM OEM Datasheet Browser */}
-      <div className="rounded-[6px] border border-[#015EEA]/30 bg-[#F9FAFB] p-4">
+      <div className="rounded-(--radius-card) border border-brand/30 bg-surface-elevated p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-[0.05em] text-[#111827]">
+          <span className="text-xs font-bold uppercase tracking-[0.05em] text-ink">
             Official OEM Datasheet Library (Zero-Error Extracted)
           </span>
-          <div className="inline-flex rounded-[6px] border border-[#D1D5DB] bg-white p-0.5">
+          <div className="inline-flex rounded-(--radius-card) border border-line-strong bg-surface p-0.5">
             {(["SAFT", "FIAMM"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => handleMfgSwitch(m)}
-                className={`cursor-pointer rounded-[4px] px-3 py-1 text-xs font-bold transition-colors ${
+                className={`cursor-pointer rounded-[4px] px-3 py-1 text-xs font-bold ${
                   mfg === m
-                    ? "bg-[#015EEA] text-white"
-                    : "text-[#374151] hover:bg-[#E6F0FD] hover:text-[#015EEA]"
+                    ? "bg-brand text-on-brand"
+                    : "text-ink-muted hover:bg-brand-light hover:text-brand-bright"
                 }`}
               >
                 {m === "SAFT" ? "SAFT Ni-Cd (IEEE 1115)" : "FIAMM Lead-Acid (IEEE 485)"}
@@ -217,7 +217,7 @@ export function Step4BatteryKt({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">
               Battery Series &amp; Plate Class ({seriesForMfg.length} official ranges)
             </span>
             <select
@@ -241,7 +241,7 @@ export function Step4BatteryKt({
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">End-of-Discharge Voltage</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">End-of-Discharge Voltage</span>
             <select
               value={effectiveEodv}
               onChange={(e) => setSelectedEodv(e.target.value)}
@@ -257,27 +257,27 @@ export function Step4BatteryKt({
         </div>
 
         {activeSeries && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-3">
-            <div className="text-xs text-[#374151]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+            <div className="text-xs text-ink-muted">
               <div>
                 <strong>{activeSeries.plateClass}</strong> · Ref {activeSeries.refTempC} °C · Float{" "}
                 <span className="tabular-nums">{activeSeries.floatVpc} Vpc</span> · Boost{" "}
                 <span className="tabular-nums">{activeSeries.boostVpc} Vpc</span> · {activeSeries.ratedBasis}
               </div>
-              <div className="mt-0.5 text-[11px] text-[#6B7280]">Source: {activeSeries.sourceDoc}</div>
+              <div className="mt-0.5 text-[11px] text-ink-muted">Source: {activeSeries.sourceDoc}</div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleLoadOfficialSeries()}
-                className="cursor-pointer rounded-[6px] bg-[#015EEA] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#014BC0]"
+                className="cursor-pointer rounded-(--radius-card) bg-brand px-3.5 py-2 text-xs font-bold text-on-brand hover:bg-brand-hover"
               >
                 Load Full Series ({previewModels.length} Models · Auto-Size)
               </button>
               <button
                 type="button"
                 onClick={() => applyLegacyPreset("saft-sbm300-114")}
-                className="cursor-pointer rounded-[6px] border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs font-semibold text-[#374151] hover:border-[#015EEA] hover:text-[#015EEA]"
+                className="cursor-pointer rounded-(--radius-card) border border-line-strong bg-surface px-2.5 py-2 text-xs font-semibold text-ink-muted hover:border-brand hover:text-brand-bright"
               >
                 150 kV GIS Sample SBM300
               </button>
@@ -288,7 +288,7 @@ export function Step4BatteryKt({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Curve Entry Mode</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Curve Entry Mode</span>
           <select
             value={bd.curveMode}
             onChange={(e) => {
@@ -316,7 +316,7 @@ export function Step4BatteryKt({
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Datasheet Source Reference</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Datasheet Source Reference</span>
           <input
             type="text"
             value={bd.sourceLabel}
@@ -327,7 +327,7 @@ export function Step4BatteryKt({
 
         <div className="grid grid-cols-4 gap-2 sm:col-span-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{EOD}}" /> (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted"><MathSym tex="V_{\mathrm{EOD}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -337,7 +337,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{float}}" /> (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted"><MathSym tex="V_{\mathrm{float}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -347,7 +347,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{boost}}" /> (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted"><MathSym tex="V_{\mathrm{boost}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -357,7 +357,7 @@ export function Step4BatteryKt({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]"><MathSym tex="V_{\mathrm{oc}}" /> (V/cell)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted"><MathSym tex="V_{\mathrm{oc}}" /> (V/cell)</span>
             <input
               type="number"
               step={0.01}
@@ -369,7 +369,7 @@ export function Step4BatteryKt({
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">
             Loose Warehouse Spare Cells / Bank (Excluded from V &amp; I_sc)
           </span>
           <input
@@ -382,7 +382,7 @@ export function Step4BatteryKt({
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">
             Manual Series Cells Override (blank = auto-size)
           </span>
           <input
@@ -404,7 +404,7 @@ export function Step4BatteryKt({
       {bd.curveMode === "cell_amps" && bd.models && (
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#374151]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
               <input
                 type="checkbox"
                 checked={!bd.selectedModelName}
@@ -427,7 +427,7 @@ export function Step4BatteryKt({
 
           <div className="latex-table-wrap max-h-72 overflow-y-auto">
             <table className="latex-table latex-table-compact min-w-[560px] text-xs">
-              <thead className="sticky top-0 z-10 bg-white">
+              <thead className="sticky top-0 z-10 bg-surface">
                 <tr>
                   <th className="text-left">Active</th>
                   <th className="text-left">Model</th>
@@ -449,7 +449,7 @@ export function Step4BatteryKt({
                   const longAmp = m.pointsMinToAmps["480"] ?? m.pointsMinToAmps["600"];
                   const longLbl = m.pointsMinToAmps["480"] ? "8h" : "10h";
                   return (
-                    <tr key={m.model} className={(bd.selectedModelName ?? "") === m.model ? "bg-[#E6F0FD]/50" : ""}>
+                    <tr key={m.model} className={(bd.selectedModelName ?? "") === m.model ? "bg-brand-light/50" : ""}>
                       <td className="px-3 py-1.5">
                         <input
                           type="radio"
@@ -458,13 +458,13 @@ export function Step4BatteryKt({
                           onChange={() => setBd({ selectedModelName: m.model })}
                         />
                       </td>
-                      <td className="px-3 py-1.5 font-bold text-[#111827]">{m.model}</td>
+                      <td className="px-3 py-1.5 font-bold text-ink">{m.model}</td>
                       <td className="px-3 py-1.5 text-right">
                         <input
                           type="number"
                           value={m.ratedAh}
                           onChange={(e) => updateModel({ ratedAh: Math.max(1, Number(e.target.value) || m.ratedAh) })}
-                          className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right text-[#003399]"
+                          className="w-20 rounded border border-line bg-surface px-1.5 py-0.5 text-right text-brand-bright"
                         />
                       </td>
                       <td className="px-3 py-1.5 text-right">
@@ -474,13 +474,13 @@ export function Step4BatteryKt({
                           min={0}
                           value={m.rIntMohm}
                           onChange={(e) => updateModel({ rIntMohm: Math.max(0, Number(e.target.value) || 0) })}
-                          className="w-20 rounded border border-[#E5E7EB] px-1.5 py-0.5 text-right text-[#003399]"
+                          className="w-20 rounded border border-line bg-surface px-1.5 py-0.5 text-right text-brand-bright"
                         />
                       </td>
-                      <td className="px-3 py-1.5 text-right text-[#4B5563]">
+                      <td className="px-3 py-1.5 text-right text-ink-muted">
                         {Object.keys(m.pointsMinToAmps).length}
                       </td>
-                      <td className="px-3 py-1.5 text-right text-[#111827]">
+                      <td className="px-3 py-1.5 text-right text-ink">
                         {shortAmp ?? "—"} A ({shortLbl}) / {longAmp ?? "—"} A ({longLbl})
                       </td>
                     </tr>
@@ -494,7 +494,7 @@ export function Step4BatteryKt({
 
       {bd.curveMode === "rt_amps_per_plate" && (
         <label className="block max-w-xs">
-          <span className="mb-1 block text-xs font-semibold text-[#374151]">Rated Ah per Positive Plate</span>
+          <span className="mb-1 block text-xs font-semibold text-ink-muted">Rated Ah per Positive Plate</span>
           <input
             type="number"
             min={1}
@@ -506,14 +506,14 @@ export function Step4BatteryKt({
       )}
 
       {curveErrors.length > 0 && (
-        <div role="alert" className="rounded-[6px] border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-xs text-[#991B1B]">
+        <div role="alert" className="rounded-(--radius-card) border border-fail-fg bg-fail-bg px-3.5 py-2.5 text-xs text-fail-fg">
           <strong>Defect D6 Monotonic Curve Guard:</strong> {curveErrors[0]}
         </div>
       )}
 
       {/* Fast Paste Custom OEM Points */}
-      <div className="rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-        <span className="mb-1.5 block text-xs font-semibold text-[#374151]">
+      <div className="rounded-(--radius-card) border border-line bg-surface-elevated p-4">
+        <span className="mb-1.5 block text-xs font-semibold text-ink-muted">
           Paste Custom Curve Points (<code>minutes</code>, {bd.curveMode === "kt_factor" ? <MathSym tex="K_t" /> : <code>Amps</code>} per line)
         </span>
         <textarea
@@ -527,19 +527,19 @@ export function Step4BatteryKt({
           <button
             type="button"
             onClick={handleParsePaste}
-            className="cursor-pointer rounded-[4px] bg-[#015EEA] px-3 py-1.5 text-xs font-semibold text-white"
+            className="cursor-pointer rounded-[4px] bg-brand px-3 py-1.5 text-xs font-semibold text-on-brand"
           >
             Replace Curve Points
           </button>
           <button
             type="button"
             onClick={() => setBd({ isTemplateData: false })}
-            className="cursor-pointer rounded-[4px] border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151]"
+            className="cursor-pointer rounded-[4px] border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted"
           >
             Mark Verified Against OEM Datasheet
           </button>
         </div>
-        {pasteErr && <p className="mt-2 text-xs text-[#991B1B]">{pasteErr}</p>}
+        {pasteErr && <p className="mt-2 text-xs text-fail-fg">{pasteErr}</p>}
       </div>
     </div>
   );

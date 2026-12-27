@@ -14,20 +14,20 @@ export function Step5ChargerCable({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E5E7EB] pb-3">
-        <h2 className="text-lg font-bold text-[#111827]">
+      <div className="border-b border-line pb-3">
+        <h2 className="text-lg font-bold text-ink">
           <span className="sec-num">5</span>Charger Sizing &amp; DC Feeder Cable
         </h2>
-        <p className="mt-1 text-xs text-[#6B7280]">
+        <p className="mt-1 text-xs text-ink-muted">
           Cable drop is applied exclusively to end-of-discharge (EOD) bus voltage — never masking
           float/boost over-voltage (Defect D4 guard).
         </p>
       </div>
 
       {/* Cable Drop */}
-      <div className="space-y-4 rounded-[6px] border border-[#E5E7EB] p-4">
+      <div className="space-y-4 rounded-(--radius-card) border border-line p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-[#111827]">DC Battery-to-Board Feeder Cable Drop</h3>
+          <h3 className="text-sm font-bold text-ink">DC Battery-to-Board Feeder Cable Drop</h3>
           <div className="flex gap-1.5">
             {(
               [
@@ -41,8 +41,8 @@ export function Step5ChargerCable({
                 onClick={() => setCc({ cableDropMode: m.id })}
                 className={`cursor-pointer rounded-[4px] border px-2.5 py-1 text-xs font-semibold ${
                   cc.cableDropMode === m.id
-                    ? "border-[#015EEA] bg-[#E6F0FD] text-[#015EEA]"
-                    : "border-[#D1D5DB] bg-white text-[#374151]"
+                    ? "border-brand bg-brand-light text-brand-bright"
+                    : "border-line-strong bg-surface text-ink-muted"
                 }`}
               >
                 {m.label}
@@ -54,7 +54,7 @@ export function Step5ChargerCable({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {cc.cableDropMode === "percent" ? (
             <label className="block col-span-2 sm:col-span-1">
-              <span className="mb-1 block text-xs font-semibold text-[#374151]">Voltage Drop (%)</span>
+              <span className="mb-1 block text-xs font-semibold text-ink-muted">Voltage Drop (%)</span>
               <input
                 type="number"
                 min={0}
@@ -67,7 +67,7 @@ export function Step5ChargerCable({
             </label>
           ) : null}
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">1-Way Length (m)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">1-Way Length (m)</span>
             <input
               type="number"
               min={0}
@@ -77,7 +77,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Area (mm²)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Area (mm²)</span>
             <input
               type="number"
               min={1.5}
@@ -87,7 +87,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Parallel Runs / Leg</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Parallel Runs / Leg</span>
             <input
               type="number"
               min={1}
@@ -97,7 +97,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Conductor Temp (°C)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Conductor Temp (°C)</span>
             <input
               type="number"
               min={0}
@@ -108,18 +108,18 @@ export function Step5ChargerCable({
             />
           </label>
         </div>
-        <p className="text-[11px] text-[#6B7280]">
+        <p className="text-[11px] text-ink-muted">
           Cable geometry (`Length`, `Area`, `Runs`) also feeds the IEEE 946 DC Short-Circuit loop
           resistance R₂ in Step 6.
         </p>
       </div>
 
       {/* Charger Sizing */}
-      <div className="space-y-4 rounded-[6px] border border-[#E5E7EB] p-4">
-        <h3 className="text-sm font-bold text-[#111827]">Dual-Mode Battery Charger Sizing</h3>
+      <div className="space-y-4 rounded-(--radius-card) border border-line p-4">
+        <h3 className="text-sm font-bold text-ink">Dual-Mode Battery Charger Sizing</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Sizing Method</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Sizing Method</span>
             <select
               value={cc.chargerMode}
               onChange={(e) => setCc({ chargerMode: e.target.value as ChargerMode })}
@@ -131,7 +131,7 @@ export function Step5ChargerCable({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">IEEE 946 Recharge Basis</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">IEEE 946 Recharge Basis</span>
             <select
               value={cc.chargerBasis}
               onChange={(e) => setCc({ chargerBasis: e.target.value as ChargerBasis })}
@@ -142,7 +142,7 @@ export function Step5ChargerCable({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Recharge Efficiency <MathSym tex="K_{\mathrm{eff}}" /></span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Recharge Efficiency <MathSym tex="K_{\mathrm{eff}}" /></span>
             <input
               type="number"
               min={1.0}
@@ -154,7 +154,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Recharge Time (h)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Recharge Time (h)</span>
             <input
               type="number"
               min={1}
@@ -165,7 +165,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Charger Margin (%)</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Charger Margin (%)</span>
             <input
               type="number"
               min={0}
@@ -177,7 +177,7 @@ export function Step5ChargerCable({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#374151]">Charger Redundancy</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted">Charger Redundancy</span>
             <select
               value={cc.chargerRedundancy}
               onChange={(e) => setCc({ chargerRedundancy: e.target.value as "1x100" | "2x100" | "n_plus_1" })}
