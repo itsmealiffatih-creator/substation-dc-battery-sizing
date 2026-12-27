@@ -1,0 +1,7 @@
+node_modules/
+out/
+public/captures/
+public/fonts/
+public/img/
+*.mp4
+*.log

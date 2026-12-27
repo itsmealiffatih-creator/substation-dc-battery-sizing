@@ -1,0 +1,25 @@
+{
+  "name": "substation-dc-battery-sizing-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "5 LinkedIn 25-second 1080p introduction videos for Substation DC Battery Sizing v2.0.0 (rendered via Remotion on GitHub Actions).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compositions": "remotion compositions src/index.ts",
+    "studio": "remotion studio src/index.ts",
+    "render:all": "node scripts/render-all.mjs",
+    "capture": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.0",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

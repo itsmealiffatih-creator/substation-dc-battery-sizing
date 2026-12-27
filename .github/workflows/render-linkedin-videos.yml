@@ -1,0 +1,122 @@
+name: Render 5 LinkedIn Remotion Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Live app URL to capture screenshots from"
+        required: false
+        default: "https://substation-dc-battery-sizing.vercel.app"
+  push:
+    branches:
+      - feat/linkedin-promo-videos
+    paths:
+      - "remotion/**"
+      - ".github/workflows/render-linkedin-videos.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: remotion-linkedin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Linux Chromium / FFmpeg runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2t64 || sudo apt-get install -y --no-install-recommends libasound2 || true
+
+      - name: Copy self-hosted fonts and brand logos into remotion/public
+        run: |
+          mkdir -p remotion/public/fonts remotion/public/img
+          cp public/fonts/google-sans-normal-latin.woff2 remotion/public/fonts/
+          cp public/fonts/open-sans-normal-latin.woff2 remotion/public/fonts/
+          cp public/img/logo.svg remotion/public/img/
+          cp public/img/logo-white.svg remotion/public/img/
+
+      - name: Install Remotion dependencies
+        working-directory: remotion
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium & capture live app screenshots
+        env:
+          APP_URL: ${{ github.event.inputs.app_url || 'https://substation-dc-battery-sizing.vercel.app' }}
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npx playwright-core install chromium
+          mkdir -p remotion/node_modules
+          rm -rf remotion/node_modules/playwright-core
+          cp -r node_modules/playwright-core remotion/node_modules/playwright-core
+          node remotion/scripts/capture-screenshots.mjs
+
+      - name: Typecheck Remotion project & list compositions
+        working-directory: remotion
+        run: |
+          npm run typecheck
+          npx remotion compositions src/index.ts
+
+      - name: Render all 5 LinkedIn 25s 1080p MP4 videos & poster PNGs
+        working-directory: remotion
+        run: node scripts/render-all.mjs
+
+      - name: List rendered outputs
+        run: |
+          ls -lh remotion/out/
+          {
+            echo "## 5 LinkedIn 25s Videos Ready (1920x1080, 30 fps, H.264)"
+            echo ""
+            echo "| File | Size |"
+            echo "|---|---|"
+            for f in remotion/out/*.mp4 remotion/out/*.png; do
+              echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) |"
+            done
+            echo ""
+            echo "One-click downloads are attached to GitHub Release \`linkedin-videos-v2.0\` and the Actions Artifact below."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Actions Artifact (30 days retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkedin-25s-videos-v2
+          path: |
+            remotion/out/*.mp4
+            remotion/out/*.png
+            remotion/README_LINKEDIN_CAPTIONS.md
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish 1-click downloadable GitHub Release (linkedin-videos-v2.0)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="linkedin-videos-v2.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" remotion/out/*.mp4 remotion/out/*.png remotion/README_LINKEDIN_CAPTIONS.md --clobber
+          else
+            gh release create "$TAG" \
+              remotion/out/*.mp4 \
+              remotion/out/*.png \
+              remotion/README_LINKEDIN_CAPTIONS.md \
+              --title "LinkedIn 25s Intro Videos (v2.0.0)" \
+              --notes-file remotion/README_LINKEDIN_CAPTIONS.md \
+              --target "${{ github.sha }}" \
+              --prerelease
+          fi

@@ -1,0 +1,10 @@
+{
+  "baseUrl": "https://substation-dc-battery-sizing.vercel.app",
+  "capturedAt": null,
+  "available": {
+    "overview": false,
+    "calculator": false,
+    "output": false,
+    "voltageCard": false
+  }
+}
